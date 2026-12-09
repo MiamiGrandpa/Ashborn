@@ -38,6 +38,6 @@ const allXp=()=>(ord('inverted')?(age()<40?.5:2):1)*ordG('stranger')*(1+.025*rel
 const jobXp=id=>10*allXp()*(1+.08*lineT('quick'))*(vig('steadfast')?1.1:1)*wsh('road')*(conj('cross')?3+gmIn('Road'):1)*(grank(id)>=2?1.1:1)*ordG('silence')*(1+lvl('steady')*.01)*echo(id);
 const skillXp=id=>10*allXp()*([S.job,S.job2].some(j=>j&&ALL[j]&&ALL[j].t==='Road')?PATH_STUDY:1)*(1+.08*lineT('bright'))*ordG('inverted')*(1+.15*relicR('ashen'))*(vig('quiet')?1.1:1)*(conj('lantern')?3:1)*(1+lvl('stillness')*.01)*echo(id)*(tide()==='low'?3:1);
 /* each Mortal path has its own purpose (Chris 2026-12-09): Furnace coin, Crossroads learning, Ossuary ash */
-const PATH_COIN=1.5,PATH_STUDY=1.5;
+const PATH_COIN=1.25,PATH_STUDY=1.25,PATH_ASH=1.25;
 const wage0=id=>ALL[id].pay*(ALL[id].t==='Hearth'?PATH_COIN:1)*(1+.1*lineT('hearth'))*(curse('debt')?.75:1)*(broken('debt')?1.15:1)*(['Hearth','Pyre'].includes(ALL[id].t)?wsh('forge'):['Road','Mask'].includes(ALL[id].t)?wsh('road'):1)*(1+lvl('grace')*.01)*(ALL[id].t==='Hearth'?2**omenN('furnace'):ALL[id].t==='Road'?2**omenN('cross'):1)*(({Hearth:'fire',Road:'wander',Rite:'grave'})[ALL[id].t]&&gift(({Hearth:'fire',Road:'wander',Rite:'grave'})[ALL[id].t])?3:1)*(1+lvl(id)*.1)*(1+lvl('grit')*.01)*1.3**up('purse')*(1+lvl('breath')*.005)*(bargain('glib')?3:1)*workMark()*(spires()?0:1)*(moon()?3:1)*ordG('orphan')*(tide()==='high'?3:1)*(conj('furnace')?3+gmIn('Hearth'):1)*(age()<(S.blessTo||0)?5:1)*(1+(rite('debt')?(S.cycleOffers||0)*.01:0));
 const rent=i=>owns(i)||(throne('hearth')&&i<=2)?0:LODGE[i].c/1.01**lvl('tongue');
