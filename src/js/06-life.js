@@ -46,7 +46,7 @@ function tick(k=1){
 }
 function die(){
   stAdd('years',age()-START_AGE);if((S.consAug||0)>0){S.gen=(S.gen||0)+1;S.genMax=Math.max(S.genMax||0,S.gen);S.heirs=rollHeirs();S.heirPick=autoHeir();if(S.curse){S.curseGen=(S.curseGen||0)+1;if(S.curseGen>=CURSE_GENS){const c=CURSES.find(x=>x.id===S.curse);S.broken=S.broken||{};S.broken[c.id]=1;S.curse=null;stAdd('cursesBroken');note(`The curse of ${c.n} is broken after ${CURSE_GENS} generations. ${c.b}`)}}}if(S.relic)S.relicLv=lvl(S.relic);stAdd('ashMade',ashFor());
-  if(S.vigil){const v=VIGILS.find(x=>x.id===S.vigil),ok=vigilMet(),first=ok&&!vig(v.id);if(ok){S.vigils=S.vigils||{};S.vigils[v.id]=1;stAdd('vigils')}note(ok?`${v.n} kept.${first?' '+v.e:''}`:`${v.n} broken: the goal was not reached.`);S.vigilDone=S.vigil;S.vigil=null}
+  if(S.vigil){const v=VIGILS.find(x=>x.id===S.vigil),ok=vigilMet(),first=ok&&!vig(v.id);if(ok){S.vigils=S.vigils||{};S.vigils[v.id]=1;stAdd('vigils')}note(ok?`${v.n} kept.${first?' '+v.e:''}`:`${v.n} broken: the goal was not reached.`);S.vigilDone=S.vigil;S.vigil=null;S.vigilSnap=null}
   if(S.trialNow){const t=trialNow(),ok=t.test(calendar(trialLay(t),age()));if(ok&&!trialDone(t.id)){S.trials=S.trials||{};S.trials[t.id]=1;stAdd('trials')}note(ok?`${t.n} solved. ${t.r}`:`${t.n} failed: ${t.goal.replace(/\.$/,'').toLowerCase()} did not come to pass.`);S.trialNow=null}
   if(PRELICS[S.realm]){const r=prank(S.realm);if(r>=1&&r<3&&rankGoal(S.realm,r+1))rankUp(S.realm,r+1)}
   S.dead=true;S.beatBest=S.best>0&&age()>S.best;S.best=Math.max(S.best,age());S.lastLodge=S.lodge;
@@ -83,7 +83,7 @@ function reborn(){
 function startLife(){
   applyHeir();
   {const n=relicR('masks');if(n){const want=[...new Set([...(S.marked||[]),'borrowed','glib','credit'])].filter(id=>BARGAINS.some(b=>b.id===id));let k=0;for(const id of want){if(k>=n)break;if(!bargain(id)){S.bargains[id]=1;k++}}}}
-  S.vigil=S.vigilNext||null;S.vigilNext=null;if(S.vigil)note(`${VIGILS.find(x=>x.id===S.vigil).n} begins: ${VIGILS.find(x=>x.id===S.vigil).r}`);
+  S.vigil=S.vigilNext||null;S.vigilNext=null;S.vigilSnap=null;if(S.vigil)note(`${VIGILS.find(x=>x.id===S.vigil).n} begins: ${VIGILS.find(x=>x.id===S.vigil).r}`);
   if(rite('whisper'))for(const k of SKILLS)if(S.past[k.id])S.skills[k.id]={l:Math.floor(S.past[k.id]*.05),x:0};
   if(rite('gravegoods')&&!ord('orphan'))S.coins+=90*rent(S.lastLodge||0);
   if(S.relic&&S.relicLv&&(S.consecrations||0)>0){const r=S.skills[S.relic]||(S.skills[S.relic]={l:0,x:0});r.l=Math.max(r.l,Math.floor(S.relicLv*.25))}
@@ -94,7 +94,16 @@ function startLife(){
   if(spires()&&S.vowPref)S.skill=S.vowPref;
   if(!spires())for(const j of JOBS)if(grank(j.id)>=3&&avail(j)){const r=S.jobs[j.id]||(S.jobs[j.id]={l:0,x:0});r.l=Math.max(r.l,10)}
   {const h=S.hearthAt&&S.hearthAt[S.realm];if(h&&owns(h)&&lodgeOk()&&!vow('gutter')&&h>S.lodge)S.lodge=h}
+  if(S.vigil)S.vigilSnap=vigilSnapTake();
 }
+/* Vigils: the one exception to 'no ending a life early'. Abandoning restores the life exactly as it was born
+   (everything earned since is lost), minus the vow. The book, stats and player settings stay as they are now. */
+const SNAP_KEEP=['log','stats','vigilSnap','t','owed','speed','paused','seenTabs','vigilSeen','guide','guideOff','completed','completions'];
+function vigilSnapTake(){const o={};for(const[k,v]of Object.entries(S))if(!SNAP_KEEP.includes(k))o[k]=v;return JSON.stringify(o)}
+function abandonVigil(){if(!S.vigil||!S.vigilSnap||S.dead)return;const v=VIGILS.find(x=>x.id===S.vigil),snap=JSON.parse(S.vigilSnap);
+  for(const k of Object.keys(S))if(!SNAP_KEEP.includes(k)&&!(k in snap))delete S[k];
+  Object.assign(S,snap);S.vigil=null;S.vigilSnap=null;S.vigilNext=null;
+  note(`${v.n} abandoned. The life begins again from birth, with no vow.`);built=''}
 const echoesNow=()=>{const p={...S.past};for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))p[k]=Math.max(p[k]||0,r.l);return p};
 function transmigrate(){
   const keepP=throne('remember')?echoesNow():null;

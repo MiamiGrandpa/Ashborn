@@ -86,7 +86,7 @@ h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px}
 .cash{white-space:nowrap}.stat span.cash{font-size:inherit;color:inherit}.cn{font-style:normal;font-size:.72em;font-weight:700;margin-left:1px;letter-spacing:.02em}.cn.c{color:var(--cu,#c97b45)}.cn.s{color:var(--ag,#b9bfca)}.cn.g{color:var(--au,#dcaa2c)}.cn.p{color:var(--pt,#8fd0db)}
 :root[data-divine]{--cu:#9a5528;--ag:#6f7686;--au:#9a7210;--pt:#2f8193}
 .now{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
-.now .row[hidden]{display:none}.now .row{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.now .row[hidden]{display:none}.vrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.btn.sm{padding:4px 12px;font-size:13px;min-height:32px}.now .row{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ember);border-radius:99px}
 .bar.g i{background:var(--ghost)}
@@ -204,6 +204,7 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
         <div class="row"><span>Working</span><div><b id="nJob"></b><div class="bar"><i id="nJobBar"></i></div></div></div>
         <div class="row"><span>Studying</span><div><b id="nSkill"></b><div class="bar g"><i id="nSkillBar"></i></div></div></div>
         <div class="row"><span>Living in</span><b id="nLodge"></b></div>
+        <div class="row" id="vigilRow" hidden><span>Vigil</span><div class="vrow"><b id="nVigil"></b><button class="btn q sm" id="vigilQuit" data-vigilquit="1" hidden>Abandon</button></div></div>
         <div class="row" id="tideRow" hidden><span>Tide</span><b id="nTide"></b></div>
         <div class="row" id="floorRow" hidden><span>The climb</span><b id="nFloor"></b></div>
         <div class="row" id="clockRow" hidden><span>The clock</span><b id="nClock"></b></div>
@@ -729,7 +730,7 @@ function tick(k=1){
 }
 function die(){
   stAdd('years',age()-START_AGE);if((S.consAug||0)>0){S.gen=(S.gen||0)+1;S.genMax=Math.max(S.genMax||0,S.gen);S.heirs=rollHeirs();S.heirPick=autoHeir();if(S.curse){S.curseGen=(S.curseGen||0)+1;if(S.curseGen>=CURSE_GENS){const c=CURSES.find(x=>x.id===S.curse);S.broken=S.broken||{};S.broken[c.id]=1;S.curse=null;stAdd('cursesBroken');note(`The curse of ${c.n} is broken after ${CURSE_GENS} generations. ${c.b}`)}}}if(S.relic)S.relicLv=lvl(S.relic);stAdd('ashMade',ashFor());
-  if(S.vigil){const v=VIGILS.find(x=>x.id===S.vigil),ok=vigilMet(),first=ok&&!vig(v.id);if(ok){S.vigils=S.vigils||{};S.vigils[v.id]=1;stAdd('vigils')}note(ok?`${v.n} kept.${first?' '+v.e:''}`:`${v.n} broken: the goal was not reached.`);S.vigilDone=S.vigil;S.vigil=null}
+  if(S.vigil){const v=VIGILS.find(x=>x.id===S.vigil),ok=vigilMet(),first=ok&&!vig(v.id);if(ok){S.vigils=S.vigils||{};S.vigils[v.id]=1;stAdd('vigils')}note(ok?`${v.n} kept.${first?' '+v.e:''}`:`${v.n} broken: the goal was not reached.`);S.vigilDone=S.vigil;S.vigil=null;S.vigilSnap=null}
   if(S.trialNow){const t=trialNow(),ok=t.test(calendar(trialLay(t),age()));if(ok&&!trialDone(t.id)){S.trials=S.trials||{};S.trials[t.id]=1;stAdd('trials')}note(ok?`${t.n} solved. ${t.r}`:`${t.n} failed: ${t.goal.replace(/\.$/,'').toLowerCase()} did not come to pass.`);S.trialNow=null}
   if(PRELICS[S.realm]){const r=prank(S.realm);if(r>=1&&r<3&&rankGoal(S.realm,r+1))rankUp(S.realm,r+1)}
   S.dead=true;S.beatBest=S.best>0&&age()>S.best;S.best=Math.max(S.best,age());S.lastLodge=S.lodge;
@@ -766,7 +767,7 @@ function reborn(){
 function startLife(){
   applyHeir();
   {const n=relicR('masks');if(n){const want=[...new Set([...(S.marked||[]),'borrowed','glib','credit'])].filter(id=>BARGAINS.some(b=>b.id===id));let k=0;for(const id of want){if(k>=n)break;if(!bargain(id)){S.bargains[id]=1;k++}}}}
-  S.vigil=S.vigilNext||null;S.vigilNext=null;if(S.vigil)note(`${VIGILS.find(x=>x.id===S.vigil).n} begins: ${VIGILS.find(x=>x.id===S.vigil).r}`);
+  S.vigil=S.vigilNext||null;S.vigilNext=null;S.vigilSnap=null;if(S.vigil)note(`${VIGILS.find(x=>x.id===S.vigil).n} begins: ${VIGILS.find(x=>x.id===S.vigil).r}`);
   if(rite('whisper'))for(const k of SKILLS)if(S.past[k.id])S.skills[k.id]={l:Math.floor(S.past[k.id]*.05),x:0};
   if(rite('gravegoods')&&!ord('orphan'))S.coins+=90*rent(S.lastLodge||0);
   if(S.relic&&S.relicLv&&(S.consecrations||0)>0){const r=S.skills[S.relic]||(S.skills[S.relic]={l:0,x:0});r.l=Math.max(r.l,Math.floor(S.relicLv*.25))}
@@ -777,7 +778,16 @@ function startLife(){
   if(spires()&&S.vowPref)S.skill=S.vowPref;
   if(!spires())for(const j of JOBS)if(grank(j.id)>=3&&avail(j)){const r=S.jobs[j.id]||(S.jobs[j.id]={l:0,x:0});r.l=Math.max(r.l,10)}
   {const h=S.hearthAt&&S.hearthAt[S.realm];if(h&&owns(h)&&lodgeOk()&&!vow('gutter')&&h>S.lodge)S.lodge=h}
+  if(S.vigil)S.vigilSnap=vigilSnapTake();
 }
+/* Vigils: the one exception to 'no ending a life early'. Abandoning restores the life exactly as it was born
+   (everything earned since is lost), minus the vow. The book, stats and player settings stay as they are now. */
+const SNAP_KEEP=['log','stats','vigilSnap','t','owed','speed','paused','seenTabs','vigilSeen','guide','guideOff','completed','completions'];
+function vigilSnapTake(){const o={};for(const[k,v]of Object.entries(S))if(!SNAP_KEEP.includes(k))o[k]=v;return JSON.stringify(o)}
+function abandonVigil(){if(!S.vigil||!S.vigilSnap||S.dead)return;const v=VIGILS.find(x=>x.id===S.vigil),snap=JSON.parse(S.vigilSnap);
+  for(const k of Object.keys(S))if(!SNAP_KEEP.includes(k)&&!(k in snap))delete S[k];
+  Object.assign(S,snap);S.vigil=null;S.vigilSnap=null;S.vigilNext=null;
+  note(`${v.n} abandoned. The life begins again from birth, with no vow.`);built=''}
 const echoesNow=()=>{const p={...S.past};for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))p[k]=Math.max(p[k]||0,r.l);return p};
 function transmigrate(){
   const keepP=throne('remember')?echoesNow():null;
@@ -1458,6 +1468,7 @@ function render(){
   {const sp=spires();$('floorRow').hidden=!sp;if(sp)$('nFloor').textContent=`Floor ${floorNo()}, learning +${floorNo()*10}% (next floor at ${ALL[S.vowed||S.skill].n} ${(floorNo()+1)*8})`;}
   {const v=S.realm==='vale';$('clockRow').hidden=!v;if(v)$('nClock').textContent=S.vmode!=='work'&&S.still>0?`Stopped while you study (${(S.still/365).toFixed(1)} years of stillness left)`:'Running while you work';}
   $('nLodge').textContent=spires()?'A cell in the spire wall':S.realm==='masks'?'No roof. The Bazaar never sleeps':LODGE[S.lodge].n;
+  {const v=S.vigil&&VIGILS.find(x=>x.id===S.vigil);$('vigilRow').hidden=!v;if(v){$('nVigil').textContent=`${v.n}${vigilMet()?', goal reached':''}`;$('nVigil').title=`${v.r} Goal: ${v.g}`;$('vigilQuit').hidden=!S.vigilSnap||S.dead||vigilMet()}}
   {const td=tide();$('tideRow').hidden=!td;if(td){const left=5-((age()-START_AGE)%5);$('nTide').textContent=`${td==='low'?'Low tide: skills learn ×3':'High tide: wages ×3'} (${S.realm==='ashen'?'turns':'ends'} in ${left<1?'under a year':Math.ceil(left)+(Math.ceil(left)===1?' year':' years')})`}}
   $('lifeLine').textContent=`${S.cycle>1||S.beyond?`${realm().n}.`:''}${moon()?' A Blood Moon life: all learning and wages ×3.':''}${S.ordeal?` Under the ${ORDEALS.find(o=>o.id===S.ordeal).n}.`:''}${trialNow()?` Undertaking ${trialNow().n}.`:''}${S.stageNow?` ${STAGES.find(x=>x.id===S.stageNow).n} holds the work.`:''}${age()<(S.blessTo||0)?' The harvest is blessed.':''}${S.stayLeft>0?' The hour stands still.':''}${S.heresy?` ${HERESIES.find(x=>x.id===S.heresy).n} contests your heavens.`:''} ${S.completed&&S.voided?'The Great Work is finished. The First Sigil burns above the deep, and the soul may live on as long as it likes.':S.voided?'Each life is lent to you by the deep. When the ink closes over the well, it takes the soul back, and it remembers.':divine()?'Each life is one day beneath your own halo. When its light dims, the soul is called back, and it remembers.':cosmic()?'Each life is one turn of a world around its star. When the orbit closes, the soul is called back, and it remembers.':'Each life is a sigil drawn in witchfire. When its last line burns out, the soul is called back into flesh, and it remembers.'}`;
   {const a=ascP(),va=voidP(),vd=!!S.voided&&!S.voidPending&&!(va!=null&&va<.5),dv=!vd&&divine()&&!S.ascendPending&&!(a!=null&&a<.45),r=document.documentElement.dataset;
@@ -1556,6 +1567,7 @@ document.addEventListener('click',e=>{holding=false;
   else if(d.fav)S.favTrait=S.favTrait===d.fav?null:d.fav;
   else if(d.curse){if(!S.curse&&bl()&&!broken(d.curse)&&!S.curseLine){S.curse=d.curse;S.curseGen=0;S.curseLine=true;note(`The House of ${S.house||'Vey'} takes on the curse of ${CURSES.find(x=>x.id===d.curse).n}.`)}}
   else if(d.drite){S.deathRite=d.drite;if(S.dead){showDeath();save();return}}
+  else if(d.vigilquit){const v=VIGILS.find(x=>x.id===S.vigil);if(v)ask('Abandon the vigil?',`${v.n} ends now, and this life starts again from birth without it. Everything earned since this life began is lost, so nothing carries over from this attempt.`,'','Abandon and restart','Keep the vow',()=>{abandonVigil();save();render()})}
   else if(d.vigil){S.vigilNext=S.vigilNext===d.vigil?null:d.vigil}
   else if(d.loom){const l=LOOM.find(x=>x.id===d.loom),c=weaveCost(l);if(S.threads>=c&&!S.loom[d.loom]){S.threads-=c;S.loom[d.loom]=1;if(l.f)S[l.f]=true;note(`Inscribed ${LOOM.find(l=>l.id===d.loom).n} in the Grimoire.`)}}
   else if(d.flag){S[d.flag]=S[d.flag]===false;autoPick()}
