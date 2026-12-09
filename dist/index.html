@@ -114,8 +114,10 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .track h3{font-size:19px;margin:0 0 8px}
 .track p.note{margin:0 0 8px;color:var(--soft);font-size:14px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;color:var(--ink);font:15px Figtree,sans-serif;cursor:pointer;min-height:44px}
-.item:hover{border-color:var(--ember)}
+@media(hover:hover){.item:hover{border-color:var(--ember)}}
 .item.on{border-color:var(--ember);box-shadow:inset 4px 0 0 var(--ember)}
+.item.kept{background:color-mix(in srgb,var(--ghost) 16%,var(--panel));border-color:color-mix(in srgb,var(--ghost) 60%,var(--line))}.item.kept .m{color:var(--ink)}
+.keptmark{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--bg);background:var(--ghost);border-radius:999px;padding:1px 8px;margin-right:4px;vertical-align:2px}
 .item.on2{border-color:var(--ghost);box-shadow:inset 4px 0 0 var(--ghost)}
 .btn.two:not(.q){background:var(--ghost);color:#0d1611}
 .item.lock{cursor:default;opacity:.62;border-style:dashed}
@@ -1409,7 +1411,7 @@ function panelHtml(){
     ${DEATH_RITES.map(r=>`<button class="item${dr()===r.id?' on':''}" data-drite="${r.id}" aria-pressed="${dr()===r.id}"><span class="n">${r.n}</span><span class="r">${dr()===r.id?'Chosen':''}</span><span class="m">${r.d}</span></button>`).join('')}
     ${S.buried?'<p class="note">This life was buried: echoes ring 30% stronger.</p>':''}</div>
     ${vigilOpen()?`<div class="track"><h3>Vigils</h3><p class="note">A Vigil is one life under a vow. Reach its goal to keep its gift forever. ${S.vigil?`This life: <b>${VIGILS.find(x=>x.id===S.vigil).n}</b>.`:''}</p>
-    ${VIGILS.map(v=>`<div class="item${vig(v.id)?' on':''}" style="cursor:default"><span class="n">${v.n}</span><span class="r"><button class="btn${S.vigilNext===v.id?'':' q'}" data-vigil="${v.id}" aria-pressed="${S.vigilNext===v.id}">${S.vigilNext===v.id?'Next life':'Choose'}</button></span><span class="m">${v.r} Goal: ${v.g} ${vig(v.id)?'Kept: ':'Gift: '}${v.e}${S.vigil===v.id?` <b>Under way${vigilMet()?', goal reached':''}.</b>`:''}</span></div>`).join('')}</div>`:''}
+    ${VIGILS.map(v=>`<div class="item${vig(v.id)?' kept':''}" style="cursor:default"><span class="n">${vig(v.id)?'<span class="keptmark">✓ Kept</span> ':''}${v.n}</span><span class="r"><button class="btn${S.vigilNext===v.id?'':' q'}" data-vigil="${v.id}" aria-pressed="${S.vigilNext===v.id}">${S.vigilNext===v.id?'Next life':'Choose'}</button></span><span class="m">${v.r} Goal: ${v.g} ${vig(v.id)?'Kept: ':'Gift: '}${v.e}${S.vigil===v.id?` <b>Under way${vigilMet()?', goal reached':''}.</b>`:''}</span></div>`).join('')}</div>`:''}
     <div class="track"><h3>Echoes</h3><p class="note">Your best level in any past life speeds learning that thing again: +8% per level.${S.buried?' Burial makes them 30% stronger this life.':''}</p>
     ${Object.keys(S.past).length?Object.entries(S.past).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item" style="cursor:default"><span class="n">${ALL[k].n}</span><span class="r">best Lv ${v}</span><span class="m"></span><span class="echo">×${echo(k).toFixed(2)}</span></div>`).join(''):'<p class="note">None yet. Your first death will leave them.</p>'}
     </div></div>`;}

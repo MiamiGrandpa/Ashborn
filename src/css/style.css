@@ -104,8 +104,10 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .track h3{font-size:19px;margin:0 0 8px}
 .track p.note{margin:0 0 8px;color:var(--soft);font-size:14px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;color:var(--ink);font:15px Figtree,sans-serif;cursor:pointer;min-height:44px}
-.item:hover{border-color:var(--ember)}
+@media(hover:hover){.item:hover{border-color:var(--ember)}}
 .item.on{border-color:var(--ember);box-shadow:inset 4px 0 0 var(--ember)}
+.item.kept{background:color-mix(in srgb,var(--ghost) 16%,var(--panel));border-color:color-mix(in srgb,var(--ghost) 60%,var(--line))}.item.kept .m{color:var(--ink)}
+.keptmark{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--bg);background:var(--ghost);border-radius:999px;padding:1px 8px;margin-right:4px;vertical-align:2px}
 .item.on2{border-color:var(--ghost);box-shadow:inset 4px 0 0 var(--ghost)}
 .btn.two:not(.q){background:var(--ghost);color:#0d1611}
 .item.lock{cursor:default;opacity:.62;border-style:dashed}
