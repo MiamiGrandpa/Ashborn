@@ -24,6 +24,7 @@ function autoPick(){
 }
 function tick(k=1){
   if(S.dead)return;
+  if(vow('gutter')&&S.lodge){S.lodge=0;note('The Vigil of the Gutter holds you: back to the cold gutter.')}
   if(spires()){if(!S.vowed&&age()>=START_AGE+1){S.vowed=S.skill;S.vowPref=S.skill;note(`Took a vow of ${ALL[S.skill].n}. Only it can grow in this life.`)}if(S.vowed)S.skill=S.vowed}
   const vale=S.realm==='vale',stilled=vale&&S.vmode!=='work'&&S.still>0;S.tk=(S.tk||0)+1;
   if(stilled){S.still-=k;if(S.still<=0)note('The stillness is spent. The clock runs again, and you go back to work.')}
