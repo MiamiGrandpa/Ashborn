@@ -123,9 +123,10 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .log li{padding:6px 0;border-bottom:1px solid var(--line)}
 .log b{color:var(--ink);font-weight:600}
 .guess{font-size:13px;color:var(--soft);border-left:3px solid var(--ghost);padding-left:10px;margin-top:20px}
-.veil{position:fixed;inset:0;background:color-mix(in srgb,#0b0405 70%,transparent);display:none;place-items:center;padding:16px;z-index:5}
+/* pop-ups scroll inside the screen when taller than it (phones, the viewer's top bar, the notch) */
+.veil{position:fixed;inset:0;background:color-mix(in srgb,#0b0405 70%,transparent);display:none;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));z-index:5;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .veil.show{display:grid}#askB{white-space:pre-line}.veil.ask{z-index:8}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:460px;width:100%;display:grid;gap:12px}
+.card{margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:460px;width:100%;display:grid;gap:12px}
 .card .ash{font-size:40px;font-family:Figtree,sans-serif;font-weight:700;color:var(--ember)}
 .flame{animation:fl 1.3s ease-in-out infinite alternate}.f1{animation-duration:1.1s}.f2{animation-duration:1.6s}.f3{animation-duration:.9s}.f4{animation-duration:1.4s}
 .bub{animation:rise 2.4s ease-in infinite}@keyframes rise{from{transform:translateY(0);opacity:.5}to{transform:translateY(-40px);opacity:0}}
@@ -162,7 +163,7 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .ember{animation:pulse 3s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.9}to{opacity:.35}}
 .still .spin,.still .unspin,.still .ember{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.spin,.unspin,.ember{animation:none}}
-@media(max-width:600px){.top{grid-template-columns:1fr}.fig{min-height:300px}.now .row{grid-template-columns:5.5em minmax(0,1fr)}}
+@media(max-width:600px){.card{padding:20px;border-radius:16px}.card .ash{font-size:32px}.top{grid-template-columns:1fr}.fig{min-height:300px}.now .row{grid-template-columns:5.5em minmax(0,1fr)}}
 /* first-hour guidance */
 .hint{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:6px 6px 6px 14px;border:1px solid color-mix(in srgb,var(--ghost) 40%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--ghost) 7%,var(--panel));color:var(--ink);font:15px/1.4 Figtree,sans-serif;animation:fadein .6s ease}
 .hint[hidden],.tip[hidden]{display:none}.hint span{flex:1}
