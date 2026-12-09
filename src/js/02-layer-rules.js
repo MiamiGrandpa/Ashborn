@@ -16,7 +16,8 @@ const stepAt=a=>Math.max(0,Math.floor((a-START_AGE)/orbitY()));
 const skyOf=(home,step)=>{const n=home.length===25?5:3,out=Array(n*n).fill(null);RINGS[n].forEach((ring,ri)=>{const d=ri?-step:step,L=ring.length;ring.forEach((c,j)=>{out[ring[(((j+d)%L)+L)%L]]=home[c]})});return out};
 const homeIdx=(i,n,step)=>{for(const[ri,ring]of RINGS[n].entries()){const j=ring.indexOf(i);if(j>=0){const d=ri?-step:step,L=ring.length;return ring[(((j-d)%L)+L)%L]}}return -1};
 const litIn=(s,k)=>(s.length===25?LINES5:LINES3).some(l=>l.every(i=>s[i]===k));
-const litSet=s=>new Set(OMENS.map(o=>o.id).filter(k=>litIn(s,k)));
+const litSetC=new WeakMap();
+const litSet=s=>{let v=litSetC.get(s);if(!v){v=new Set(OMENS.map(o=>o.id).filter(k=>litIn(s,k)));litSetC.set(s,v)}return v};
 const trialNow=()=>S.trialNow?TRIALS.find(t=>t.id===S.trialNow):null;
 let skyC={k:''};
 const sky=()=>{const t=trialNow(),o=t?trialLay(t):orr(),st=stepAt(age()),k=st+'|'+o.join();if(skyC.k!==k)skyC={k,v:skyOf(o,st)};return skyC.v};
@@ -97,7 +98,8 @@ function cast(id){const m=MIRACLES.find(x=>x.id===id);if(!m||!mirOk(m))return fa
   if(id==='harvest')S.blessTo=age()+10;if(id==='stay')S.stayLeft=5*365;if(id==='saint')S.saint=1;if(id==='kindle')S.kindled=1;if(id==='lord')S.lordTo=age()+10;stAdd('miracles');return true}
 const wsh=id=>1+worship(id);
 const omenN=k=>sky().filter(x=>x===k).length;
-const conj=k=>litIn(sky(),k);
+let conjC={s:null,m:{}};
+const conj=k=>{const s=sky();if(conjC.s!==s)conjC={s,m:{}};return conjC.m[k]??=litIn(s,k)};
 const cosmic=()=>!!S.augured;
 const AUG_BLOOD=7;
 const augOpen=()=>(S.bloodEver||0)>=AUG_BLOOD&&omensFor()>=1;

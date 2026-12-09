@@ -22,7 +22,8 @@ try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch
 migrate();
 const save=()=>{S.t=Date.now();S.owed=Math.floor(owed);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-const rec=id=>(JOBS.some(j=>j.id===id)?S.jobs:S.skills)[id]||{l:0,x:0};
+const JOB_IDS=new Set(JOBS.map(j=>j.id));
+const rec=id=>(JOB_IDS.has(id)?S.jobs:S.skills)[id]||{l:0,x:0};
 const lvl=id=>rec(id).l;
 const up=id=>ord('forget')?0:S.up[id]||0;
 const age=()=>START_AGE+S.day/365;

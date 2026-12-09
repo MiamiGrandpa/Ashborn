@@ -8,9 +8,25 @@ const CURS=[{id:'ash',n:'ash kept from past lives',col:'#57e389',v:()=>S.ash,on:
  {id:'faith',n:'Faith',col:'#ecc24f',v:()=>Math.floor(S.faith||0),on:()=>!!S.divine},
  {id:'q',n:'Quintessence',col:'#c6b8ef',v:()=>S.quint||0,on:()=>!document.querySelector('[data-tab="gw"]').hidden}];
 const curList=()=>CURS.filter(c=>c.on());
+/* patch the panel in place instead of replacing it, so a button under a finger is never swapped out mid-tap */
+let candleT=0,candleK=null;
+const morphT=document.createElement('template');
+function morphKids(a,b){const an=[...a.childNodes],bn=[...b.childNodes];
+  for(let i=0;i<bn.length;i++){const x=an[i],y=bn[i];
+    if(!x){a.appendChild(y);continue}
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType===1&&x.id!==y.id)){a.replaceChild(y,x);continue}
+    if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}
+    if(x===document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(x.nodeName))continue;
+    for(const at of [...x.attributes])if(!y.hasAttribute(at.name)&&!(at.name==='style'&&x.dataset.bar!==undefined))x.removeAttribute(at.name);
+    for(const at of y.attributes)if(x.getAttribute(at.name)!==at.value&&!(at.name==='style'&&x.dataset.bar!==undefined))x.setAttribute(at.name,at.value);
+    if(x.nodeName==='INPUT'&&x.value!==(y.getAttribute('value')||'')&&y.hasAttribute('value'))x.value=y.getAttribute('value');
+    if(x.id==='tlines')continue;if(x.nodeName==='svg'||x.nodeName==='CANVAS'){if(x.outerHTML!==y.outerHTML)a.replaceChild(y,x);continue}
+    morphKids(x,y)}
+  for(let i=an.length-1;i>=bn.length;i--)an[i].remove()}
+function morph(el,html){morphT.innerHTML=html;morphKids(el,morphT.content)}
 function render(){
   const k=structKey();
-  if(k!==built&&!holding){built=k;panel.innerHTML=panelHtml();if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
+  if(k!==built&&!holding){const fresh=built==='';built=k;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
   for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);b.style.width=(r.x/need(r.l)*100)+'%'}
   $('sAge').textContent=Math.floor(age());$('sLife').textContent=`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`;
   const net=wage(S.job)-rent(S.lodge);
@@ -41,7 +57,7 @@ function render(){
   for(const b of document.querySelectorAll('[data-speed]'))b.classList.toggle('q',S.paused||+b.dataset.speed!==S.speed);
   const pb=$('pauseBtn');pb.textContent=S.paused?'Resume':'Pause';pb.classList.toggle('q',!S.paused);pb.setAttribute('aria-pressed',!!S.paused);
   $('pause').textContent=S.paused?(S.voided?'Time is still. Even the deep waits.':divine()?'Time is still. Even the gods wait.':cosmic()?'Time is still. The heavens stop turning.':'Time is still. The sigil stops burning.'):owed>TPS*60?`Catching up on time away: ${Math.ceil(owed*quick()/365)} years to go.`:'';svg.classList.toggle('still',!!S.paused);
-  drawCandle();
+  {const n=performance.now();if(n-candleT>=(S.voided||divine()||cosmic()?50:33)||built!==candleK){candleT=n;candleK=built;drawCandle()}}
 }
 
 document.addEventListener('click',e=>{holding=false;
