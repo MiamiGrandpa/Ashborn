@@ -110,6 +110,7 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 @media(hover:hover){.item:hover{border-color:var(--ember)}}
 .item.on{border-color:var(--ember);box-shadow:inset 4px 0 0 var(--ember)}
 .item.kept{background:color-mix(in srgb,var(--ghost) 16%,var(--panel));border-color:color-mix(in srgb,var(--ghost) 60%,var(--line))}.item.kept .m{color:var(--ink)}
+.ptag{display:inline-block;font:600 12px/1.4 Figtree,sans-serif;color:var(--ghost);border:1px solid color-mix(in srgb,var(--ghost) 45%,var(--line));border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:4px}
 .keptmark{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--bg);background:var(--ghost);border-radius:999px;padding:1px 8px;margin-right:4px;vertical-align:2px}
 .item.on2{border-color:var(--ghost);box-shadow:inset 4px 0 0 var(--ghost)}
 .btn.two:not(.q){background:var(--ghost);color:#0d1611}

@@ -33,6 +33,7 @@ const JOBS=[
  {id:'oracle',t:'Halo',p:'sanctum',n:'Oracle of the Sanctum',pay:1200,req:{choir:45,grace:45}},
  {id:'hand',t:'Halo',p:'sanctum',n:'Hand of the God',pay:6000,req:{oracle:55,grace:65,memory:60}}];
 const pathOpens=t=>{const j=JOBS.find(x=>x.t===t);if(!j.req)return '';const miss=Object.entries(j.req);return ` Opens at ${miss.map(([k,v])=>ALL[k].n+' '+v).join(' and ')}.`};
+const PATH_TAG={Hearth:'Coin ×1.5',Road:'Study ×1.5 while working here',Rite:'Levels count double for ash'};
 const PATHS={Hearth:['The Furnace',''],Road:['The Crossroads',''],Rite:['The Ossuary',''],Pyre:['The Pyre','Burning what the red tide brings in. The only work on this shore.'],Clock:['The Clocks','Gears, bells and stolen hours. Here the clock only turns while you work.'],Anchor:['The Anchorites','Walled cells cut into the spire. Floors are climbed by skill: your vow in the Spires, your best skill anywhere else.'],Halo:['The Sanctum','Temples raised in your name. Mortals pay well to serve near their god.'],Mask:['The Masks','Every trade here is a face you put on. Masks come off as easily as they go on, and none of them pays rent.']};
 const SKILLS=[
  {id:'steady',n:'Sure Hand',d:'+1% job learning per level'},

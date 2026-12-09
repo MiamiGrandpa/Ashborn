@@ -10,7 +10,7 @@ const gateV=(o,v)=>v;
 const open=o=>avail(o)&&(!o.req||Object.entries(o.req).every(([k,v])=>lv(k)>=gateV(o,v)||(ord('silence')&&JOBS.includes(o)&&SKILLS.some(x=>x.id===k))));
 const reqText=o=>'Needs '+Object.entries(o.req).filter(([k,v])=>lv(k)<gateV(o,v)).map(([k,v])=>ALL[k].n+' '+gateV(o,v)).join(', ');
 const upCost=u=>Math.ceil(u.b*u.g**up(u.id));
-const ashFor=()=>{const t=Object.values(S.jobs).concat(spires()?[]:Object.values(S.skills)).reduce((a,r)=>a+r.l,0)+(spires()?lvl(S.vowed||S.skill)*6:0);return Math.floor((t/50)**((rite('thirdeye')?2.05:2)+(tm('calcined')?.2:0))*(1+offerBonus())*(bargain('credit')?1.5:1)*ordG('forget')*(gift('grave')?1.1:1)*(gift('twins')?1.75:1)*1.5**omenN('grave')*(conj('grave')?5:1)*(cov('return')&&S.dead&&S.beatBest?1.1:1)*wsh('grave')*(dr()==='pyre'?1.25:1)*(1+.08*lineT('ashen'))*(S.kindled?3:1)*(lesser('iron')?2:1))};
+const ashFor=()=>{const t=Object.values(S.jobs).concat(spires()?[]:Object.values(S.skills)).reduce((a,r)=>a+r.l,0)+JOBS.filter(j=>j.t==='Rite').reduce((a,j)=>a+lvl(j.id),0)+(spires()?lvl(S.vowed||S.skill)*6:0);return Math.floor((t/50)**((rite('thirdeye')?2.05:2)+(tm('calcined')?.2:0))*(1+offerBonus())*(bargain('credit')?1.5:1)*ordG('forget')*(gift('grave')?1.1:1)*(gift('twins')?1.75:1)*1.5**omenN('grave')*(conj('grave')?5:1)*(cov('return')&&S.dead&&S.beatBest?1.1:1)*wsh('grave')*(dr()==='pyre'?1.25:1)*(1+.08*lineT('ashen'))*(S.kindled?3:1)*(lesser('iron')?2:1))};
 const offerCost=()=>Math.ceil(250*1.45**(S.offer||0)*(rite('ferryman')?.8:1));
 const offerBonus=()=>(S.offer||0)*(vig('austere')?.045:.04);
 const threadsFor=(extra=0)=>Math.floor(((S.cycleAsh+extra)/1000)**(tm('sharpened')?.6:.5)*ordG('ashless')*realm().m*1.25**omenN('grim')*qx());
