@@ -83,6 +83,9 @@ h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat span{font-size:13px;color:var(--soft)}
+.stat.cur{font:inherit;color:inherit;text-align:left;position:relative;cursor:default;--lc:#57e389;border-color:color-mix(in srgb,var(--lc) 40%,var(--line))}
+.stat.cur b{color:var(--lc)}.stat.cur.many{cursor:pointer}.stat.cur.many:active{transform:scale(.98)}
+.stat.cur .dots{position:absolute;right:10px;top:10px;display:flex;gap:4px}.stat.cur .dots b{width:6px;height:6px;border-radius:50%;background:var(--lc);opacity:.3}.stat.cur .dots b.on{opacity:1}
 .cash{white-space:nowrap}.stat span.cash{font-size:inherit;color:inherit}.cn{font-style:normal;font-size:.72em;font-weight:700;margin-left:1px;letter-spacing:.02em}.cn.c{color:var(--cu,#c97b45)}.cn.s{color:var(--ag,#b9bfca)}.cn.g{color:var(--au,#dcaa2c)}.cn.p{color:var(--pt,#8fd0db)}
 :root[data-divine]{--cu:#9a5528;--ag:#6f7686;--au:#9a7210;--pt:#2f8193}
 .now{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
@@ -201,7 +204,7 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
       <div class="stats">
         <div class="stat"><b id="sAge">14</b><span id="sLife">of 70 years</span></div>
         <div class="stat"><b id="sCoin">0</b><span id="sNet">in your purse, +0/day</span></div>
-        <div class="stat" id="ashStat"><b id="sAsh">0</b><span>ash kept from past lives</span></div>
+        <button class="stat cur" id="ashStat" type="button" aria-label="Currencies: tap for the next one"><b id="sAsh">0</b><span id="sAshL">ash kept from past lives</span><i class="dots" id="curDots" aria-hidden="true"></i></button>
       </div>
       <div class="now">
         <div class="row"><span>Working</span><div><b id="nJob"></b><div class="bar"><i id="nJobBar"></i></div></div></div>
@@ -1463,6 +1466,16 @@ const structKey=()=>tab==='gw'?['gw',S.quint,ichorWork(),S.ichorEver,S.gwNext,JS
   [...JOBS,...SKILLS].map(o=>lvl(o.id)).join(',')].join('|');
 
 const $=id=>document.getElementById(id);
+/* header chip: tap to cycle through the currencies of every layer unlocked; remembers the last one picked (S.curPick) */
+const CURS=[{id:'ash',n:'ash kept from past lives',col:'#57e389',v:()=>S.ash,on:()=>true},
+ {id:'sig',n:'sigils',col:'#b48cff',v:()=>S.threads||0,on:()=>!!S.beyond||S.cycle>1},
+ {id:'sec',n:'Secrets',col:'#d3cce4',v:()=>S.secrets||0,on:()=>!document.querySelector('[data-tab="unbind"]').hidden},
+ {id:'blood',n:'Bloodmarks',col:'#e5574d',v:()=>S.blood||0,on:()=>!document.querySelector('[data-tab="blood"]').hidden},
+ {id:'om',n:'Omens',col:'#7fd3ff',v:()=>S.omens||0,on:()=>!document.querySelector('[data-tab="augury"]').hidden},
+ {id:'ich',n:'Ichor',col:'#ecc24f',v:()=>S.ichor||0,on:()=>!document.querySelector('[data-tab="apo"]').hidden},
+ {id:'faith',n:'Faith',col:'#ecc24f',v:()=>Math.floor(S.faith||0),on:()=>!!S.divine},
+ {id:'q',n:'Quintessence',col:'#c6b8ef',v:()=>S.quint||0,on:()=>!document.querySelector('[data-tab="gw"]').hidden}];
+const curList=()=>CURS.filter(c=>c.on());
 function render(){
   const k=structKey();
   if(k!==built&&!holding){built=k;panel.innerHTML=panelHtml();if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
@@ -1470,7 +1483,9 @@ function render(){
   $('sAge').textContent=Math.floor(age());$('sLife').textContent=`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`;
   const net=wage(S.job)-rent(S.lodge);
   $('sCoin').innerHTML=cash(S.coins);$('sNet').innerHTML=`in your purse, ${net<0?'−':'+'}${cash(Math.abs(net))}/day`;
-  $('sAsh').textContent=fmt(S.ash);
+  {const L=curList(),i=Math.max(0,L.findIndex(c=>c.id===S.curPick)),c=L[i]||CURS[0],el=$('ashStat');
+   $('sAsh').textContent=fmt(c.v());$('sAshL').textContent=c.n;el.style.setProperty('--lc',c.col);el.classList.toggle('many',L.length>1);
+   const dk=L.length+':'+i;if(el.dataset.dk!==dk){el.dataset.dk=dk;$('curDots').innerHTML=L.length>1?L.map((x,j)=>`<b class="${j===i?'on':''}" style="--lc:${x.col}"></b>`).join(''):''}}
   const soulSeen=S.lives>1||S.dead||S.ash>0;
   /* the Soul tab also holds the altar, so it opens in life 1 once the altar would */
   const soulTab=soulSeen||!guideOn()||gTab('shrine');
@@ -1587,6 +1602,7 @@ document.addEventListener('click',e=>{holding=false;
   else if(d.drite){S.deathRite=d.drite;if(S.dead){showDeath();save();return}}
   else if(d.vigilquit){const v=VIGILS.find(x=>x.id===S.vigil);if(v)ask('Abandon the vigil?',`${v.n} ends now, and this life starts again from birth without it. Everything earned since this life began is lost, so nothing carries over from this attempt.`,'','Abandon and restart','Keep the vow',()=>{abandonVigil();save();render()})}
   else if(d.vigilgo){const v=VIGILS.find(x=>x.id===d.vigilgo);ask(`Begin ${v.n}?`,`This life starts again from birth under the vow, and everything earned since it began is lost. ${v.r} Goal: ${v.g}`,S.vigil?'Your current Vigil ends without its gift.':'You can abandon it later from the life panel.','Begin from birth','Not now',()=>{beginVigil(v.id);save();render()})}
+  else if(t.closest&&t.closest('#ashStat')){const L=curList();if(L.length>1){const i=Math.max(0,L.findIndex(c=>c.id===S.curPick));S.curPick=L[(i+1)%L.length].id;save()}}
   else if(d.vigil){S.vigilNext=S.vigilNext===d.vigil?null:d.vigil}
   else if(d.loom){const l=LOOM.find(x=>x.id===d.loom),c=weaveCost(l);if(S.threads>=c&&!S.loom[d.loom]){S.threads-=c;S.loom[d.loom]=1;if(l.f)S[l.f]=true;note(`Inscribed ${LOOM.find(l=>l.id===d.loom).n} in the Grimoire.`)}}
   else if(d.flag){S[d.flag]=S[d.flag]===false;autoPick()}
