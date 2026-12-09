@@ -19,6 +19,9 @@ const oldestSlot=()=>SLOTS.reduce((a,k)=>(cloudDocs[k]?cloudDocs[k].t:0)<(cloudD
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
 
 async function cloudInit(){
+  /* a page opened on its own (not framed by Claude, e.g. the public web address) never gets window.claude: say so at once */
+  let framed=true;try{framed=window.top!==window}catch(e){}
+  if(!framed&&!window.claude){cloudState='off';bakStamp++;return}
   for(let i=0;i<75&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,200));
   if(!(window.claude&&window.claude.use)){cloudState='off';bakStamp++;return}
   try{
