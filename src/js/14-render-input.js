@@ -1,0 +1,124 @@
+function render(){
+  const k=structKey();
+  if(k!==built&&!holding){built=k;panel.innerHTML=panelHtml();if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
+  for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);b.style.width=(r.x/need(r.l)*100)+'%'}
+  $('sAge').textContent=Math.floor(age());$('sLife').textContent=`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`;
+  const net=wage(S.job)-rent(S.lodge);
+  $('sCoin').innerHTML=cash(S.coins);$('sNet').innerHTML=`in your purse, ${net<0?'−':'+'}${cash(Math.abs(net))}/day`;
+  $('sAsh').textContent=fmt(S.ash);
+  const soulSeen=S.lives>1||S.dead||S.ash>0;
+  $('ashStat').hidden=!soulSeen;
+  const newsInit=!S.seenTabs;if(newsInit)S.seenTabs={};
+  if(vigilOpen()&&!S.vigilSeen){S.vigilSeen=1;if(!newsInit&&!S.dead&&!$('ask').classList.contains('show'))ask('Vigils are open','In the Soul tab you can now vow to live one life under a hard rule. Keep the vow and reach its goal, and its gift lasts forever.','Nothing changes until you choose one.','Show me','Later',()=>{tab='soul';for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab==='soul');built=''})}
+  for(const[id,show]of[['soul',soulSeen],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);b.hidden=!show;if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
+  const j=rec(S.job),s=rec(S.skill);
+  $('nJob').textContent=`${ALL[S.job].n}, Lv ${j.l}${rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2])?` + ${ALL[S.job2].n}`:''}`;$('nJobBar').style.width=(j.x/need(j.l)*100)+'%';
+  $('nSkill').textContent=`${ALL[S.skill].n}, Lv ${s.l}`;$('nSkillBar').style.width=(s.x/need(s.l)*100)+'%';
+  document.documentElement.dataset.realm=S.realm;
+  {const sp=spires();$('floorRow').hidden=!sp;if(sp)$('nFloor').textContent=`Floor ${floorNo()}, learning +${floorNo()*10}% (next floor at ${ALL[S.vowed||S.skill].n} ${(floorNo()+1)*8})`;}
+  {const v=S.realm==='vale';$('clockRow').hidden=!v;if(v)$('nClock').textContent=S.vmode!=='work'&&S.still>0?`Stopped while you study (${(S.still/365).toFixed(1)} years of stillness left)`:'Running while you work';}
+  $('nLodge').textContent=spires()?'A cell in the spire wall':S.realm==='masks'?'No roof. The Bazaar never sleeps':LODGE[S.lodge].n;
+  {const td=tide();$('tideRow').hidden=!td;if(td){const left=5-((age()-START_AGE)%5);$('nTide').textContent=`${td==='low'?'Low tide: skills learn ×3':'High tide: wages ×3'} (${S.realm==='ashen'?'turns':'ends'} in ${left<1?'under a year':Math.ceil(left)+(Math.ceil(left)===1?' year':' years')})`}}
+  $('lifeLine').textContent=`${S.cycle>1||S.beyond?`${realm().n}.`:''}${moon()?' A Blood Moon life: all learning and wages ×3.':''}${S.ordeal?` Under the ${ORDEALS.find(o=>o.id===S.ordeal).n}.`:''}${trialNow()?` Undertaking ${trialNow().n}.`:''}${S.stageNow?` ${STAGES.find(x=>x.id===S.stageNow).n} holds the work.`:''}${age()<(S.blessTo||0)?' The harvest is blessed.':''}${S.stayLeft>0?' The hour stands still.':''}${S.heresy?` ${HERESIES.find(x=>x.id===S.heresy).n} contests your heavens.`:''} ${S.completed&&S.voided?'The Great Work is finished. The First Sigil burns above the deep, and the soul may live on as long as it likes.':S.voided?'Each life is lent to you by the deep. When the ink closes over the well, it takes the soul back, and it remembers.':divine()?'Each life is one day beneath your own halo. When its light dims, the soul is called back, and it remembers.':cosmic()?'Each life is one turn of a world around its star. When the orbit closes, the soul is called back, and it remembers.':'Each life is a sigil drawn in witchfire. When its last line burns out, the soul is called back into flesh, and it remembers.'}`;
+  {const a=ascP(),va=voidP(),vd=!!S.voided&&!S.voidPending&&!(va!=null&&va<.5),dv=!vd&&divine()&&!S.ascendPending&&!(a!=null&&a<.45),r=document.documentElement.dataset;
+   if(vd)r.void='1';else delete r.void;if(dv)r.divine='1';else delete r.divine;if(cosmic()&&!dv&&!vd)r.cosmic='1';else delete r.cosmic;}
+  for(const b of document.querySelectorAll('[data-speed]'))b.classList.toggle('q',S.paused||+b.dataset.speed!==S.speed);
+  const pb=$('pauseBtn');pb.textContent=S.paused?'Resume':'Pause';pb.classList.toggle('q',!S.paused);pb.setAttribute('aria-pressed',!!S.paused);
+  $('pause').textContent=S.paused?(S.voided?'Time is still. Even the deep waits.':divine()?'Time is still. Even the gods wait.':cosmic()?'Time is still. The heavens stop turning.':'Time is still. The sigil stops burning.'):owed>TPS*60?`Catching up on time away: ${Math.ceil(owed*quick()/365)} years to go.`:'';svg.classList.toggle('still',!!S.paused);
+  drawCandle();
+}
+
+document.addEventListener('click',e=>{holding=false;
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='askOk'){const f=askFn;closeAsk();if(f)f();built='';render();save();return}
+  if(t.id==='askNo'){closeAsk();return}
+  if(t.id==='endOk'){S.endModal=false;S.endAt=0;save();drawEnding();built='';render();return}
+  const d=t.dataset;
+  if(d.tab){tab=d.tab;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b===t);}
+  else if(d.pick)pick2=d.pick==='2';
+  else if(d.job&&!S.dead&&!(S.vowJob&&!pick2)){if(pick2&&rite('coven')){S.job2=S.job2===d.job||d.job===S.job?'':d.job}else{if(d.job===S.job2)S.job2=S.job;S.job=d.job}}
+  else if(d.skill&&!S.dead&&!(spires()&&S.vowed))S.skill=d.skill;
+  else if(d.vmode)S.vmode=d.vmode;
+  else if(d.mark){const m=S.marked||(S.marked=[]);const i=m.indexOf(d.mark);if(i<0)m.push(d.mark);else m.splice(i,1);autoPick()}
+  else if(d.bargain)strike(d.bargain,false);
+  else if(d.bargaincoin)strike(d.bargaincoin,true);
+  else if(d.rank){const id=d.rank;if(rankOk(id)){S.coins-=rankCost(id);S.guild=S.guild||{};S.guild[id]=grankRaw(id)+1;note(`${ALL[id].n}: ${RANKS[grankRaw(id)-1][0]} of the guild.`)}}
+  else if(d.temper){const id=d.temper,t=S.temper=S.temper||[];if(t.includes(id))t.splice(t.indexOf(id),1);else if(t.length<temperSlots()&&S.coins>=temperCost(id)){S.coins-=temperCost(id);t.push(id)}}
+  else if(d.society){const id=d.society,t=S.society=S.society||[];if(t.includes(id))t.splice(t.indexOf(id),1);else if(t.length<MAX_SOC&&(S.secrets||0)>=1&&grankRaw(id)>=2){S.secrets-=1;t.push(id)}}
+  else if(d.trade){S.trade=S.trade===d.trade?null:d.trade}
+  else if(d.deed&&!S.dead&&lodgeOk()){const i=+d.deed,o=owns(i),c=o?workCost(i):deedCost(i);if(S.coins>=c){S.coins-=c;S.deeds=S.deeds||{};S.deeds[deedKey(i)]=o?deedW(i)+1:0;note(o?`${LODGE[i].n}: ${WORKS[deedW(i)-1]}.`:`The deed to ${LODGE[i].n.toLowerCase()} is yours.`)}}
+  else if(d.hstone&&!S.dead){const i=+d.hstone;S.hearthAt=S.hearthAt||{};if(S.hearthAt[S.realm]!==i&&owns(i)&&S.coins>=HEARTHSTONE){S.coins-=HEARTHSTONE;S.hearthAt[S.realm]=i}}
+  else if(d.endow){const c=templeCost(),f=Math.ceil(c/2),m=(c-f)*1e6;if((S.faith||0)>=f&&S.coins>=m&&Object.keys(S.deeds||{}).length){S.faith-=f;S.coins-=m;S.temples=S.temples||{};S.temples[d.endow]=(S.temples[d.endow]||0)+1}}
+  else if(d.lodge&&!S.dead&&S.realm!=='masks'&&!spires()&&!vow('gutter')){const i=+d.lodge;if(i===0||owns(i)||S.coins>=rent(i)*30||i<S.lodge)S.lodge=i;}
+  else if(d.up){const u=UPS.find(x=>x.id===d.up),c=upCost(u);if(S.ash>=c){S.ash-=c;S.up[u.id]=up(u.id)+1;note(`Performed ${u.n}, rank ${S.up[u.id]}.`)}}
+  else if(d.speed){S.speed=+d.speed;S.paused=false}
+  else if(d.autojob){S.autoJob=S.autoJob===false;if(S.autoJob)autoPick()}
+  else if(d.autohome){S.autoHome=S.autoHome===false;if(S.autoHome)autoPick()}
+  else if(d.set)return settingsAction(d.set);
+  else if(d.sel)treeSel=d.sel;
+  else if(d.rite){const r=RITES.find(x=>x.id===d.rite);if(r&&riteOpen(r)&&S.ash>=r.c){S.ash-=r.c;S.rites[r.id]=1;note(`Performed ${r.n}.`)}}
+  else if(d.firsttide)S.firstTide=d.firsttide;
+  else if(t.id==='pauseBtn')S.paused=!S.paused;
+  else if(d.offer){let n=0;while(makeOffer()){n++;if(d.offer==='1')break}if(n)note(`Burned ${n} offering${n>1?'s':''} on the altar. Ash at death +${Math.round(offerBonus()*100)}%.`)}
+  else if(t.id==='reborn')return reborn();
+  else if(t.id==='trans')return confirmReset('cross',true,transmigrate);
+  else if(t.id==='unbindNow')return confirmReset('unbind',true,unbind);
+  else if(t.id==='consNow')return confirmReset('cons',true,consecrate);
+  else if(t.id==='augNow')return confirmReset('aug',true,augur);
+  else if(t.id==='gwNow')return confirmReset('gw',true,greatWork);
+  else if(d.gwnext){if(S.gwNext)S.gwNext=false;else return confirmReset('gw',false,()=>{S.gwNext=true})}
+  else if(d.opus){S.opusNext=S.opusNext===false}
+  else if(d.tm){const x=TRANS.find(t=>t.id===d.tm);if(x&&canMake(x)){S.quint-=x.c;for(const[k,v]of Object.entries(x.r))RES[k][2](v);S.trans=S.trans||{};S.trans[x.id]=1;note(`Transmuted: ${x.n}.`)}}
+  else if(d.first){if(!S.completed&&(S.quint||0)>=FIRST_COST&&TRANS.every(t=>tm(t.id)))return ask('Draw the First Sigil?','This ends the game. The soul draws the sigil it was given in its first life, anew, out of the deep, and the Great Work is finished.','Your save stays open afterwards, and you can keep playing. Restart opens in Settings.','Draw it','Not yet',()=>{S.quint-=FIRST_COST;S.endAt=Date.now();S.endModal=true;finishGame()})}
+  else if(d.apoat)S.apoAt=Math.max(1,Math.min(99,(S.apoAt||3)+ +d.apoat));
+  else if(d.autoapo)S.autoApo=S.autoApo===false;
+  else if(t.id==='apoNow')return confirmReset('apo',true,apotheosize);
+  else if(d.aponext){if(S.apoNext)S.apoNext=false;else return confirmReset('apo',false,()=>{S.apoNext=true})}
+  else if(d.dom){S.domainNext=d.dom;if(S.domain2Next===d.dom)S.domain2Next=null}
+  else if(d.dom2)S.domain2Next=S.domain2Next===d.dom2?null:d.dom2;
+  else if(d.cast){cast(d.cast)}
+  else if(d.temple){const c=templeCost();if((S.faith||0)>=c){S.faith-=c;S.temples=S.temples||{};S.temples[d.temple]=(S.temples[d.temple]||0)+1}}
+  else if(d.litany){if(!S.litany&&(S.faith||0)>=LITANY_COST){S.faith-=LITANY_COST;S.litany=1;S.litOn={}}}
+  else if(d.liton){S.litOn=S.litOn||{};S.litOn[d.liton]=!S.litOn[d.liton]}
+  else if(d.heresy){S.heresyNext=S.heresyNext===d.heresy?null:d.heresy}
+  else if(d.throne){const th=THRONES.find(x=>x.id===d.throne);if(th&&!throne(th.id)&&(!th.req||throne(th.req))&&(S.ichor||0)>=th.c){S.ichor-=th.c;S.thrones=S.thrones||{};S.thrones[th.id]=1;S.thronePlan=[...new Set([...(S.thronePlan||[]),th.id])];if(th.id==='firmament'){orr();if(S.orrPlan)S.orrPlan=fitOrr(S.orrPlan,5)}note(`Took the ${th.n}.`)}}
+  else if(d.augat)S.augAt=Math.max(1,Math.min(99,(S.augAt||3)+ +d.augat));
+  else if(d.autoaug)S.autoAug=S.autoAug===false;
+  else if(d.augnext){if(S.augNext)S.augNext=false;else return confirmReset('aug',false,()=>{S.augNext=true})}
+  else if(d.okind)okind=d.okind;
+  else if(d.trialsel){trialSel=d.trialsel;tkind=null}
+  else if(d.tkind)tkind=d.tkind;
+  else if(d.tcell!=null&&d.tcell!==undefined&&d.tcell!==''){const t=TRIALS.find(x=>x.id===trialSel),l=trialLay(t),i=+d.tcell;if(!(i in t.fix)&&i!==4){if(l[i])l[i]=null;else if(tkind&&trialLeft(t,tkind)>0)l[i]=tkind}}
+  else if(d.trialnext){const t=TRIALS.find(x=>x.id===d.trialnext);S.trialNext=S.trialNext===t.id?null:t.id;if(S.trialNext)note(`${t.n} will hold the sky next life.`)}
+  else if(d.orbity){S.orbitY=+d.orbity}
+  else if(d.cell!=null&&d.cell!==undefined&&d.cell!==''){const n=ON(),i=homeIdx(+d.cell,n,stepAt(age())),o=orr();if(i<0)return;if(o[i])o[i]=null;else if(o.filter(Boolean).length<(S.omens||0))o[i]=okind;S.orrPlan=[...o]}
+  else if(d.consat)S.consAt=Math.max(1,Math.min(99,(S.consAt||3)+ +d.consat));
+  else if(d.autocons)S.autoCons=S.autoCons===false;
+  else if(d.consnext){if(S.consNext)S.consNext=false;else return confirmReset('cons',false,()=>{S.consNext=true})}
+  else if(d.gift){const g=GIFTS.find(x=>x.id===d.gift);if(g&&(S.blood||0)>=g.c&&giftsHeld()<slots()&&(g.stack||!gift(g.id))){S.blood-=g.c;S.gifts=S.gifts||{};S.gifts[g.id]=gift(g.id)+1;S.giftPlan={...S.gifts};note(`Took ${g.n} into the blood.`)}}
+  else if(d.release){S.gifts[d.release]--;if(!S.gifts[d.release])delete S.gifts[d.release];note(`Let ${GIFTS.find(x=>x.id===d.release).n} fade from the blood.`)}
+  else if(d.relic)S.relic=S.relic===d.relic?null:d.relic;
+  else if(d.unbat)S.unbAt=Math.max(1,Math.min(99,(S.unbAt||3)+ +d.unbat));
+  else if(d.autounb)S.autoUnb=S.autoUnb===false;
+  else if(d.cov){const c=COVS.find(x=>x.id===d.cov);if(c&&!learned(c.id)&&(S.secrets||0)>=c.c){S.secrets-=c.c;S.covs=S.covs||{};S.covs[c.id]=1;S.sworn=S.sworn||[];S.swornNext=S.swornNext||[...S.sworn];if(S.sworn.length<covSlots()&&!S.sworn.includes(c.id)){S.sworn.push(c.id);if(!S.swornNext.includes(c.id))S.swornNext.push(c.id)}note(`Learned the ${c.n}.${cov(c.id)?' It is sworn at once.':' Swear it at your next unbinding.'}`)}}
+  else if(d.swear){const n=S.swornNext||(S.swornNext=[...(S.sworn||[])]),i=n.indexOf(d.swear);if(i>=0)n.splice(i,1);else if(n.length<covSlots())n.push(d.swear);S.sworn=S.sworn||[];if(i<0&&S.sworn.length<covSlots()&&!S.sworn.includes(d.swear))S.sworn.push(d.swear)}
+  else if(d.ordnext)S.ordealNext=S.ordealNext===d.ordnext?null:d.ordnext;
+  else if(d.ordquit){note(`Abandoned the ${ORDEALS.find(o=>o.id===S.ordeal).n}.`);S.ordeal=null}
+  else if(d.unbnext){if(S.unbindNext)S.unbindNext=false;else return confirmReset('unbind',false,()=>{S.unbindNext=true})}
+  else if(d.veilat)S.veilAt=Math.max(1,Math.min(99,(S.veilAt||3)+ +d.veilat));
+  else if(d.autoveil)S.autoVeil=S.autoVeil===false;
+  else if(d.next){S.nextRealm=d.next;showDeath();return}
+  else if(d.carry){const c=S.carryNext||(S.carryNext=[...(S.carry||[])]);const i=c.indexOf(d.carry);if(i>=0)c.splice(i,1);else if(c.length<CARRY)c.push(d.carry);if(!S.carry||!S.carry.length)S.carry=[...c]}
+  else if(d.heir!=null&&d.heir!==undefined&&d.heir!==''&&S.heirs){S.heirPick=+d.heir;if(S.dead){showDeath();save();return}}
+  else if(d.cradle){if(!S.cradle&&(S.blood||0)>=1){S.blood-=1;S.cradle=true;note('Bought the Ritual of the Cradle.')}}
+  else if(d.fav)S.favTrait=S.favTrait===d.fav?null:d.fav;
+  else if(d.curse){if(!S.curse&&bl()&&!broken(d.curse)&&!S.curseLine){S.curse=d.curse;S.curseGen=0;S.curseLine=true;note(`The House of ${S.house||'Vey'} takes on the curse of ${CURSES.find(x=>x.id===d.curse).n}.`)}}
+  else if(d.drite){S.deathRite=d.drite;if(S.dead){showDeath();save();return}}
+  else if(d.vigil){S.vigilNext=S.vigilNext===d.vigil?null:d.vigil}
+  else if(d.loom){const l=LOOM.find(x=>x.id===d.loom),c=weaveCost(l);if(S.threads>=c&&!S.loom[d.loom]){S.threads-=c;S.loom[d.loom]=1;if(l.f)S[l.f]=true;note(`Inscribed ${LOOM.find(l=>l.id===d.loom).n} in the Grimoire.`)}}
+  else if(d.flag){S[d.flag]=S[d.flag]===false;autoPick()}
+  else if(d.tnext)S.transNext=!S.transNext;
+  else return;
+  built='';render();save();
+});
+

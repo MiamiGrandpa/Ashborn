@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ashborn</title>
+<meta name="claude:search" content="Ashborn is an occult idle game about a soul called back into flesh again and again. You pick a calling and a discipline, burn spare coin on a black altar, and watch an alchemical sigil burn out as your character ages; when its last line fades you return stronger, carrying echoes and ash for lasting rites, and later cross the veil for sigils inscribed in a grimoire. It is an incremental life-sim with prestige layers, drawn in green and purple witchfire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- build:css -->
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <div class="fig" id="fig" aria-label="Life meter: the lit arc shows the years left"><svg id="candle" viewBox="-10 -10 240 240" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="ledger">
+      <div>
+        <h1>Ashborn</h1>
+        <p class="sub" id="lifeLine">Each life is a sigil drawn in witchfire. When its last line burns out, the soul is called back into flesh, and it remembers.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sAge">14</b><span id="sLife">of 70 years</span></div>
+        <div class="stat"><b id="sCoin">0</b><span id="sNet">in your purse, +0/day</span></div>
+        <div class="stat" id="ashStat"><b id="sAsh">0</b><span>ash kept from past lives</span></div>
+      </div>
+      <div class="now">
+        <div class="row"><span>Working</span><div><b id="nJob"></b><div class="bar"><i id="nJobBar"></i></div></div></div>
+        <div class="row"><span>Studying</span><div><b id="nSkill"></b><div class="bar g"><i id="nSkillBar"></i></div></div></div>
+        <div class="row"><span>Living in</span><b id="nLodge"></b></div>
+        <div class="row" id="tideRow" hidden><span>Tide</span><b id="nTide"></b></div>
+        <div class="row" id="floorRow" hidden><span>The climb</span><b id="nFloor"></b></div>
+        <div class="row" id="clockRow" hidden><span>The clock</span><b id="nClock"></b></div>
+      </div>
+      <div class="speed"><span>Pace</span>
+        <button class="btn q" data-speed="1">1×</button><button class="btn q" data-speed="4">4×</button><button class="btn q" data-speed="16">16×</button>
+        <button class="btn q" id="pauseBtn" aria-pressed="false">Pause</button><span id="pause"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="work" aria-selected="true">Work</button>
+    <button role="tab" data-tab="study" aria-selected="false">Study</button>
+    <button role="tab" data-tab="home" aria-selected="false">Lodging</button>
+    <button role="tab" data-tab="bargain" aria-selected="false" hidden>Bargains</button>
+    <button role="tab" data-tab="shrine" aria-selected="false">Altar</button>
+    <button class="lt" role="tab" data-tab="soul" aria-selected="false">Soul</button>
+    <button class="lt" role="tab" data-tab="beyond" aria-selected="false">Beyond</button>
+    <button class="lt" role="tab" data-tab="unbind" aria-selected="false" hidden>Unbinding</button>
+    <button class="lt" role="tab" data-tab="blood" aria-selected="false" hidden>Bloodline</button>
+    <button class="lt" role="tab" data-tab="augury" aria-selected="false" hidden>Cosmos</button>
+    <button class="lt" role="tab" data-tab="apo" aria-selected="false" hidden>Pantheon</button>
+    <button class="lt" role="tab" data-tab="gw" aria-selected="false" hidden>Great Work</button>
+    <button role="tab" data-tab="log" aria-selected="false">Book of Lives</button>
+    <button role="tab" data-tab="stats" aria-selected="false">Stats</button>
+    <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+  </div>
+  <div id="panel"></div>
+  <p class="guess">Prototype. Numbers, names and pacing are first guesses to tune by play. Press P or the Pause button to stop time. Progress saves in this browser only, and all time away is counted when you return, unless you paused.</p>
+</div>
+
+<div id="flash" aria-hidden="true"></div>
+<div id="ending" role="dialog" aria-modal="true" aria-labelledby="endTitle"><svg id="endSvg" viewBox="-10 -10 240 240" aria-hidden="true"></svg>
+  <p id="endWord" aria-hidden="true"></p><div class="endtxt"><h2 id="endTitle"></h2><p id="endSub"></p><button class="btn" id="endOk" hidden>Look around</button></div></div>
+<div class="veil ask" id="ask"><div class="card" role="alertdialog" aria-modal="true" aria-labelledby="askT" aria-describedby="askB">
+  <h2 id="askT"></h2><p id="askB"></p><p class="sub" id="askS"></p>
+  <div class="autorow" style="margin:6px 0 0"><button class="btn" id="askOk"></button><button class="btn q" id="askNo"></button></div>
+</div></div>
+<div class="veil" id="veil"><div class="card" role="dialog" aria-modal="true" aria-labelledby="dT">
+  <h2 id="dT">The sigil burns out</h2>
+  <p id="dBody"></p>
+  <div class="ash" id="dAsh"></div>
+  <p class="sub">Ash buys the Ash Tree in the Soul tab. <span id="dOff"></span> Every level reached lingers as an echo, so you relearn it faster.</p>
+  <div id="dRite"></div>
+  <button class="btn" id="reborn">Return to the flesh</button>
+  <div id="dTrans"></div>
+</div></div>
+
+<!-- build:js -->
+</body>
+</html>

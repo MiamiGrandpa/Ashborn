@@ -1,0 +1,14 @@
+{
+  "name": "ashborn",
+  "private": true,
+  "description": "Ashborn, an occult idle game about a soul reborn again and again.",
+  "scripts": {
+    "build": "node build.js",
+    "check": "node build.js && node tools/check-saves.js",
+    "sim": "node build.js && node tools/sim-lives.js",
+    "idle": "node build.js && node tools/sim-idle.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.0.0"
+  }
+}
