@@ -26,7 +26,7 @@ function morphKids(a,b){const an=[...a.childNodes],bn=[...b.childNodes];
 function morph(el,html){morphT.innerHTML=html;morphKids(el,morphT.content)}
 function render(){
   const k=structKey();
-  if(k!==built&&!holding){const fresh=built==='';built=k;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
+  if(k!==built){const fresh=built==='';built=k;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
   for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);b.style.width=(r.x/need(r.l)*100)+'%'}
   $('sAge').textContent=Math.floor(age());$('sLife').textContent=`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`;
   const net=wage(S.job)-rent(S.lodge);

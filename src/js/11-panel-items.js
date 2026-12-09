@@ -1,8 +1,6 @@
 /* ---------- panels ---------- */
 const panel=document.getElementById('panel');
 let tab='work', built='', holding=false;ready=true;
-addEventListener('pointerdown',()=>{holding=true});
-for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>{holding=false},0));
 const itemHtml=(o,kind)=>{
   const r=rec(o.id), on=(kind==='job'?S.job:S.skill)===o.id, p=S.past[o.id]||0;
   if(!open(o))return `<div class="item lock"><span class="n">${o.n}</span><span class="r">Locked</span><span class="m">${reqText(o)}</span></div>`;
