@@ -32,7 +32,6 @@ build.js                builds dist/index.html
 dist/index.html         the built game (committed, ready to publish)
 tools/                  bots and save tools (need puppeteer-core and Chrome)
 saves/                  test saves (ASHBORN1: export codes)
-archive/                old mockups and screenshots
 ```
 
 ## Build
