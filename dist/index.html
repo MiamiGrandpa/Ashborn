@@ -391,7 +391,7 @@ const bargainsOn=()=>S.realm==='masks'||mastered('masks');
 const bargainCoin=b=>b.y*365*wage(S.job);
 const LOOM=[
  {id:'promote',n:'Ritual of Ascent',d:'Promotes you to the next job on your current path the moment it unlocks.',a:1,c:1,f:'autoJob'},
- {id:'home',n:'Ritual of the Hearth',d:'Moves you to the best home whose rent your wage covers, once a month’s rent is saved.',a:1,c:1,f:'autoHome'},
+ {id:'home',n:'Ritual of the Hearth',d:'Moves you to the best home you can afford, buys deeds and Works when you have the coin, and sets the Hearthstone.',a:1,c:1,f:'autoHome'},
  {id:'auto',n:'Ritual of Return',d:'Return to the flesh automatically when a life ends.',a:1,c:1,f:'autoOn'},
  {id:'study',n:'Ritual of Study',d:'A familiar chooses your studies: it picks the skill your next unlock needs, or else your weakest skill.',a:1,c:2,f:'autoStudy'},
  {id:'offer',n:'Ritual of Offering',d:'Burns spare coin on the altar but keeps two months’ rent. In your last year it burns everything.',a:1,c:2,f:'autoOffer'},
@@ -725,8 +725,18 @@ function autoPick(){
   if(S.loom.home&&S.autoHome!==false&&S.realm!=='masks'&&!vow('gutter')){const w=wage(S.job);let best=S.lodge;
     for(let i=S.lodge+1;i<LODGE.length;i++)if(rent(i)<=w&&S.coins>=rent(i)*30)best=i;
     if(best!==S.lodge){S.lodge=best;note(`Moved into ${LODGE[best].n.toLowerCase()}.`)}
-    else if(rent(S.lodge)>w){let i=S.lodge;while(i>0&&rent(i)>w)i--;S.lodge=i}}
+    else if(rent(S.lodge)>w){let i=S.lodge;while(i>0&&rent(i)>w)i--;S.lodge=i}
+    if(!S.dead&&lodgeOk()&&(S.lives>1||Object.keys(S.deeds||{}).length))hearthBuy()}
 }
+function hearthBuy(){
+  for(let n=0;n<8;n++){let pick=0,pc=Infinity;
+    for(let i=1;i<LODGE.length;i++){const c=owns(i)?workCost(i):deedCost(i);if(c<pc){pc=c;pick=i}}
+    if(!pick||S.coins-pc<rent(S.lodge)*30)break;const o=owns(pick);S.coins-=pc;S.deeds=S.deeds||{};S.deeds[deedKey(pick)]=o?deedW(pick)+1:0;
+    note(o?`${LODGE[pick].n}: ${WORKS[deedW(pick)-1]}.`:`The deed to ${LODGE[pick].n.toLowerCase()} is yours.`)}
+  let top=0;for(let i=1;i<LODGE.length;i++)if(owns(i))top=i;
+  S.hearthAt=S.hearthAt||{};const h=S.hearthAt[S.realm]||0;
+  if(top>h&&S.coins>=HEARTHSTONE){S.coins-=HEARTHSTONE;S.hearthAt[S.realm]=top;note(`The Hearthstone is set in ${LODGE[top].n.toLowerCase()}.`)}
+  if(top>S.lodge)S.lodge=top}
 function tick(k=1){
   if(S.dead)return;
   if(vow('gutter')&&S.lodge){S.lodge=0;note('The Vigil of the Gutter holds you: back to the cold gutter.')}
@@ -1293,7 +1303,7 @@ function panelHtml(){
     return `<div class="track"><h3>${PATHS[t][0]}${PATH_TAG[t]?` <span class="ptag">${PATH_TAG[t]}</span>`:''}</h3>${(PATHS[t][1]+pathOpens(t)).trim()?`<p class="note">${(PATHS[t][1]+pathOpens(t)).trim()}</p>`:''}${list.map(o=>itemHtml(o,'job')).join('')}</div>`}).join('')}${guildHtml()}</div>`;
   if(tab==='study')return `${spires()?`<p class="note">${S.vowed?`Your vow this life: <b>${ALL[S.vowed].n}</b>. No other skill can grow until you die. You stand on floor ${floorNo()}; the next is at level ${(floorNo()+1)*8}.`:`Choose the skill to vow before you turn 15. It alone will grow this life, and its level carries you up the spire.`}</p>`:''}<div class="grid"><div class="track"><h3>Flesh and will</h3>${visible(SKILLS.slice(0,3)).map(o=>itemHtml(o,'skill')).join('')}</div>
     <div class="track"><h3>Trance and memory</h3>${visible(SKILLS.slice(3)).map(o=>itemHtml(o,'skill')).join('')}</div></div>`;
-  if(tab==='home')return `${S.loom.home?`<p class="autorow"><button class="btn${S.autoHome!==false?'':' q'}" data-autohome="1" aria-pressed="${S.autoHome!==false}">Auto home: ${S.autoHome!==false?'on':'off'}</button><span class="note">Moves you to the best home whose rent your wage covers, once you have a month’s rent saved.</span></p>`:''}<div class="grid"><div class="track"><h3>Where you lie at night</h3><p class="note">Better rest speeds learning. Rent is paid daily; run out of coin and you are turned out.${vow('gutter')?' <b>Your Vigil of the Gutter keeps you in the cold gutter this life.</b>':''}</p>
+  if(tab==='home')return `${S.loom.home?`<p class="autorow"><button class="btn${S.autoHome!==false?'':' q'}" data-autohome="1" aria-pressed="${S.autoHome!==false}">Auto home: ${S.autoHome!==false?'on':'off'}</button><span class="note">Moves you to the best home you can afford, buys deeds and Works, and sets the Hearthstone.</span></p>`:''}<div class="grid"><div class="track"><h3>Where you lie at night</h3><p class="note">Better rest speeds learning. Rent is paid daily; run out of coin and you are turned out.${vow('gutter')?' <b>Your Vigil of the Gutter keeps you in the cold gutter this life.</b>':''}</p>
     ${LODGE.map((l,i)=>`<button class="item${S.lodge===i?' on':''}${vow('gutter')&&i?' lock':''}" data-lodge="${i}"${vow('gutter')&&i?' disabled':''}><span class="n">${l.n}</span><span class="r">${owns(i)&&l.c?'Yours':rent(i)>0?cash(rent(i))+'/day':'Free'}</span><span class="m">Learning ×${(l.m*(1+.05*(deedW(i)||0)*(bl()&&lineT('hearth')?2:1))).toFixed(2).replace(/\.?0+$/,'')}${i>S.lodge&&!owns(i)&&S.coins<rent(i)*30?`. Save ${cash(rent(i)*30)} to move in`:''}</span><span class="echo"></span></button>`).join('')}</div>${deedHtml()}</div>`;
   if(tab==='bargain'){const yl=lifespan()-age(),coinOk=mastered('masks')&&!S.coinBargain;
     return `<div class="grid"><div class="track"><h3>The Bargain Stalls</h3>

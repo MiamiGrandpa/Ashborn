@@ -25,8 +25,18 @@ function autoPick(){
   if(S.loom.home&&S.autoHome!==false&&S.realm!=='masks'&&!vow('gutter')){const w=wage(S.job);let best=S.lodge;
     for(let i=S.lodge+1;i<LODGE.length;i++)if(rent(i)<=w&&S.coins>=rent(i)*30)best=i;
     if(best!==S.lodge){S.lodge=best;note(`Moved into ${LODGE[best].n.toLowerCase()}.`)}
-    else if(rent(S.lodge)>w){let i=S.lodge;while(i>0&&rent(i)>w)i--;S.lodge=i}}
+    else if(rent(S.lodge)>w){let i=S.lodge;while(i>0&&rent(i)>w)i--;S.lodge=i}
+    if(!S.dead&&lodgeOk()&&(S.lives>1||Object.keys(S.deeds||{}).length))hearthBuy()}
 }
+function hearthBuy(){
+  for(let n=0;n<8;n++){let pick=0,pc=Infinity;
+    for(let i=1;i<LODGE.length;i++){const c=owns(i)?workCost(i):deedCost(i);if(c<pc){pc=c;pick=i}}
+    if(!pick||S.coins-pc<rent(S.lodge)*30)break;const o=owns(pick);S.coins-=pc;S.deeds=S.deeds||{};S.deeds[deedKey(pick)]=o?deedW(pick)+1:0;
+    note(o?`${LODGE[pick].n}: ${WORKS[deedW(pick)-1]}.`:`The deed to ${LODGE[pick].n.toLowerCase()} is yours.`)}
+  let top=0;for(let i=1;i<LODGE.length;i++)if(owns(i))top=i;
+  S.hearthAt=S.hearthAt||{};const h=S.hearthAt[S.realm]||0;
+  if(top>h&&S.coins>=HEARTHSTONE){S.coins-=HEARTHSTONE;S.hearthAt[S.realm]=top;note(`The Hearthstone is set in ${LODGE[top].n.toLowerCase()}.`)}
+  if(top>S.lodge)S.lodge=top}
 function tick(k=1){
   if(S.dead)return;
   if(vow('gutter')&&S.lodge){S.lodge=0;note('The Vigil of the Gutter holds you: back to the cold gutter.')}

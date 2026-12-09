@@ -122,7 +122,7 @@ const bargainsOn=()=>S.realm==='masks'||mastered('masks');
 const bargainCoin=b=>b.y*365*wage(S.job);
 const LOOM=[
  {id:'promote',n:'Ritual of Ascent',d:'Promotes you to the next job on your current path the moment it unlocks.',a:1,c:1,f:'autoJob'},
- {id:'home',n:'Ritual of the Hearth',d:'Moves you to the best home whose rent your wage covers, once a month’s rent is saved.',a:1,c:1,f:'autoHome'},
+ {id:'home',n:'Ritual of the Hearth',d:'Moves you to the best home you can afford, buys deeds and Works when you have the coin, and sets the Hearthstone.',a:1,c:1,f:'autoHome'},
  {id:'auto',n:'Ritual of Return',d:'Return to the flesh automatically when a life ends.',a:1,c:1,f:'autoOn'},
  {id:'study',n:'Ritual of Study',d:'A familiar chooses your studies: it picks the skill your next unlock needs, or else your weakest skill.',a:1,c:2,f:'autoStudy'},
  {id:'offer',n:'Ritual of Offering',d:'Burns spare coin on the altar but keeps two months’ rent. In your last year it burns everything.',a:1,c:2,f:'autoOffer'},
