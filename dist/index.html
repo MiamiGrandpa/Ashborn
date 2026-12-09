@@ -216,7 +216,6 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
     <button role="tab" data-tab="study" aria-selected="false">Study</button>
     <button role="tab" data-tab="home" aria-selected="false">Lodging</button>
     <button role="tab" data-tab="bargain" aria-selected="false" hidden>Bargains</button>
-    <button role="tab" data-tab="shrine" aria-selected="false">Altar</button>
     <button class="lt" role="tab" data-tab="soul" aria-selected="false">Soul</button>
     <button class="lt" role="tab" data-tab="beyond" aria-selected="false">Beyond</button>
     <button class="lt" role="tab" data-tab="unbind" aria-selected="false" hidden>Unbinding</button>
@@ -1256,11 +1255,6 @@ function panelHtml(){
     <div class="stats"><div class="stat"><b>${Math.max(0,Math.floor(yl))}</b><span>years left in this life</span></div><div class="stat"><b>${S.sold||0}</b><span>years sold this life</span></div></div>
     ${BARGAINS.map(b=>`<div class="item${bargain(b.id)?' on':''}" style="cursor:default"><span class="n">${b.n}</span><span class="r">${bargain(b.id)?'Struck':`${S.realm==='masks'?`<button class="btn" data-bargain="${b.id}" ${yl<=b.y+1||S.dead?'disabled':''}>Sell ${b.y} years</button>`:''}${coinOk?` <button class="btn q" data-bargaincoin="${b.id}" ${S.coins<bargainCoin(b)||S.dead?'disabled':''}>Pay ${cash(bargainCoin(b))}</button>`:''}`}</span><span class="m">${b.d}${S.loom.market?`</span><span class="echo"><button class="btn${(S.marked||[]).includes(b.id)?'':' q'}" data-mark="${b.id}" aria-pressed="${(S.marked||[]).includes(b.id)}">Market: ${(S.marked||[]).includes(b.id)?'strike each life':'off'}</button>`:''}</span></div>`).join('')}
     </div></div>`}
-  if(tab==='shrine')return `<div class="grid"><div class="track"><h3>The black altar</h3>
-    <p class="note">Burn spare coin here. Each offering adds 4% ash at death, and each costs more than the last.</p>
-    <div class="stats"><div class="stat"><b>${S.offer||0}</b><span>offerings this life</span></div><div class="stat"><b>+${Math.round(offerBonus()*100)}%</b><span>ash at death</span></div><div class="stat"><b>${fmt(ashFor())}</b><span>ash if this life ended now</span></div></div>
-    <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" data-offer="1" ${S.coins<offerCost()?'disabled':''}>Offer ${cash(offerCost())}</button>
-    <button class="btn q" data-offer="all" ${S.coins<offerCost()?'disabled':''}>Offer all I can</button></p></div></div>`;
   if(tab==='stats'){const o=st(),hrs=(o.time||0)/3600,maxL=b=>Object.entries(b).reduce((a,[k,r])=>r.l>a[1]?[k,r.l]:a,['',0]),bj=maxL(S.jobs),bs=maxL(S.skills);
     const row=(n,v,m='')=>`<div class="item" style="cursor:default"><span class="n">${n}</span><span class="r">${v}</span>${m?`<span class="m">${m}</span>`:''}</div>`;
     return `<div class="grid"><div class="track"><h3>This soul</h3>
@@ -1379,8 +1373,17 @@ function panelHtml(){
     ${S.ordeal?`<p class="autorow"><span class="note">Under way: <b>${ORDEALS.find(o=>o.id===S.ordeal).n}, tier ${S.ordTierNow||1}</b>. Goal: ${ORDEALS.find(o=>o.id===S.ordeal).g[(S.ordTierNow||1)-1]}${['orphan','ashless'].includes(S.ordeal)?` (${fmt(S.cycleAsh||0)} so far)`:S.ordeal==='mayfly'?` (${S.cycleLives||0} lives so far)`:''}</span><button class="btn q" data-ordquit="1">Abandon</button></p>`:''}
     ${ORDEALS.map(o=>{const e=ordEverT(o.id),t=ordTier(o.id);return `<div class="item${t?' on':''}" style="cursor:default"><span class="n">${o.n}</span><span class="r">${e>=3?'All tiers':unbs?`<button class="btn${S.ordealNext===o.id?'':' q'}" data-ordnext="${o.id}" aria-pressed="${S.ordealNext===o.id}">${S.ordealNext===o.id?`Tier ${e+1} next cycle`:`Try tier ${e+1}`}</button>`:''}</span><span class="m">${o.r} ${e<3?`Tier ${e+1} goal: ${o.g[e]}`:''} Gift: ${ordGiftText(o,1)} a tier.${t?` Now: ${ordGiftText(o,t)}.`:''}${e>t?` (Tier ${e} reached before; the Ritual of Unbinding restores it.)`:''}</span></div>`}).join('')}
     </div></div>`}
-  if(tab==='soul'){
-    return `<h3>The Ash Tree</h3><p class="note">You hold <b>${fmt(S.ash)}</b> ash. Roots last every life; branch rites last until you cross. Tap a node.</p>
+  if(tab==='soul'){const first=S.lives===1&&!S.ash&&!S.dead;
+    const altar=`<div class="track altar"><h3>The black altar</h3>
+    <p class="note">Burn spare coin here. Each offering adds 4% ash at death, and each costs more than the last.</p>
+    <div class="stats"><div class="stat"><b>${S.offer||0}</b><span>offerings this life</span></div><div class="stat"><b>+${Math.round(offerBonus()*100)}%</b><span>ash at death</span></div></div>
+    <p class="autorow" style="margin-top:12px"><button class="btn" data-offer="1" ${S.coins<offerCost()||S.dead?'disabled':''}>Offer ${cash(offerCost())}</button>
+    <button class="btn q" data-offer="all" ${S.coins<offerCost()||S.dead?'disabled':''}>Offer all I can</button></p></div>`;
+    const ashCard=`<div class="track"><h3>Ash</h3><p class="note">${first?'When this body fails, it leaves ash behind. Ash buys lasting rites on the Ash Tree, which grows here after your first death.':'Ash is what each life leaves behind. Spend it on the Ash Tree below.'}</p>
+    <div class="stats">${first?'':`<div class="stat"><b>${fmt(S.ash)}</b><span>ash held</span></div>`}<div class="stat"><b>${fmt(ashFor())}</b><span>ash if this life ended now</span></div></div></div>`;
+    if(first)return `<div class="grid">${ashCard}${altar}</div>`;
+    return `<div class="grid" style="margin-bottom:18px">${ashCard}${altar}</div>
+    <h3>The Ash Tree</h3><p class="note">Roots last every life; branch rites last until you cross. Tap a node.</p>
     ${treeHtml()}
     <div class="grid" style="margin-top:18px">
     <div class="track"><h3>Death Rites</h3><p class="note">At each death the body is given one rite. The rite you choose is kept for every death after, so you only need to choose again to change it.</p>
@@ -1419,7 +1422,7 @@ const faithHtml=()=>{const held=[S.domain,throne('twin')?S.domain2:null].filter(
     <div class="track"><h3>Heresies</h3><p class="note">Face a rival god: its rule holds from your next apotheosis to the one after. If that one pays enough Ichor, it joins you as a lesser god with a lasting gift.${S.heresy?` <b>Now facing ${HERESIES.find(x=>x.id===S.heresy).n}.</b>`:''}</p>
     ${HERESIES.map(x=>`<div class="item${lesser(x.id)?' on':''}" style="cursor:default"><span class="n">${x.n}</span><span class="r">${S.heresy===x.id?'<b>Facing</b>':`<button class="btn${S.heresyNext===x.id?'':' q'}" data-heresy="${x.id}" aria-pressed="${S.heresyNext===x.id}">${S.heresyNext===x.id?'Rises next':'Face next'}</button>`}</span><span class="m">${x.r} Beat it by ascending under it with at least ${x.g} Ichor. As a lesser god: ${x.p}${lesser(x.id)?' <b>Kneels.</b>':''}</span></div>`).join('')}</div>`};
 const structKey=()=>tab==='gw'?['gw',S.quint,ichorWork(),S.ichorEver,S.gwNext,JSON.stringify(S.trans),S.apoAt,S.autoApo,S.completed,gwOpen(),S.ichor,S.omens,S.blood,Math.floor(S.faith||0),S.opusNext,S.stageNow,JSON.stringify(S.stages)].join('|'):tab==='apo'?['apo',guildKey(),S.ichor,S.ichorEver,ichorFor(),S.apoNext,S.domainNext,S.domain2Next,S.domain,S.domain2,JSON.stringify(S.thrones),JSON.stringify(S.dranks),JSON.stringify(S.thronePlan),S.augAt,S.autoAug,Math.floor(worship(S.domain)*100),Math.floor(worship(S.domain2)*100),apoOpen(),omensApo(),Math.floor(S.faith||0),Math.round(faithRate()),MIRACLES.map(m=>Math.ceil(mirLeft(m)/(mirLeft(m)>60?60:1))+(mirOk(m)?'y':'n')).join(),S.blessTo>age(),S.stayLeft>0,S.kindled,S.saint,S.litany,JSON.stringify(S.litOn),JSON.stringify(S.temples),S.heresy,S.heresyNext,JSON.stringify(S.lesser),S.dead].join('|'):tab==='augury'?['aug',S.omens,ON(),JSON.stringify(orr()),okind,stepAt(age()),S.dead,Math.floor(lifespan()),S.trialNow,S.trialNext,trialSel,tkind,JSON.stringify(S.trialLays),JSON.stringify(S.trials),S.orbitY,S.augNext,S.consAt,S.autoCons,S.bloodAug,S.genMax,augOpen()].join('|'):tab==='blood'?['blood',JSON.stringify(S.line),S.heirName,S.cradle,S.autoCradle,S.favTrait,S.curse,S.curseGen,JSON.stringify(S.broken),S.house,S.blood,S.secEarned,JSON.stringify(S.gifts),S.consNext,S.relic,S.unbAt,S.autoUnb,consOpen(),S.consecrations].join('|'):tab==='stats'?['stats',Math.floor((st().time||0)/2),S.lives,S.cycle].join():tab==='work'&&S.realm==='vale'?[guildKey(),pick2,S.vmode,S.autoJob,Math.ceil(S.still/365),S.job,S.job2,S.dead,S.lives,JOBS.map(o=>open(o)?1:0).join(''),JOBS.map(o=>lvl(o.id)).join(',')].join('|'):tab==='settings'?['settings',expText.length,setMsg,armed,S.completed,S.completions].join('|'):[guildKey(),pick2,S.vowed,S.job2,tab,S.job,S.skill,S.lodge,S.lives,S.dead,[...JOBS,...SKILLS].map(o=>open(o)?1:0).join(''),
-  tab==='soul'?[treeSel,S.ash,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end)].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='shrine'?[S.offer,S.coins>=offerCost(),ashFor()].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join(''):'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
+  tab==='soul'?[treeSel,S.ash,S.offer,S.coins>=offerCost(),fmt(ashFor()),S.lives,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end)].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join(''):'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
   [...JOBS,...SKILLS].map(o=>lvl(o.id)).join(',')].join('|');
 
 const $=id=>document.getElementById(id);
@@ -1432,10 +1435,12 @@ function render(){
   $('sCoin').innerHTML=cash(S.coins);$('sNet').innerHTML=`in your purse, ${net<0?'−':'+'}${cash(Math.abs(net))}/day`;
   $('sAsh').textContent=fmt(S.ash);
   const soulSeen=S.lives>1||S.dead||S.ash>0;
+  /* the Soul tab also holds the altar, so it opens in life 1 once the altar would */
+  const soulTab=soulSeen||!guideOn()||gTab('shrine');
   $('ashStat').hidden=!soulSeen;
   const newsInit=!S.seenTabs;if(newsInit)S.seenTabs={};
   if(vigilOpen()&&!S.vigilSeen){S.vigilSeen=1;if(!newsInit&&!S.dead&&!$('ask').classList.contains('show'))ask('Vigils are open','In the Soul tab you can now vow to live one life under a hard rule. Keep the vow and reach its goal, and its gift lasts forever.','Nothing changes until you choose one.','Show me','Later',()=>{tab='soul';for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab==='soul');built=''})}
-  for(const[id,show]of[['soul',soulSeen],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);b.hidden=!show;if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
+  for(const[id,show]of[['soul',soulTab],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);b.hidden=!show;if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
   guideRender();
   const j=rec(S.job),s=rec(S.skill);
   $('nJob').textContent=`${ALL[S.job].n}, Lv ${j.l}${rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2])?` + ${ALL[S.job2].n}`:''}`;$('nJobBar').style.width=(j.x/need(j.l)*100)+'%';
@@ -1555,7 +1560,7 @@ const guideOn=()=>!!S.guide&&!S.guide.end&&!S.guideOff;
 const gd=id=>!!(S.guide&&S.guide.d&&S.guide.d[id]);
 const gDone=id=>{if(S.guide)(S.guide.d||(S.guide.d={}))[id]=1};
 const gTab=id=>!!(S.guide&&S.guide.t&&S.guide.t[id]);
-const GUIDE_TABS=['study','home','shrine','log','stats'];
+const GUIDE_TABS=['study','home','log','stats'];
 const firstJob=()=>S.lives===1&&JOBS.find(j=>j.id!==S.job&&open(j)&&!lvl(j.id));
 const firstSkill=()=>S.lives===1&&SKILLS.find(k=>k.req&&k.id!==S.skill&&open(k)&&!lvl(k.id));
 const bought=()=>Object.keys(S.up).length>0||Object.keys(S.rites).length>0;
@@ -1568,7 +1573,7 @@ const GSTEPS=[
  {id:'job',when:()=>gd('study')&&!!firstJob(),tab:'work',sel:()=>`[data-job="${firstJob().id}"]`,txt:'New work has opened. Take it: a new job starts low, but its wage climbs as it levels.',done:()=>S.job!==startJob()||JOBS.some(j=>j.id!==startJob()&&lvl(j.id)>0)},
  {id:'skill',when:()=>gd('study')&&!!firstSkill(),tab:'study',sel:()=>`[data-skill="${firstSkill().id}"]`,txt:'A new skill has opened. Switch whenever you like; nothing learned this life is lost.',done:()=>!!ALL[S.skill].req||SKILLS.some(k=>k.req&&lvl(k.id)>0)},
  {id:'home',when:()=>gTab('home')&&S.lives===1&&S.lodge===0&&S.coins>=rent(1)*30,tab:'home',sel:()=>'[data-lodge="1"]',txt:'You can afford a roof. Better lodging speeds all learning, but rent comes out of each day’s wage.',done:()=>S.lodge>0},
- {id:'altar',when:()=>gTab('shrine')&&S.lives===1&&S.coins>=offerCost(),tab:'shrine',sel:()=>'[data-offer="1"]',txt:'Spare coin can burn on the black altar. Each offering adds to the ash you keep when you die.',done:()=>S.offer>0},
+ {id:'altar',when:()=>gTab('shrine')&&S.lives===1&&S.coins>=offerCost(),tab:'soul',sel:()=>'[data-offer="1"]',txt:'Spare coin can burn on the black altar. Each offering adds to the ash you keep when you die.',done:()=>S.offer>0},
  {id:'soul',when:()=>S.lives>1,tab:'soul',sel:treeSel_,txt:'You came back with ash. It buys rites on the Ash Tree, and they last through every life.',done:()=>bought()||(tab==='soul'&&!canTree())},
  {id:'echo',when:()=>S.lives>1&&gd('soul'),txt:'Your old levels linger as echoes, so the work comes back faster each life.',done:()=>age()>=22},
  {id:'tree',when:()=>S.lives>1&&canTree(),tab:'soul',sel:treeSel_,txt:'You have ash enough for a rite. Spend it on the Ash Tree.',done:bought}];
@@ -1579,7 +1584,8 @@ function guideRender(){
   const tip=$('sigilTip'),hint=$('hint');if(!S.dead)$('reborn').classList.remove('glow');
   if(!guideOn()){setGlow(null);hint.hidden=true;tip.hidden=true;for(const id of GUIDE_TABS)if(id!=='home')document.querySelector(`[data-tab="${id}"]`).hidden=false;return}
   const g=S.guide;g.t=g.t||{};const a=age(),past=S.lives>1;
-  const rv={study:gd('work')||a>=15,home:past||(gd('study')&&S.coins>=rent(1)*30)||a>=18,shrine:past||(gd('home')&&S.coins>=offerCost())||a>=22,log:past||gd('altar')||a>=25,stats:past};
+  if(S.lives===1){const sb=document.querySelector('[data-tab="soul"]');if(!g.t.shrine&&(gd('home')&&S.coins>=offerCost()||a>=22)){g.t.shrine=1;sb.classList.add('fadein')}}
+  const rv={study:gd('work')||a>=15,home:past||(gd('study')&&S.coins>=rent(1)*30)||a>=18,log:past||gd('altar')||a>=25,stats:past};
   for(const id of GUIDE_TABS){const b=document.querySelector(`[data-tab="${id}"]`);
     if(rv[id]&&!g.t[id]){g.t[id]=1;b.classList.add('fadein')}
     if(g.t[id]){if(id!=='home')b.hidden=false}else{b.hidden=true;if(tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}}
