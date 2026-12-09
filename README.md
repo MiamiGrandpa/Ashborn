@@ -27,6 +27,7 @@ src/
     13-panels.js        tab panels
     14-render-input.js  render() and click handling
     15-settings.js      export/import, reset
+    15b-backup.js       rolling backups (browser + Claude account), restore, export reminder
     16-main.js          game loop and startup
 build.js                builds dist/index.html
 dist/index.html         the built game (committed, ready to publish)

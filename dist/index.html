@@ -245,7 +245,7 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
   </div>
   <p class="hint" id="hint" role="status" hidden><span id="hintT"></span><button class="hx" data-hintx="1" aria-label="Dismiss this hint">×</button></p>
   <div id="panel"></div>
-  <p class="guess">Prototype. Numbers, names and pacing are first guesses to tune by play. Press P or the Pause button to stop time. Progress saves in this browser only, and all time away is counted when you return, unless you paused.</p>
+  <p class="guess">Prototype. Numbers, names and pacing are first guesses to tune by play. Press P or the Pause button to stop time. Progress saves in this browser, with backups in Settings, and all time away is counted when you return, unless you paused.</p>
 </div>
 
 <div id="flash" aria-hidden="true"></div>
@@ -1324,10 +1324,11 @@ function panelHtml(){
     <textarea id="impBox" rows="4" aria-label="Save code to import" placeholder="Paste a save code here"></textarea>
     <p class="autorow"><button class="btn" data-set="import">Load save</button><label class="btn q filebtn">Choose file<input type="file" id="impFile" accept=".txt,.json,text/plain,application/json"></label></p>
     <p class="note" id="setMsg" role="status">${setMsg}</p></div>
+    ${bakHtml()}
     ${S.guide&&!S.guide.end?`<div class="track"><h3>Guidance</h3><p class="note">Short hints and a soft glow walk a new soul through its first lives, and tabs appear as they become useful. Returning players can skip it.</p><p class="autorow"><button class="btn q" data-set="guide">${S.guideOff?'Turn guidance back on':'Skip guidance'}</button></p></div>`:''}
     <div class="track"><h3>Start over</h3>
     ${S.completed?`<div class="item" style="cursor:default"><span class="n">Restart the Great Work</span><span class="r"><button class="btn q" data-set="restart">${armed==='restart'?'Press again to restart':'Restart'}</button></span><span class="m">Begin again from your first life. You keep your Book of Lives, your pace setting and the Mark of the Finished Work: all learning and wages ×${(1+.1*((S.completions||0)+0)).toFixed(1)} on the new run, +10% more for each finish. Everything else is gone.</span></div>`:''}${(S.completions||0)&&!S.completed?`<p class="note">You carry the Mark of the Finished Work from ${S.completions} finished run${S.completions>1?'s':''}: all learning and wages ×${workMark().toFixed(1)}.</p>`:''}
-    <div class="item" style="cursor:default"><span class="n">Hard reset</span><span class="r"><button class="btn q danger" data-set="wipe">${armed==='wipe'?'Press again to erase':'Hard reset'}</button></span><span class="m">Erases everything this game has stored in this browser, settings and Book of Lives included. Export first if you may want it back.</span></div>
+    <div class="item" style="cursor:default"><span class="n">Hard reset</span><span class="r"><button class="btn q danger" data-set="wipe">${armed==='wipe'?'Press again to erase':'Hard reset'}</button></span><span class="m">Erases your game in this browser, settings and Book of Lives included. A backup is kept first.</span></div>
     </div></div>`;
   if(tab==='beyond'){
     if(!S.beyond)return `<div class="track"><h3>Beyond the veil</h3><p class="note">Something waits past the last door of the Ossuary. Live a life as Keeper of Lives to see it.</p></div>`;
@@ -1472,8 +1473,8 @@ const faithHtml=()=>{const held=[S.domain,throne('twin')?S.domain2:null].filter(
     <h3 style="font-size:17px;margin-top:14px">The Litany</h3>${S.litany?`<p class="note">Your priests chant the Litany: each Miracle you mark is worked the moment it returns and the Faith is there, even while you are away.</p><p class="autorow">${MIRACLES.map(m=>`<button class="btn${S.litOn&&S.litOn[m.id]?'':' q'}" data-liton="${m.id}" aria-pressed="${!!(S.litOn&&S.litOn[m.id])}">${m.n}</button>`).join('')}</p>`:`<p class="note">Teach your priests the Litany and they will work Miracles for you whenever they return. It is never lost.</p><p class="autorow"><button class="btn" data-litany="1" ${(S.faith||0)<LITANY_COST?'disabled':''}>Teach · ${LITANY_COST} Faith</button></p>`}</div>
     <div class="track"><h3>Heresies</h3><p class="note">Face a rival god: its rule holds from your next apotheosis to the one after. If that one pays enough Ichor, it joins you as a lesser god with a lasting gift.${S.heresy?` <b>Now facing ${HERESIES.find(x=>x.id===S.heresy).n}.</b>`:''}</p>
     ${HERESIES.map(x=>`<div class="item${lesser(x.id)?' on':''}" style="cursor:default"><span class="n">${x.n}</span><span class="r">${S.heresy===x.id?'<b>Facing</b>':`<button class="btn${S.heresyNext===x.id?'':' q'}" data-heresy="${x.id}" aria-pressed="${S.heresyNext===x.id}">${S.heresyNext===x.id?'Rises next':'Face next'}</button>`}</span><span class="m">${x.r} Beat it by ascending under it with at least ${x.g} Ichor. As a lesser god: ${x.p}${lesser(x.id)?' <b>Kneels.</b>':''}</span></div>`).join('')}</div>`};
-const structKey=()=>tab==='gw'?['gw',S.quint,ichorWork(),S.ichorEver,S.gwNext,JSON.stringify(S.trans),S.apoAt,S.autoApo,S.completed,gwOpen(),S.ichor,S.omens,S.blood,Math.floor(S.faith||0),S.opusNext,S.stageNow,JSON.stringify(S.stages)].join('|'):tab==='apo'?['apo',guildKey(),S.ichor,S.ichorEver,ichorFor(),S.apoNext,S.domainNext,S.domain2Next,S.domain,S.domain2,JSON.stringify(S.thrones),JSON.stringify(S.dranks),JSON.stringify(S.thronePlan),S.augAt,S.autoAug,Math.floor(worship(S.domain)*100),Math.floor(worship(S.domain2)*100),apoOpen(),omensApo(),Math.floor(S.faith||0),Math.round(faithRate()),MIRACLES.map(m=>Math.ceil(mirLeft(m)/(mirLeft(m)>60?60:1))+(mirOk(m)?'y':'n')).join(),S.blessTo>age(),S.stayLeft>0,S.kindled,S.saint,S.litany,JSON.stringify(S.litOn),JSON.stringify(S.temples),S.heresy,S.heresyNext,JSON.stringify(S.lesser),S.dead].join('|'):tab==='augury'?['aug',S.omens,ON(),JSON.stringify(orr()),okind,stepAt(age()),S.dead,Math.floor(lifespan()),S.trialNow,S.trialNext,trialSel,tkind,JSON.stringify(S.trialLays),JSON.stringify(S.trials),S.orbitY,S.augNext,S.consAt,S.autoCons,S.bloodAug,S.genMax,augOpen()].join('|'):tab==='blood'?['blood',JSON.stringify(S.line),S.heirName,S.cradle,S.autoCradle,S.favTrait,S.curse,S.curseGen,JSON.stringify(S.broken),S.house,S.blood,S.secEarned,JSON.stringify(S.gifts),S.consNext,S.relic,S.unbAt,S.autoUnb,consOpen(),S.consecrations].join('|'):tab==='stats'?['stats',Math.floor((st().time||0)/2),S.lives,S.cycle].join():tab==='work'&&S.realm==='vale'?[guildKey(),pick2,S.vmode,S.autoJob,Math.ceil(S.still/365),S.job,S.job2,S.dead,S.lives,JOBS.map(o=>open(o)?1:0).join(''),JOBS.map(o=>lvl(o.id)).join(',')].join('|'):tab==='settings'?['settings',expText.length,setMsg,armed,S.completed,S.completions].join('|'):[guildKey(),pick2,S.vowed,S.job2,tab,S.job,S.skill,S.lodge,S.lives,S.dead,[...JOBS,...SKILLS].map(o=>open(o)?1:0).join(''),
-  tab==='soul'?[treeSel,S.ash,S.offer,S.coins>=offerCost(),fmt(ashFor()),S.lives,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,!!S.vigilSnap,S.dead,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried,S.beyond,open(ALL.archivist)].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end)].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join('')+S.vigil+S.lodge:'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
+const structKey=()=>tab==='gw'?['gw',S.quint,ichorWork(),S.ichorEver,S.gwNext,JSON.stringify(S.trans),S.apoAt,S.autoApo,S.completed,gwOpen(),S.ichor,S.omens,S.blood,Math.floor(S.faith||0),S.opusNext,S.stageNow,JSON.stringify(S.stages)].join('|'):tab==='apo'?['apo',guildKey(),S.ichor,S.ichorEver,ichorFor(),S.apoNext,S.domainNext,S.domain2Next,S.domain,S.domain2,JSON.stringify(S.thrones),JSON.stringify(S.dranks),JSON.stringify(S.thronePlan),S.augAt,S.autoAug,Math.floor(worship(S.domain)*100),Math.floor(worship(S.domain2)*100),apoOpen(),omensApo(),Math.floor(S.faith||0),Math.round(faithRate()),MIRACLES.map(m=>Math.ceil(mirLeft(m)/(mirLeft(m)>60?60:1))+(mirOk(m)?'y':'n')).join(),S.blessTo>age(),S.stayLeft>0,S.kindled,S.saint,S.litany,JSON.stringify(S.litOn),JSON.stringify(S.temples),S.heresy,S.heresyNext,JSON.stringify(S.lesser),S.dead].join('|'):tab==='augury'?['aug',S.omens,ON(),JSON.stringify(orr()),okind,stepAt(age()),S.dead,Math.floor(lifespan()),S.trialNow,S.trialNext,trialSel,tkind,JSON.stringify(S.trialLays),JSON.stringify(S.trials),S.orbitY,S.augNext,S.consAt,S.autoCons,S.bloodAug,S.genMax,augOpen()].join('|'):tab==='blood'?['blood',JSON.stringify(S.line),S.heirName,S.cradle,S.autoCradle,S.favTrait,S.curse,S.curseGen,JSON.stringify(S.broken),S.house,S.blood,S.secEarned,JSON.stringify(S.gifts),S.consNext,S.relic,S.unbAt,S.autoUnb,consOpen(),S.consecrations].join('|'):tab==='stats'?['stats',Math.floor((st().time||0)/2),S.lives,S.cycle].join():tab==='work'&&S.realm==='vale'?[guildKey(),pick2,S.vmode,S.autoJob,Math.ceil(S.still/365),S.job,S.job2,S.dead,S.lives,JOBS.map(o=>open(o)?1:0).join(''),JOBS.map(o=>lvl(o.id)).join(',')].join('|'):tab==='settings'?['settings',expText.length,setMsg,armed,S.completed,S.completions,bakStamp,cloudState].join('|'):[guildKey(),pick2,S.vowed,S.job2,tab,S.job,S.skill,S.lodge,S.lives,S.dead,[...JOBS,...SKILLS].map(o=>open(o)?1:0).join(''),
+  tab==='soul'?[treeSel,S.ash,S.offer,S.coins>=offerCost(),fmt(ashFor()),S.lives,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,!!S.vigilSnap,S.dead,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried,S.beyond,open(ALL.archivist)].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end),bakStamp,cloudState].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join('')+S.vigil+S.lodge:'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
   [...JOBS,...SKILLS].map(o=>lvl(o.id)).join(',')].join('|');
 
 const $=id=>document.getElementById(id);
@@ -1699,14 +1700,15 @@ function importCode(raw){
   catch(e){setMsg='That code could not be read. Check that it was copied whole, from ASHBORN1: to the last letter.';built='';render()}
 }
 function settingsAction(a){
+  if(a.startsWith('bak:'))return bakAsk(a.slice(4));
   if(a==='guide'){S.guideOff=!S.guideOff;setMsg=''}
-  else if(a==='export'){expText=encodeSave();setMsg='Save code ready. Copy it and keep it somewhere safe.'}
+  else if(a==='export'){S.expAt=Date.now();expText=encodeSave();setMsg='Save code ready. Copy it and keep it somewhere safe.'}
   else if(a==='copy'){navigator.clipboard?.writeText(expText).then(()=>{setMsg='Copied.';built='';render()},()=>{setMsg='Copy was blocked. Select the code and copy it by hand.';built='';render()});return}
   else if(a==='import')return importCode(document.getElementById('impBox').value);
   else if(a==='restart'||a==='wipe'){
     if(armed!==a||Date.now()-armT>5000){armed=a;armT=Date.now();setTimeout(()=>{if(armed===a&&Date.now()-armT>=5000){armed='';built='';render()}},5100)}
     else if(a==='restart'){if(!S.completed)return;const keep={speed:S.speed,restarts:(S.restarts||0)+1,completions:S.completions||1,log:S.log};return loadState(keep,'The Great Work begins again.'),note(`The Great Work begins again. You carry the Mark of the Finished Work: all learning and wages ×${workMark().toFixed(1)}.`),save()}
-    else{try{localStorage.removeItem(KEY)}catch(e){}return loadState({},'Everything was erased.'),note('You wake in a cold village, fourteen years old, with ash under your nails and a voice that is not yours behind your ribs.'),save()}
+    else{localBackup(true);try{localStorage.removeItem(KEY)}catch(e){}return loadState({},'Everything was erased.'),note('You wake in a cold village, fourteen years old, with ash under your nails and a voice that is not yours behind your ribs.'),save()}
   }
   built='';render();
 }
@@ -1714,6 +1716,100 @@ document.addEventListener('change',e=>{if(0){}
 if(e.target.id==='impFile'&&e.target.files[0])e.target.files[0].text().then(importCode)});
 /* tapping the export box selects the whole code, so a hand copy never takes only part of it */
 document.addEventListener('focusin',e=>{if(e.target.id==='expBox')setTimeout(()=>{e.target.select();e.target.setSelectionRange(0,e.target.value.length)},0)});
+/* ---------- Backups (Chris 2026-12-09, after a save was lost to a cleared browser) ----------
+   Three rolling copies in this browser (ashborn.bak, one every 20 min), plus, when the page can reach the
+   player's Claude account (artifact db, private path data/users/<id>), a 'latest' copy every 2 min and
+   three hourly copies b0..b2. A newer account copy on load is offered back to the player.
+   Nothing is written to the account until it has been read, so a wiped browser never overwrites it. */
+const BAK='ashborn.bak',BAK_N=3,BAK_GAP=20*60e3,CLOUD_GAP=2*60e3,CLOUD_BAK_GAP=60*60e3,SLOTS=['b0','b1','b2'];
+let cloud=null,cloudState='',cloudRead=false,cloudDocs={},cloudLast=0,cloudBusy=false,keepOld=null,bakStamp=0;
+const playHrs=()=>(st().time||0)/3600;
+const bakInfo=()=>({t:Date.now(),age:Math.floor(age()),lives:S.lives,hrs:+playHrs().toFixed(2),code:encodeSave()});
+const localBaks=()=>{try{return JSON.parse(localStorage.getItem(BAK))||[]}catch(e){return []}};
+function localBackup(force){
+  if((st().time||0)<120)return;  /* a brand-new game is not worth a copy */
+  const l=localBaks();if(!force&&l[0]&&Date.now()-l[0].t<BAK_GAP)return;
+  l.unshift(bakInfo());try{localStorage.setItem(BAK,JSON.stringify(l.slice(0,BAK_N)));bakStamp++}catch(e){}
+}
+const bakWhen=t=>{const d=new Date(t),today=new Date().toDateString()===d.toDateString();return today?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const bakLine=b=>`Age ${Number(b.age)||0}, ${(Number(b.hrs)||0).toFixed(1)} hours played, saved ${bakWhen(Number(b.t)||0)}`;
+const oldestSlot=()=>SLOTS.reduce((a,k)=>(cloudDocs[k]?cloudDocs[k].t:0)<(cloudDocs[a]?cloudDocs[a].t:0)?k:a,SLOTS[0]);
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+
+async function cloudInit(){
+  for(let i=0;i<75&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,200));
+  if(!(window.claude&&window.claude.use)){cloudState='off';bakStamp++;return}
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    const id=db&&user?await user.id():null;
+    if(!id){cloudState='off';bakStamp++;return}
+    cloud=db.collection('data/users/'+id);
+  }catch(e){cloudState='off';bakStamp++;return}
+  cloudLoad(0);
+}
+async function cloudLoad(tries){
+  try{
+    const keys=['latest',...SLOTS],snaps=await timeout(Promise.all(keys.map(k=>cloud.doc(k).get())),15000);
+    /* an empty answer from the cache does not mean nothing is stored: ask again */
+    if(snaps.some(s=>!s.exists&&s.metadata&&s.metadata.fromCache))throw new Error('cache');
+    snaps.forEach((s,i)=>{if(s.exists){const d=s.data();if(d&&typeof d.code==='string')cloudDocs[keys[i]]={...d}}});
+    cloudRead=true;cloudState='on';bakStamp++;
+    const top=cloudDocs.latest;
+    if(top&&(Number(top.hrs)||0)>playHrs()+.05){
+      keepOld=top;  /* kept as an hourly copy before 'latest' is overwritten, whichever button is pressed */
+      ask('A newer save was found',`In your Claude account: ${bakLine(top)}.`,'Load it? This replaces the game in this browser.','Load it','Keep this one',()=>restoreBak(top));
+    }
+  }catch(e){if(tries<5)setTimeout(()=>cloudLoad(tries+1),20000*(tries+1));else{cloudState='err';bakStamp++}}
+}
+async function cloudTick(force){
+  if(!cloud||!cloudRead||cloudBusy)return;
+  if(Date.now()-cloudLast<(force?20e3:CLOUD_GAP))return;
+  if((st().time||0)<120&&!keepOld)return;
+  cloudBusy=true;
+  try{
+    if(keepOld){const k=oldestSlot();await cloud.doc(k).set(keepOld);cloudDocs[k]=keepOld;keepOld=null}
+    if((st().time||0)>=120){
+      const b=bakInfo();await cloud.doc('latest').set(b);cloudDocs.latest=b;
+      const newest=Math.max(0,...SLOTS.map(k=>cloudDocs[k]?cloudDocs[k].t:0));
+      if(Date.now()-newest>CLOUD_BAK_GAP){const k=oldestSlot();await cloud.doc(k).set(b);cloudDocs[k]=b}
+    }
+    cloudLast=Date.now();cloudState='on';
+  }catch(e){cloudState='err';cloudLast=Date.now()}
+  cloudBusy=false;bakStamp++;
+}
+function restoreBak(b){
+  try{const data=readCode(b.code);if(!data||typeof data!=='object'||typeof data.lives!=='number'||!data.jobs)throw 0;
+    localBackup(true);keepOld=null;loadState(data,'Backup restored.');cloudLast=0;bakStamp++}
+  catch(e){setMsg='That backup could not be read.';built='';render()}
+}
+function bakAsk(key){
+  const b=key.startsWith('c:')?cloudDocs[key.slice(2)]:localBaks()[+key.slice(2)];if(!b)return;
+  ask('Restore this backup?',bakLine(b)+'.','The game in this browser is replaced. It is kept as a backup first.','Restore','Cancel',()=>restoreBak(b));
+}
+function bakHtml(){
+  const rows=[];
+  if(cloudState==='on'){const c=[['latest',cloudDocs.latest],...SLOTS.map(k=>[k,cloudDocs[k]])].filter(x=>x[1]).sort((a,b)=>b[1].t-a[1].t);
+    c.forEach(([k,b],i)=>rows.push([i?'Account copy':'Account, latest',b,'c:'+k]))}
+  localBaks().forEach((b,i)=>rows.push(['This browser',b,'l:'+i]));
+  const note=cloudState==='on'?'Copies also go to your Claude account every few minutes, so a cleared browser cannot take them.':cloudState===''?'Checking your Claude account…':'Copies are kept in this browser only, so export your save now and then.';
+  return `<div class="track"><h3>Backups</h3><p class="note">${note}</p>
+    ${rows.length?rows.map(([n,b,k])=>`<div class="item" style="cursor:default"><span class="n">${n}</span><span class="r"><button class="btn q" data-set="bak:${k}">Restore</button></span><span class="m">${bakLine(b)}</span></div>`).join(''):'<p class="note">The first copy is made after a few minutes of play.</p>'}</div>`;
+}
+/* with no account copies, ask now and then (every 3 days of real time) for a copied code */
+function remindTick(){
+  if(cloudState==='on'||cloudState===''||playHrs()<1||S.dead||owed>=1||$('ask').classList.contains('show'))return;
+  const last=Math.max(S.expAt||0,S.remindAt||0);if(!last){S.remindAt=Date.now();return}
+  if(Date.now()-last<3*86400e3)return;
+  S.remindAt=Date.now();
+  ask('Keep a copy of your save?','Your game lives only in this browser. If it gets cleared, a copied code brings it back.','Paste it into a note or a message to yourself.','Copy code','Later',()=>{
+    const code=encodeSave();S.expAt=Date.now();
+    const show=()=>{expText=code;tab='settings';setMsg='Copy was blocked. Select the code and copy it by hand.';built='';render()};
+    if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>note('Save code copied. Keep it somewhere safe.'),show);else show()});
+}
+localBackup();
+setInterval(()=>{localBackup();cloudTick();remindTick()},30e3);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();cloudTick(true)}});
+cloudInit();
 /* ---------- "While you were away": what the catch-up gained, shown once it is played out ---------- */
 let awayBefore=null,awayShow=null;
 const AWAY=[['lives','Lives lived',()=>S.lives],['coin','Coin earned',()=>st().marks||0],['ash','Ash made',()=>st().ashMade||0],['offers','Offerings made',()=>st().offers||0],

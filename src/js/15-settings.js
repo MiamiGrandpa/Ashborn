@@ -25,14 +25,15 @@ function importCode(raw){
   catch(e){setMsg='That code could not be read. Check that it was copied whole, from ASHBORN1: to the last letter.';built='';render()}
 }
 function settingsAction(a){
+  if(a.startsWith('bak:'))return bakAsk(a.slice(4));
   if(a==='guide'){S.guideOff=!S.guideOff;setMsg=''}
-  else if(a==='export'){expText=encodeSave();setMsg='Save code ready. Copy it and keep it somewhere safe.'}
+  else if(a==='export'){S.expAt=Date.now();expText=encodeSave();setMsg='Save code ready. Copy it and keep it somewhere safe.'}
   else if(a==='copy'){navigator.clipboard?.writeText(expText).then(()=>{setMsg='Copied.';built='';render()},()=>{setMsg='Copy was blocked. Select the code and copy it by hand.';built='';render()});return}
   else if(a==='import')return importCode(document.getElementById('impBox').value);
   else if(a==='restart'||a==='wipe'){
     if(armed!==a||Date.now()-armT>5000){armed=a;armT=Date.now();setTimeout(()=>{if(armed===a&&Date.now()-armT>=5000){armed='';built='';render()}},5100)}
     else if(a==='restart'){if(!S.completed)return;const keep={speed:S.speed,restarts:(S.restarts||0)+1,completions:S.completions||1,log:S.log};return loadState(keep,'The Great Work begins again.'),note(`The Great Work begins again. You carry the Mark of the Finished Work: all learning and wages ×${workMark().toFixed(1)}.`),save()}
-    else{try{localStorage.removeItem(KEY)}catch(e){}return loadState({},'Everything was erased.'),note('You wake in a cold village, fourteen years old, with ash under your nails and a voice that is not yours behind your ribs.'),save()}
+    else{localBackup(true);try{localStorage.removeItem(KEY)}catch(e){}return loadState({},'Everything was erased.'),note('You wake in a cold village, fourteen years old, with ash under your nails and a voice that is not yours behind your ribs.'),save()}
   }
   built='';render();
 }
