@@ -52,7 +52,7 @@ function die(){
   if(PRELICS[S.realm]){const r=prank(S.realm);if(r>=1&&r<3&&rankGoal(S.realm,r+1))rankUp(S.realm,r+1)}
   S.dead=true;S.beatBest=S.best>0&&age()>S.best;S.best=Math.max(S.best,age());S.lastLodge=S.lodge;
   note(`Died at ${Math.floor(age())} as ${/^[AEIOU]/.test(ALL[S.job].n)?'an':'a'} ${ALL[S.job].n}.`);
-  if(!S.beyond&&open(ALL.archivist)){S.beyond=true;note('As Keeper of Lives you see the thin places between worlds. The Beyond tab is open.')}
+  if(!S.beyond&&beyondReady()){S.beyond=true;note('As Keeper of Lives, with the Ash Tree whole and every Vigil kept, you see the thin places between worlds. The Beyond tab is open.')}
   // a reset the player asked for comes first, highest layer first; then the rituals, highest layer first
   if(S.gwNext&&gwOpen())return greatWork();
   if(S.apoNext&&apoOpen())return apotheosize();

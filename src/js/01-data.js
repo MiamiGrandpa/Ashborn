@@ -63,6 +63,10 @@ const VIGILS=[
 const vig=id=>!!(S.vigils&&S.vigils[id]);
 const vow=id=>S.vigil===id;
 const vigilOpen=()=>!!S.vigilSeen||Object.keys(S.rites||{}).length>0;
+/* the Beyond opens once all three hold in a life (Chris 2026-12-09): Keeper of Lives, the whole Ash Tree, every Vigil kept */
+const treeWhole=()=>UPS.every(u=>(S.up[u.id]||0)>0)&&RITES.every(r=>!!(S.rites||{})[r.id]);
+const vigilsAll=()=>VIGILS.every(v=>vig(v.id));
+const beyondReady=()=>open(ALL.archivist)&&treeWhole()&&vigilsAll();
 const vigilMet=()=>{const v=S.vigil;if(!v)return false;
   if(v==='steadfast')return !!S.vowJob&&lvl(S.vowJob)>=60;if(v==='quiet')return ashFor()>=500;if(v==='austere')return ashFor()>=200;if(v==='gutter')return JOBS.some(j=>lvl(j.id)>=50);return false};
 const lodgeM=()=>1+(LODGE[S.lodge].m*(1+.05*(deedW(S.lodge)||0)*(bl()&&lineT('hearth')?2:1))-1)*(vig('gutter')?1.1:1);

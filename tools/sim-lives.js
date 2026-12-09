@@ -2,14 +2,14 @@
 const p=require('puppeteer-core'),fs=require('fs');
 const BARG=(process.env.BARG||'glib,borrowed,faces').split(',').filter(Boolean),LIVES=+process.argv[2]||12, TT=+process.argv[4]||2, SRC=(process.argv[3]!=='x'&&process.argv[3])||require("path").join(__dirname,"../dist/index.html");
 let html=fs.readFileSync(SRC,'utf8');
-html=html.replace('let acc=0,last=performance.now();',`window.G={get S(){return S},tick,reborn,JOBS,SKILLS,LODGE,UPS,lvl,wage,rent,open,ashFor,makeOffer,transmigrate,threadsFor,loomCost,REALMS,LOOM,offerCost,upCost,lifespan,age,need,rec,avail,RITES,riteOpen,strike,BARGAINS,mastered,lv,floorNo,unbOpen,quick,unbind,COVS,consOpen,bloodFor,cov,consecrate,GIFTS,giftsHeld,slots,augOpen,augur,omensFor};let acc=0,last=performance.now();`)
+html=html.replace('let acc=0,last=performance.now();',`window.G={get S(){return S},tick,reborn,JOBS,SKILLS,LODGE,UPS,lvl,wage,rent,open,ashFor,makeOffer,transmigrate,threadsFor,loomCost,REALMS,LOOM,offerCost,upCost,lifespan,age,need,rec,avail,RITES,riteOpen,strike,BARGAINS,mastered,lv,floorNo,unbOpen,quick,unbind,COVS,consOpen,bloodFor,cov,consecrate,GIFTS,giftsHeld,slots,augOpen,augur,omensFor,vigilOpen,VIGILS,vig,...(typeof treeWhole!=='undefined'?{treeWhole}:{})};let acc=0,last=performance.now();`)
  .replace('render();requestAnimationFrame(loop);\nsetInterval','render();\nsetInterval');
 fs.writeFileSync(require("os").tmpdir()+"/simcopy.html",html);
 (async()=>{
 const b=await p.launch({executablePath:(process.env.CHROME||"/usr/bin/google-chrome"),args:['--no-sandbox'],protocolTimeout:0});
 const pg=await b.newPage();pg.on('console',m=>console.log(m.text()));const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto("file://"+require("os").tmpdir()+"/simcopy.html");await pg.evaluate(()=>localStorage.clear());await pg.reload();
-await pg.evaluate(([a,b,c])=>{globalThis.LATE_TT=a;globalThis.LATE_REALM=b;globalThis.ORD=c},[process.env.LATE_TT||4,process.env.LATE_REALM||'hearth',process.env.ORD==='1']);
+await pg.evaluate(([a,b,c])=>{globalThis.LATE_TT=a;globalThis.LATE_REALM=b;globalThis.ORD=c[0];globalThis.VIG=c[1]},[process.env.LATE_TT||4,process.env.LATE_REALM||'hearth',[process.env.ORD==='1',process.env.VIG!=='0']]);
 const out=await pg.evaluate(([LIVES,TT,BARG])=>{
  const G=window.G,res=[];res.push=(...a)=>{a.forEach(x=>console.log(x));return 0};let TICKS=0;
  const isJob=id=>G.JOBS.some(j=>j.id===id);
@@ -40,6 +40,9 @@ const out=await pg.evaluate(([LIVES,TT,BARG])=>{
    TICKS+=1/G.quick();G.tick();day++;
   }
   const S=G.S;const ash=G.ashFor();
+  if(S.beyond&&!globalThis.BEY){globalThis.BEY=1;res.push(`   ***** BEYOND OPEN at ${(TICKS/20/3600).toFixed(1)}h, life ${life}`)}
+  if(globalThis.VIG&&G.vigilOpen&&G.vigilOpen()){const nv=['austere','gutter','quiet','steadfast'].find(id=>!G.vig(id));if(nv)S.vigilNext=nv;if(!globalThis.VK&&!nv){globalThis.VK=1;res.push(`   +++ all Vigils kept at ${(TICKS/20/3600).toFixed(1)}h, life ${life}`)}}
+  if(G.treeWhole&&G.treeWhole()&&!globalThis.TW){globalThis.TW=1;res.push(`   +++ Ash Tree whole at ${(TICKS/20/3600).toFixed(1)}h, life ${life}`)}
   res.push(`[c${S.cycle} ${S.realm}] ${(TICKS/20/3600).toFixed(1)}h life ${life}: died ${Math.floor(G.age())}/${G.lifespan()} ash+${ash} (bank ${S.ash+ash}) offers ${S.offer} bargains ${Object.keys(S.bargains||{})} sold ${S.sold||0} | jobs: ${log.join(', ')} | skills: ${G.SKILLS.map(s=>s.id+G.lvl(s.id)).join(' ')}`);
   const th=G.threadsFor(ash);
   if(globalThis.ORD&&!S.ordEver){S.ordEver={orphan:1,silence:1,mayfly:1,forget:1}}
