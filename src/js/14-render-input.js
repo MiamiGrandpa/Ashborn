@@ -66,6 +66,7 @@ document.addEventListener('click',e=>{holding=false;
   if(t.id==='askNo'){closeAsk();return}
   if(t.id==='endOk'){S.endModal=false;S.endAt=0;save();drawEnding();built='';render();return}
   const d=t.dataset;
+  if(d.codex){codexSel=d.codex;S.codexSeen=S.codexSeen||{};S.codexSeen[d.codex]=1}
   if(d.tab){tab=d.tab;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b===t);t.classList.remove('fadein')}
   else if(d.hintx){const s=guideStep();if(s)gDone(s.id)}
   else if(d.sigilok)gDone('sigil');

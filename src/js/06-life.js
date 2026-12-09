@@ -114,7 +114,7 @@ function startLife(){
 }
 /* Vigils: the one exception to 'no ending a life early'. Abandoning restores the life exactly as it was born
    (everything earned since is lost), minus the vow. The book, stats and player settings stay as they are now. */
-const SNAP_KEEP=['log','stats','vigilSnap','t','owed','speed','paused','seenTabs','vigilSeen','guide','guideOff','completed','completions'];
+const SNAP_KEEP=['log','codexSeen','stats','vigilSnap','t','owed','speed','paused','seenTabs','vigilSeen','guide','guideOff','completed','completions'];
 function vigilSnapTake(){const o={};for(const[k,v]of Object.entries(S))if(!SNAP_KEEP.includes(k))o[k]=v;return JSON.stringify(o)}
 function restoreBirth(){const snap=JSON.parse(S.vigilSnap);
   for(const k of Object.keys(S))if(!SNAP_KEEP.includes(k)&&!(k in snap))delete S[k];

@@ -182,3 +182,11 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 @keyframes tipin{from{opacity:0}}
 .tip p{margin:0 0 10px}
 @media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 12px 2px color-mix(in srgb,var(--ghost) 50%,transparent)}.hint,.tip,.tabs button.fadein{animation:none}}
+.codex h2{margin-bottom:4px}.cxg{margin:14px 0 0}.cxh{display:block;font:600 12px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.cxchips{display:flex;flex-wrap:wrap;gap:6px}
+.cxc{position:relative;background:var(--panel);border:1px solid color-mix(in srgb,var(--lc) 35%,var(--line));border-radius:999px;color:var(--ink);font:500 14px Figtree,sans-serif;padding:7px 13px;min-height:38px;cursor:pointer}
+.cxc.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 18%,var(--panel));box-shadow:0 0 10px color-mix(in srgb,var(--lc) 30%,transparent)}
+.cxnew{position:absolute;top:3px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ember)}
+.cxpage{margin-top:18px;border:1px solid color-mix(in srgb,var(--lc) 40%,var(--line));border-left:3px solid var(--lc);border-radius:12px;background:var(--panel);padding:16px 18px}
+.cxpage h3{font-size:24px;color:var(--lc);margin-bottom:8px}.cxpage p{margin:0;line-height:1.5}
+.cxpage dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}.cxpage dt{color:var(--soft)}.cxpage dd{margin:0;font-weight:600}
