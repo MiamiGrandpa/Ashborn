@@ -121,6 +121,7 @@ document.addEventListener('click',e=>{holding=false;
   else if(d.curse){if(!S.curse&&bl()&&!broken(d.curse)&&!S.curseLine){S.curse=d.curse;S.curseGen=0;S.curseLine=true;note(`The House of ${S.house||'Vey'} takes on the curse of ${CURSES.find(x=>x.id===d.curse).n}.`)}}
   else if(d.drite){S.deathRite=d.drite;if(S.dead){showDeath();save();return}}
   else if(d.vigilquit){const v=VIGILS.find(x=>x.id===S.vigil);if(v)ask('Abandon the vigil?',`${v.n} ends now, and this life starts again from birth without it. Everything earned since this life began is lost, so nothing carries over from this attempt.`,'','Abandon and restart','Keep the vow',()=>{abandonVigil();save();render()})}
+  else if(d.vigilgo){const v=VIGILS.find(x=>x.id===d.vigilgo);ask(`Begin ${v.n}?`,`This life starts again from birth under the vow, and everything earned since it began is lost. ${v.r} Goal: ${v.g}`,S.vigil?'Your current Vigil ends without its gift.':'You can abandon it later from the life panel.','Begin from birth','Not now',()=>{beginVigil(v.id);save();render()})}
   else if(d.vigil){S.vigilNext=S.vigilNext===d.vigil?null:d.vigil}
   else if(d.loom){const l=LOOM.find(x=>x.id===d.loom),c=weaveCost(l);if(S.threads>=c&&!S.loom[d.loom]){S.threads-=c;S.loom[d.loom]=1;if(l.f)S[l.f]=true;note(`Inscribed ${LOOM.find(l=>l.id===d.loom).n} in the Grimoire.`)}}
   else if(d.flag){S[d.flag]=S[d.flag]===false;autoPick()}

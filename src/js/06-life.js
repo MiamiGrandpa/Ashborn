@@ -94,15 +94,20 @@ function startLife(){
   if(spires()&&S.vowPref)S.skill=S.vowPref;
   if(!spires())for(const j of JOBS)if(grank(j.id)>=3&&avail(j)){const r=S.jobs[j.id]||(S.jobs[j.id]={l:0,x:0});r.l=Math.max(r.l,10)}
   {const h=S.hearthAt&&S.hearthAt[S.realm];if(h&&owns(h)&&lodgeOk()&&!vow('gutter')&&h>S.lodge)S.lodge=h}
-  if(S.vigil)S.vigilSnap=vigilSnapTake();
+  S.vigilSnap=vigilSnapTake();
 }
 /* Vigils: the one exception to 'no ending a life early'. Abandoning restores the life exactly as it was born
    (everything earned since is lost), minus the vow. The book, stats and player settings stay as they are now. */
 const SNAP_KEEP=['log','stats','vigilSnap','t','owed','speed','paused','seenTabs','vigilSeen','guide','guideOff','completed','completions'];
 function vigilSnapTake(){const o={};for(const[k,v]of Object.entries(S))if(!SNAP_KEEP.includes(k))o[k]=v;return JSON.stringify(o)}
-function abandonVigil(){if(!S.vigil||!S.vigilSnap||S.dead)return;const v=VIGILS.find(x=>x.id===S.vigil),snap=JSON.parse(S.vigilSnap);
+function restoreBirth(){const snap=JSON.parse(S.vigilSnap);
   for(const k of Object.keys(S))if(!SNAP_KEEP.includes(k)&&!(k in snap))delete S[k];
-  Object.assign(S,snap);S.vigil=null;S.vigilSnap=null;S.vigilNext=null;
+  Object.assign(S,snap);S.vigilNext=null;built=''}
+/* a Vigil can be begun mid-life: the life starts again from birth under the vow, nothing from this attempt kept */
+function beginVigil(id){if(!S.vigilSnap||S.dead)return;const snap=S.vigilSnap,v=VIGILS.find(x=>x.id===id);restoreBirth();S.vigil=id;S.vigilSnap=snap;
+  note(`${v.n} begins: the life starts again from birth. ${v.r}`)}
+function abandonVigil(){if(!S.vigil||!S.vigilSnap||S.dead)return;const v=VIGILS.find(x=>x.id===S.vigil),snap=S.vigilSnap;
+  restoreBirth();S.vigil=null;S.vigilSnap=snap;
   note(`${v.n} abandoned. The life begins again from birth, with no vow.`);built=''}
 const echoesNow=()=>{const p={...S.past};for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))p[k]=Math.max(p[k]||0,r.l);return p};
 function transmigrate(){
