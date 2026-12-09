@@ -121,6 +121,8 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .item.on{border-color:var(--ember);box-shadow:inset 4px 0 0 var(--ember)}
 .item.kept{background:color-mix(in srgb,var(--ghost) 16%,var(--panel));border-color:color-mix(in srgb,var(--ghost) 60%,var(--line))}.item.kept .m{color:var(--ink)}
 .ptag{display:inline-block;font:600 12px/1.4 Figtree,sans-serif;color:var(--ghost);border:1px solid color-mix(in srgb,var(--ghost) 45%,var(--line));border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:4px}
+/* the death rite buttons: the row hugs its buttons so the onboarding glow does too; centred on phones */
+.riterow{width:fit-content;max-width:100%;margin:0 0 6px;padding:4px;gap:10px}
 .keptmark{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--bg);background:var(--ghost);border-radius:999px;padding:1px 8px;margin-right:4px;vertical-align:2px}
 .item.on2{border-color:var(--ghost);box-shadow:inset 4px 0 0 var(--ghost)}
 .btn.two:not(.q){background:var(--ghost);color:#0d1611}
@@ -177,7 +179,7 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .ember{animation:pulse 3s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.9}to{opacity:.35}}
 .still .spin,.still .unspin,.still .ember{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.spin,.unspin,.ember{animation:none}}
-@media(max-width:600px){.card{padding:20px;border-radius:16px}.card .ash{font-size:32px}.top{grid-template-columns:1fr}.fig{min-height:300px}.now .row{grid-template-columns:5.5em minmax(0,1fr)}}
+@media(max-width:600px){.riterow{margin:0 auto 6px;justify-content:center}.rsub{text-align:center}.card{padding:20px;border-radius:16px}.card .ash{font-size:32px}.top{grid-template-columns:1fr}.fig{min-height:300px}.now .row{grid-template-columns:5.5em minmax(0,1fr)}}
 /* first-hour guidance */
 .hint{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:6px 6px 6px 14px;border:1px solid color-mix(in srgb,var(--ghost) 40%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--ghost) 7%,var(--panel));color:var(--ink);font:15px/1.4 Figtree,sans-serif;animation:fadein .6s ease}
 .hint[hidden],.tip[hidden]{display:none}.hint span{flex:1}
@@ -940,7 +942,7 @@ function showDeath(){
   document.getElementById('dBody').textContent=`This life ends at age ${Math.floor(age())}, as ${/^[AEIOU]/.test(ALL[S.job].n)?'an':'a'} ${ALL[S.job].n}. ${S.voided?'The ink closes over the well':divine()?'Your halo dims':cosmic()?'The orbit closes':'The sigil has burned out'}, but nothing you learned is lost.`;document.getElementById('dT').textContent=S.voided?'The deep takes you back':divine()?'The light dims':cosmic()?'The orbit closes':'The sigil burns out';
   document.getElementById('dAsh').textContent=`+${ashFor()} ash`;
   const heirHtml=S.heirs&&bl()?`<p class="sub" style="margin:10px 0 6px">Three children of the House of ${S.house||'Vey'} wait to carry the blood. Choose the heir; their traits pass down and grow stronger for each generation that keeps them.</p><div style="display:grid;gap:6px;margin:0 0 8px">${S.heirs.map((h,i)=>`<button class="btn${(S.heirPick||0)===i?'':' q'}" data-heir="${i}" aria-pressed="${(S.heirPick||0)===i}" style="text-align:left;font-weight:600;font-size:14px">${h.name}: ${h.traits.map(t=>`${TRAITS.find(x=>x.id===t).n} ${Math.min(5,lineT(t)+1)}`).join(', ')}</button>`).join('')}</div>`:'';
-  document.getElementById('dRite').innerHTML=heirHtml+`<p class="sub" style="margin:0 0 6px">Choose a rite for the body; it stays chosen.</p><div class="autorow" style="margin:0 0 6px">${DEATH_RITES.map(r=>`<button class="btn${dr()===r.id?'':' q'}" data-drite="${r.id}" aria-pressed="${dr()===r.id}">${r.n}</button>`).join('')}</div><p class="sub" style="margin:0;font-size:14px">${DEATH_RITES.find(r=>r.id===dr()).d}${dr()==='pyre'||!S.beyond?'':' Burial and Offering only take hold when you return to the flesh, not when you cross or reset a layer.'}</p>`;
+  document.getElementById('dRite').innerHTML=heirHtml+`<p class="sub rsub" style="margin:0 0 6px">Choose a rite for the body; it stays chosen.</p><div class="autorow riterow">${DEATH_RITES.map(r=>`<button class="btn${dr()===r.id?'':' q'}" data-drite="${r.id}" aria-pressed="${dr()===r.id}">${r.n}</button>`).join('')}</div><p class="sub rsub" style="margin:0;font-size:14px">${DEATH_RITES.find(r=>r.id===dr()).d}${dr()==='pyre'||!S.beyond?'':' Burial and Offering only take hold when you return to the flesh, not when you cross or reset a layer.'}</p>`;
   document.getElementById('dOff').textContent=S.offer?`Your ${S.offer} offering${S.offer>1?'s':''} added ${Math.round(offerBonus()*100)}%.`:'';
   const tr=document.getElementById('dTrans');
   tr.innerHTML=S.beyond?`<p class="sub" style="margin-top:14px">Or slip through the veil into another world. This burns away your ash, ash rites and echoes, and pays <b>${threadsFor(ashFor())} sigil${threadsFor(ashFor())===1?'':'s'}</b>.${(S.carryNext||[]).length?` You will carry ${S.carryNext.map(id=>PRELICS[id].n).join(', ')}.`:''}</p>
