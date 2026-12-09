@@ -5,12 +5,24 @@ function loadState(data,msg){
   document.getElementById('veil').classList.remove('show');if(S.dead)showDeath();
   setMsg=msg;expText='';armed='';tab='settings';save();built='';render();
 }
+/* Codes get mangled on the way: line wraps, spaces, invisible or non-breaking characters from notes apps,
+   quotes or text around them, URL-safe letters, lost padding, even '+' turned into spaces. Try each repair in turn. */
+function readCode(raw){
+  const txt=String(raw||'').replace(/[\u200b-\u200f\u2060\ufeff]/g,'');
+  const at=txt.search(/ASHBORN1\s*:/i);
+  if(at<0){const j=txt.indexOf('{');if(j<0)throw 0;return JSON.parse(txt.slice(j,txt.lastIndexOf('}')+1))}
+  const body=(txt.slice(at).replace(/^ASHBORN1\s*:/i,'').match(/^[A-Za-z0-9+/=_\-\s]*/)||[''])[0];
+  const tryB=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/').replace(/[^A-Za-z0-9+/]/g,'');b+='='.repeat((4-b.length%4)%4);return JSON.parse(decodeURIComponent(escape(atob(b))))};
+  const t=body.trim().split(/\s+/);
+  for(let k=t.length;k>0&&k>=t.length-4;k--)try{return tryB(t.slice(0,k).join(''))}catch(e){}  /* words pasted after the code */
+  return tryB(body.trim().replace(/ /g,'+').replace(/\s+/g,''));
+}
 function importCode(raw){
-  raw=(raw||'').trim();if(!raw){setMsg='Paste a save code first.';built='';render();return}
-  try{const txt=raw.startsWith('ASHBORN1:')?decodeURIComponent(escape(atob(raw.slice(9)))):raw;const data=JSON.parse(txt);
+  if(!String(raw||'').trim()){setMsg='Paste a save code first.';built='';render();return}
+  try{const data=readCode(raw);
     if(!data||typeof data!=='object'||typeof data.lives!=='number'||!data.jobs)throw 0;
     loadState(data,'Save loaded.')}
-  catch(e){setMsg='That code could not be read. Check that it was copied whole.';built='';render()}
+  catch(e){setMsg='That code could not be read. Check that it was copied whole, from ASHBORN1: to the last letter.';built='';render()}
 }
 function settingsAction(a){
   if(a==='guide'){S.guideOff=!S.guideOff;setMsg=''}
@@ -26,3 +38,5 @@ function settingsAction(a){
 }
 document.addEventListener('change',e=>{if(0){}
 if(e.target.id==='impFile'&&e.target.files[0])e.target.files[0].text().then(importCode)});
+/* tapping the export box selects the whole code, so a hand copy never takes only part of it */
+document.addEventListener('focusin',e=>{if(e.target.id==='expBox')setTimeout(()=>{e.target.select();e.target.setSelectionRange(0,e.target.value.length)},0)});
