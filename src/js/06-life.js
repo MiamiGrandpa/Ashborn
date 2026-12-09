@@ -16,7 +16,12 @@ function autoPick(){
     if(mastered('masks')&&!S.coinBargain){const b=want.find(b=>!bargain(b.id));if(b&&!strike(b.id,true))hold=bargainCoin(b)}}
   if(S.loom.offer&&S.autoOffer!==false){const last=age()>lifespan()-1;while((last||S.coins-offerCost()>rent(S.lodge)*60+hold)&&makeOffer());}
   for(const id of ['silence','stranger','inverted'])if(ord(id)&&ordGoal(id,S.ordTierNow||1))passOrdeal(id);
-  for(const j of JOBS)if(open(j)&&!S.known.includes(j.id)){S.known.push(j.id);if(S.loom.promote&&S.autoJob!==false&&!S.vowJob&&j.t===ALL[S.job].t&&JOBS.indexOf(j)>JOBS.indexOf(ALL[S.job])){S.job=j.id;note(`Promoted to ${j.n}.`)}}
+  /* Ritual of Ascent: climb to the best open job on your path when a job opens, and also right after the ritual is
+     inscribed or switched on and at the start of each life (S.climb), so jobs that were already open count too */
+  {let fresh=false;for(const j of JOBS)if(open(j)&&!S.known.includes(j.id)){S.known.push(j.id);fresh=true}
+   if(S.loom.promote&&S.autoJob!==false&&!S.vowJob&&(fresh||S.climb)){const cur=ALL[S.job],up=JOBS.filter(j=>j.t===cur.t&&open(j)&&avail(j)&&JOBS.indexOf(j)>JOBS.indexOf(cur)).pop();
+     if(up){S.job=up.id;note(`Promoted to ${up.n}.`)}}
+   S.climb=false}
   if(S.loom.home&&S.autoHome!==false&&S.realm!=='masks'&&!vow('gutter')){const w=wage(S.job);let best=S.lodge;
     for(let i=S.lodge+1;i<LODGE.length;i++)if(rent(i)<=w&&S.coins>=rent(i)*30)best=i;
     if(best!==S.lodge){S.lodge=best;note(`Moved into ${LODGE[best].n.toLowerCase()}.`)}
@@ -91,7 +96,7 @@ function startLife(){
   S.blessTo=0;S.stayLeft=0;S.kindled=0;S.lordTo=0;S.grLit=0;
   S.trialNow=S.trialNext||null;S.trialNext=null;if(S.trialNow)note(`${trialNow().n} begins: your own Omens wait while its sky turns. Goal: ${trialNow().goal}`);
   if(!vow('gutter')&&throne('hearth')&&S.lodge<2&&S.realm!=='masks'&&!spires())S.lodge=2;
-  S.secondUsed=false;
+  S.secondUsed=false;S.climb=true;
   if(spires()&&S.vowPref)S.skill=S.vowPref;
   if(!spires())for(const j of JOBS)if(grank(j.id)>=3&&avail(j)){const r=S.jobs[j.id]||(S.jobs[j.id]={l:0,x:0});r.l=Math.max(r.l,10)}
   {const h=S.hearthAt&&S.hearthAt[S.realm];if(h&&owns(h)&&lodgeOk()&&!vow('gutter')&&h>S.lodge)S.lodge=h}

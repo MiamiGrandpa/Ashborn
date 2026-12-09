@@ -70,7 +70,7 @@ document.addEventListener('click',e=>{holding=false;
   else if(d.lodge&&!S.dead&&S.realm!=='masks'&&!spires()&&!vow('gutter')){const i=+d.lodge;if(i===0||owns(i)||S.coins>=rent(i)*30||i<S.lodge)S.lodge=i;}
   else if(d.up){const u=UPS.find(x=>x.id===d.up),c=upCost(u);if(S.ash>=c){S.ash-=c;S.up[u.id]=up(u.id)+1;note(`Performed ${u.n}, rank ${S.up[u.id]}.`)}}
   else if(d.speed){S.speed=+d.speed;S.paused=false}
-  else if(d.autojob){S.autoJob=S.autoJob===false;if(S.autoJob)autoPick()}
+  else if(d.autojob){S.autoJob=S.autoJob===false;if(S.autoJob){S.climb=true;autoPick()}}
   else if(d.autohome){S.autoHome=S.autoHome===false;if(S.autoHome)autoPick()}
   else if(d.set)return settingsAction(d.set);
   else if(d.sel)treeSel=d.sel;
@@ -136,8 +136,8 @@ document.addEventListener('click',e=>{holding=false;
   else if(d.vigilgo){const v=VIGILS.find(x=>x.id===d.vigilgo);ask(`Begin ${v.n}?`,`This life starts again from birth under the vow, and everything earned since it began is lost. ${v.r} Goal: ${v.g}`,S.vigil?'Your current Vigil ends without its gift.':'You can abandon it later from the life panel.','Begin from birth','Not now',()=>{beginVigil(v.id);save();render()})}
   else if(t.closest&&t.closest('#ashStat')){const L=curList();if(L.length>1){const i=Math.max(0,L.findIndex(c=>c.id===S.curPick));S.curPick=L[(i+1)%L.length].id;save()}}
   else if(d.vigil){S.vigilNext=S.vigilNext===d.vigil?null:d.vigil}
-  else if(d.loom){const l=LOOM.find(x=>x.id===d.loom),c=weaveCost(l);if(S.threads>=c&&!S.loom[d.loom]){S.threads-=c;S.loom[d.loom]=1;if(l.f)S[l.f]=true;note(`Inscribed ${LOOM.find(l=>l.id===d.loom).n} in the Grimoire.`)}}
-  else if(d.flag){S[d.flag]=S[d.flag]===false;autoPick()}
+  else if(d.loom){const l=LOOM.find(x=>x.id===d.loom),c=weaveCost(l);if(S.threads>=c&&!S.loom[d.loom]){S.threads-=c;S.loom[d.loom]=1;if(l.f)S[l.f]=true;note(`Inscribed ${LOOM.find(l=>l.id===d.loom).n} in the Grimoire.`);S.climb=true;autoPick()}}
+  else if(d.flag){S[d.flag]=S[d.flag]===false;S.climb=true;autoPick()}
   else if(d.tnext)S.transNext=!S.transNext;
   else return;
   built='';render();save();
