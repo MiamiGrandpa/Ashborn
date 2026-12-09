@@ -155,3 +155,15 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .still .spin,.still .unspin,.still .ember{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.spin,.unspin,.ember{animation:none}}
 @media(max-width:600px){.top{grid-template-columns:1fr}.fig{min-height:300px}.now .row{grid-template-columns:5.5em minmax(0,1fr)}}
+/* first-hour guidance */
+.hint{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:6px 6px 6px 14px;border:1px solid color-mix(in srgb,var(--ghost) 40%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--ghost) 7%,var(--panel));color:var(--ink);font:15px/1.4 Figtree,sans-serif;animation:fadein .6s ease}
+.hint[hidden],.tip[hidden]{display:none}.hint span{flex:1}
+.hx{background:none;border:0;color:var(--soft);font-size:22px;line-height:1;min-width:44px;min-height:44px;cursor:pointer;border-radius:8px}.hx:hover{color:var(--ink)}
+.glow{animation:glow 1.8s ease-in-out infinite;border-color:var(--ghost)!important;border-radius:10px}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 16px 3px color-mix(in srgb,var(--ghost) 55%,transparent)}}
+.tabs button.fadein{animation:fadein 1.4s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+.tip{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:min(330px,92%);background:var(--panel);border:1px solid color-mix(in srgb,var(--ghost) 45%,var(--line));border-radius:12px;padding:12px 14px;font:14px/1.45 Figtree,sans-serif;color:var(--ink);z-index:2;box-shadow:0 8px 24px #0009;animation:tipin .8s ease}
+@keyframes tipin{from{opacity:0}}
+.tip p{margin:0 0 10px}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 12px 2px color-mix(in srgb,var(--ghost) 50%,transparent)}.hint,.tip,.tabs button.fadein{animation:none}}

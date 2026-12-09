@@ -16,6 +16,7 @@ if(S.loom&&S.loom.guide){delete S.loom.guide;S.loom.child=1}
 if(!S.pranks&&S.mastered&&S.mastered.length){S.pranks={};S.carry=[];for(const id of S.mastered)if(PRELICS[id]){S.pranks[id]=1;if(S.carry.length<CARRY)S.carry.push(id)}S.carryNext=[...S.carry]}
 if(!S.sworn&&S.covs){S.sworn=COVS.filter(c=>S.covs[c.id]).sort((a,b)=>b.c-a.c).slice(0,covSlots()).map(c=>c.id);S.swornNext=[...S.sworn]}
 if(S.realm==='masks'||S.realm==='spires')S.lodge=0;if(S.still==null)S.still=STILL;if(!S.bargains)S.bargains={};if(!S.sold)S.sold=0;
+if(S.guide===undefined)S.guide=S.lives>1||S.completions||S.beyond||S.day>365?false:{};
 if(!S.known)S.known=JOBS.filter(j=>(S.jobs[j.id]||{}).l>0||j.id==='kindler').map(j=>j.id);}
 try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
 migrate();

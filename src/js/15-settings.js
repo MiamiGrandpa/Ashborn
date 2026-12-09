@@ -13,7 +13,8 @@ function importCode(raw){
   catch(e){setMsg='That code could not be read. Check that it was copied whole.';built='';render()}
 }
 function settingsAction(a){
-  if(a==='export'){expText=encodeSave();setMsg='Save code ready. Copy it and keep it somewhere safe.'}
+  if(a==='guide'){S.guideOff=!S.guideOff;setMsg=''}
+  else if(a==='export'){expText=encodeSave();setMsg='Save code ready. Copy it and keep it somewhere safe.'}
   else if(a==='copy'){navigator.clipboard?.writeText(expText).then(()=>{setMsg='Copied.';built='';render()},()=>{setMsg='Copy was blocked. Select the code and copy it by hand.';built='';render()});return}
   else if(a==='import')return importCode(document.getElementById('impBox').value);
   else if(a==='restart'||a==='wipe'){

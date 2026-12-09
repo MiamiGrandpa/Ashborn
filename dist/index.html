@@ -165,12 +165,25 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .still .spin,.still .unspin,.still .ember{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.spin,.unspin,.ember{animation:none}}
 @media(max-width:600px){.top{grid-template-columns:1fr}.fig{min-height:300px}.now .row{grid-template-columns:5.5em minmax(0,1fr)}}
+/* first-hour guidance */
+.hint{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:6px 6px 6px 14px;border:1px solid color-mix(in srgb,var(--ghost) 40%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--ghost) 7%,var(--panel));color:var(--ink);font:15px/1.4 Figtree,sans-serif;animation:fadein .6s ease}
+.hint[hidden],.tip[hidden]{display:none}.hint span{flex:1}
+.hx{background:none;border:0;color:var(--soft);font-size:22px;line-height:1;min-width:44px;min-height:44px;cursor:pointer;border-radius:8px}.hx:hover{color:var(--ink)}
+.glow{animation:glow 1.8s ease-in-out infinite;border-color:var(--ghost)!important;border-radius:10px}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 16px 3px color-mix(in srgb,var(--ghost) 55%,transparent)}}
+.tabs button.fadein{animation:fadein 1.4s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+.tip{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:min(330px,92%);background:var(--panel);border:1px solid color-mix(in srgb,var(--ghost) 45%,var(--line));border-radius:12px;padding:12px 14px;font:14px/1.45 Figtree,sans-serif;color:var(--ink);z-index:2;box-shadow:0 8px 24px #0009;animation:tipin .8s ease}
+@keyframes tipin{from{opacity:0}}
+.tip p{margin:0 0 10px}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 12px 2px color-mix(in srgb,var(--ghost) 50%,transparent)}.hint,.tip,.tabs button.fadein{animation:none}}
 </style>
 </head>
 <body>
 <div class="band">
   <div class="top">
-    <div class="fig" id="fig" aria-label="Life meter: the lit arc shows the years left"><svg id="candle" viewBox="-10 -10 240 240" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="fig" id="fig" aria-label="Life meter: the lit arc shows the years left"><svg id="candle" viewBox="-10 -10 240 240" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tip" id="sigilTip" role="note" hidden><p>This sigil is your life. The lit ring is the years you have left, and it burns down as you age. When the last line goes dark, you die, and return.</p><button class="btn q" data-sigilok="1">I see</button></div></div>
     <div class="ledger">
       <div>
         <h1>Ashborn</h1>
@@ -215,6 +228,7 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
     <button role="tab" data-tab="stats" aria-selected="false">Stats</button>
     <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
   </div>
+  <p class="hint" id="hint" role="status" hidden><span id="hintT"></span><button class="hx" data-hintx="1" aria-label="Dismiss this hint">×</button></p>
   <div id="panel"></div>
   <p class="guess">Prototype. Numbers, names and pacing are first guesses to tune by play. Press P or the Pause button to stop time. Progress saves in this browser only, and all time away is counted when you return, unless you paused.</p>
 </div>
@@ -578,6 +592,7 @@ if(S.loom&&S.loom.guide){delete S.loom.guide;S.loom.child=1}
 if(!S.pranks&&S.mastered&&S.mastered.length){S.pranks={};S.carry=[];for(const id of S.mastered)if(PRELICS[id]){S.pranks[id]=1;if(S.carry.length<CARRY)S.carry.push(id)}S.carryNext=[...S.carry]}
 if(!S.sworn&&S.covs){S.sworn=COVS.filter(c=>S.covs[c.id]).sort((a,b)=>b.c-a.c).slice(0,covSlots()).map(c=>c.id);S.swornNext=[...S.sworn]}
 if(S.realm==='masks'||S.realm==='spires')S.lodge=0;if(S.still==null)S.still=STILL;if(!S.bargains)S.bargains={};if(!S.sold)S.sold=0;
+if(S.guide===undefined)S.guide=S.lives>1||S.completions||S.beyond||S.day>365?false:{};
 if(!S.known)S.known=JOBS.filter(j=>(S.jobs[j.id]||{}).l>0||j.id==='kindler').map(j=>j.id);}
 try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
 migrate();
@@ -885,7 +900,7 @@ function showDeath(){
   document.getElementById('dBody').textContent=`This life ends at age ${Math.floor(age())}, as ${/^[AEIOU]/.test(ALL[S.job].n)?'an':'a'} ${ALL[S.job].n}. ${S.voided?'The ink closes over the well':divine()?'Your halo dims':cosmic()?'The orbit closes':'The sigil has burned out'}, but nothing you learned is lost.`;document.getElementById('dT').textContent=S.voided?'The deep takes you back':divine()?'The light dims':cosmic()?'The orbit closes':'The sigil burns out';
   document.getElementById('dAsh').textContent=`+${ashFor()} ash`;
   const heirHtml=S.heirs&&bl()?`<p class="sub" style="margin:10px 0 6px">Three children of the House of ${S.house||'Vey'} wait to carry the blood. Choose the heir; their traits pass down and grow stronger for each generation that keeps them.</p><div style="display:grid;gap:6px;margin:0 0 8px">${S.heirs.map((h,i)=>`<button class="btn${(S.heirPick||0)===i?'':' q'}" data-heir="${i}" aria-pressed="${(S.heirPick||0)===i}" style="text-align:left;font-weight:600;font-size:14px">${h.name}: ${h.traits.map(t=>`${TRAITS.find(x=>x.id===t).n} ${Math.min(5,lineT(t)+1)}`).join(', ')}</button>`).join('')}</div>`:'';
-  document.getElementById('dRite').innerHTML=heirHtml+`<p class="sub" style="margin:0 0 6px">Choose a rite for the body; it stays chosen.</p><div class="autorow" style="margin:0 0 6px">${DEATH_RITES.map(r=>`<button class="btn${dr()===r.id?'':' q'}" data-drite="${r.id}" aria-pressed="${dr()===r.id}">${r.n}</button>`).join('')}</div><p class="sub" style="margin:0;font-size:14px">${DEATH_RITES.find(r=>r.id===dr()).d}${dr()==='pyre'?'':' Burial and Offering only take hold when you return to the flesh, not when you cross or reset a layer.'}</p>`;
+  document.getElementById('dRite').innerHTML=heirHtml+`<p class="sub" style="margin:0 0 6px">Choose a rite for the body; it stays chosen.</p><div class="autorow" style="margin:0 0 6px">${DEATH_RITES.map(r=>`<button class="btn${dr()===r.id?'':' q'}" data-drite="${r.id}" aria-pressed="${dr()===r.id}">${r.n}</button>`).join('')}</div><p class="sub" style="margin:0;font-size:14px">${DEATH_RITES.find(r=>r.id===dr()).d}${dr()==='pyre'||!S.beyond?'':' Burial and Offering only take hold when you return to the flesh, not when you cross or reset a layer.'}</p>`;
   document.getElementById('dOff').textContent=S.offer?`Your ${S.offer} offering${S.offer>1?'s':''} added ${Math.round(offerBonus()*100)}%.`:'';
   const tr=document.getElementById('dTrans');
   tr.innerHTML=S.beyond?`<p class="sub" style="margin-top:14px">Or slip through the veil into another world. This burns away your ash, ash rites and echoes, and pays <b>${threadsFor(ashFor())} sigil${threadsFor(ashFor())===1?'':'s'}</b>.${(S.carryNext||[]).length?` You will carry ${S.carryNext.map(id=>PRELICS[id].n).join(', ')}.`:''}</p>
@@ -897,6 +912,7 @@ function showDeath(){
   if(augOpen())tr.innerHTML+=`<p class="sub" style="margin-top:14px">Or read the stars: let the bloodline and all beneath it fall away, and draw <b>${omensFor()} Omen${omensFor()===1?'':'s'}</b> down from the heavens.</p><button class="btn q" id="augNow">Read the stars</button>`;
   if(consOpen()&&bloodFor()>=1)tr.innerHTML+=`<p class="sub" style="margin-top:14px">Or consecrate: give up Secrets, Covenants and all below them, bind the soul to a bloodline, and carry <b>${bloodFor()} Bloodmark${bloodFor()===1?'':'s'}</b>.</p><button class="btn q" id="consNow">Consecrate</button>`;
   if(unbOpen())tr.innerHTML+=`<p class="sub" style="margin-top:14px">Or unbind: give up sigils, the Grimoire and every plane's mastery, and draw out <b>${secretsFor(threadsFor(ashFor()))} Secret${secretsFor(threadsFor(ashFor()))===1?'':'s'}</b>.</p><button class="btn q" id="unbindNow">Unbind</button>`;
+  guideDeath();
   document.getElementById('veil').classList.add('show');
 }
 
@@ -1268,6 +1284,7 @@ function panelHtml(){
     <textarea id="impBox" rows="4" aria-label="Save code to import" placeholder="Paste a save code here"></textarea>
     <p class="autorow"><button class="btn" data-set="import">Load save</button><label class="btn q filebtn">Choose file<input type="file" id="impFile" accept=".txt,.json,text/plain,application/json"></label></p>
     <p class="note" id="setMsg" role="status">${setMsg}</p></div>
+    ${S.guide&&!S.guide.end?`<div class="track"><h3>Guidance</h3><p class="note">Short hints and a soft glow walk a new soul through its first lives, and tabs appear as they become useful. Returning players can skip it.</p><p class="autorow"><button class="btn q" data-set="guide">${S.guideOff?'Turn guidance back on':'Skip guidance'}</button></p></div>`:''}
     <div class="track"><h3>Start over</h3>
     ${S.completed?`<div class="item" style="cursor:default"><span class="n">Restart the Great Work</span><span class="r"><button class="btn q" data-set="restart">${armed==='restart'?'Press again to restart':'Restart'}</button></span><span class="m">Begin again from your first life. You keep your Book of Lives, your pace setting and the Mark of the Finished Work: all learning and wages ×${(1+.1*((S.completions||0)+0)).toFixed(1)} on the new run, +10% more for each finish. Everything else is gone.</span></div>`:''}${(S.completions||0)&&!S.completed?`<p class="note">You carry the Mark of the Finished Work from ${S.completions} finished run${S.completions>1?'s':''}: all learning and wages ×${workMark().toFixed(1)}.</p>`:''}
     <div class="item" style="cursor:default"><span class="n">Hard reset</span><span class="r"><button class="btn q danger" data-set="wipe">${armed==='wipe'?'Press again to erase':'Hard reset'}</button></span><span class="m">Erases everything this game has stored in this browser, settings and Book of Lives included. Export first if you may want it back.</span></div>
@@ -1402,7 +1419,7 @@ const faithHtml=()=>{const held=[S.domain,throne('twin')?S.domain2:null].filter(
     <div class="track"><h3>Heresies</h3><p class="note">Face a rival god: its rule holds from your next apotheosis to the one after. If that one pays enough Ichor, it joins you as a lesser god with a lasting gift.${S.heresy?` <b>Now facing ${HERESIES.find(x=>x.id===S.heresy).n}.</b>`:''}</p>
     ${HERESIES.map(x=>`<div class="item${lesser(x.id)?' on':''}" style="cursor:default"><span class="n">${x.n}</span><span class="r">${S.heresy===x.id?'<b>Facing</b>':`<button class="btn${S.heresyNext===x.id?'':' q'}" data-heresy="${x.id}" aria-pressed="${S.heresyNext===x.id}">${S.heresyNext===x.id?'Rises next':'Face next'}</button>`}</span><span class="m">${x.r} Beat it by ascending under it with at least ${x.g} Ichor. As a lesser god: ${x.p}${lesser(x.id)?' <b>Kneels.</b>':''}</span></div>`).join('')}</div>`};
 const structKey=()=>tab==='gw'?['gw',S.quint,ichorWork(),S.ichorEver,S.gwNext,JSON.stringify(S.trans),S.apoAt,S.autoApo,S.completed,gwOpen(),S.ichor,S.omens,S.blood,Math.floor(S.faith||0),S.opusNext,S.stageNow,JSON.stringify(S.stages)].join('|'):tab==='apo'?['apo',guildKey(),S.ichor,S.ichorEver,ichorFor(),S.apoNext,S.domainNext,S.domain2Next,S.domain,S.domain2,JSON.stringify(S.thrones),JSON.stringify(S.dranks),JSON.stringify(S.thronePlan),S.augAt,S.autoAug,Math.floor(worship(S.domain)*100),Math.floor(worship(S.domain2)*100),apoOpen(),omensApo(),Math.floor(S.faith||0),Math.round(faithRate()),MIRACLES.map(m=>Math.ceil(mirLeft(m)/(mirLeft(m)>60?60:1))+(mirOk(m)?'y':'n')).join(),S.blessTo>age(),S.stayLeft>0,S.kindled,S.saint,S.litany,JSON.stringify(S.litOn),JSON.stringify(S.temples),S.heresy,S.heresyNext,JSON.stringify(S.lesser),S.dead].join('|'):tab==='augury'?['aug',S.omens,ON(),JSON.stringify(orr()),okind,stepAt(age()),S.dead,Math.floor(lifespan()),S.trialNow,S.trialNext,trialSel,tkind,JSON.stringify(S.trialLays),JSON.stringify(S.trials),S.orbitY,S.augNext,S.consAt,S.autoCons,S.bloodAug,S.genMax,augOpen()].join('|'):tab==='blood'?['blood',JSON.stringify(S.line),S.heirName,S.cradle,S.autoCradle,S.favTrait,S.curse,S.curseGen,JSON.stringify(S.broken),S.house,S.blood,S.secEarned,JSON.stringify(S.gifts),S.consNext,S.relic,S.unbAt,S.autoUnb,consOpen(),S.consecrations].join('|'):tab==='stats'?['stats',Math.floor((st().time||0)/2),S.lives,S.cycle].join():tab==='work'&&S.realm==='vale'?[guildKey(),pick2,S.vmode,S.autoJob,Math.ceil(S.still/365),S.job,S.job2,S.dead,S.lives,JOBS.map(o=>open(o)?1:0).join(''),JOBS.map(o=>lvl(o.id)).join(',')].join('|'):tab==='settings'?['settings',expText.length,setMsg,armed,S.completed,S.completions].join('|'):[guildKey(),pick2,S.vowed,S.job2,tab,S.job,S.skill,S.lodge,S.lives,S.dead,[...JOBS,...SKILLS].map(o=>open(o)?1:0).join(''),
-  tab==='soul'?[treeSel,S.ash,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried].join():'',tab==='settings'?[expText.length,setMsg,armed].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='shrine'?[S.offer,S.coins>=offerCost(),ashFor()].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join(''):'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
+  tab==='soul'?[treeSel,S.ash,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end)].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='shrine'?[S.offer,S.coins>=offerCost(),ashFor()].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join(''):'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
   [...JOBS,...SKILLS].map(o=>lvl(o.id)).join(',')].join('|');
 
 const $=id=>document.getElementById(id);
@@ -1419,6 +1436,7 @@ function render(){
   const newsInit=!S.seenTabs;if(newsInit)S.seenTabs={};
   if(vigilOpen()&&!S.vigilSeen){S.vigilSeen=1;if(!newsInit&&!S.dead&&!$('ask').classList.contains('show'))ask('Vigils are open','In the Soul tab you can now vow to live one life under a hard rule. Keep the vow and reach its goal, and its gift lasts forever.','Nothing changes until you choose one.','Show me','Later',()=>{tab='soul';for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab==='soul');built=''})}
   for(const[id,show]of[['soul',soulSeen],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);b.hidden=!show;if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
+  guideRender();
   const j=rec(S.job),s=rec(S.skill);
   $('nJob').textContent=`${ALL[S.job].n}, Lv ${j.l}${rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2])?` + ${ALL[S.job2].n}`:''}`;$('nJobBar').style.width=(j.x/need(j.l)*100)+'%';
   $('nSkill').textContent=`${ALL[S.skill].n}, Lv ${s.l}`;$('nSkillBar').style.width=(s.x/need(s.l)*100)+'%';
@@ -1442,7 +1460,9 @@ document.addEventListener('click',e=>{holding=false;
   if(t.id==='askNo'){closeAsk();return}
   if(t.id==='endOk'){S.endModal=false;S.endAt=0;save();drawEnding();built='';render();return}
   const d=t.dataset;
-  if(d.tab){tab=d.tab;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b===t);}
+  if(d.tab){tab=d.tab;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b===t);t.classList.remove('fadein')}
+  else if(d.hintx){const s=guideStep();if(s)gDone(s.id)}
+  else if(d.sigilok)gDone('sigil');
   else if(d.pick)pick2=d.pick==='2';
   else if(d.job&&!S.dead&&!(S.vowJob&&!pick2)){if(pick2&&rite('coven')){S.job2=S.job2===d.job||d.job===S.job?'':d.job}else{if(d.job===S.job2)S.job2=S.job;S.job=d.job}}
   else if(d.skill&&!S.dead&&!(spires()&&S.vowed))S.skill=d.skill;
@@ -1530,6 +1550,55 @@ document.addEventListener('click',e=>{holding=false;
   built='';render();save();
 });
 
+/* ---------- first-hour guidance: new saves only (S.guide false = never, .end = finished, S.guideOff = skipped) ---------- */
+const guideOn=()=>!!S.guide&&!S.guide.end&&!S.guideOff;
+const gd=id=>!!(S.guide&&S.guide.d&&S.guide.d[id]);
+const gDone=id=>{if(S.guide)(S.guide.d||(S.guide.d={}))[id]=1};
+const gTab=id=>!!(S.guide&&S.guide.t&&S.guide.t[id]);
+const GUIDE_TABS=['study','home','shrine','log','stats'];
+const firstJob=()=>S.lives===1&&JOBS.find(j=>j.id!==S.job&&open(j)&&!lvl(j.id));
+const firstSkill=()=>S.lives===1&&SKILLS.find(k=>k.req&&k.id!==S.skill&&open(k)&&!lvl(k.id));
+const bought=()=>Object.keys(S.up).length>0||Object.keys(S.rites).length>0;
+const canTree=()=>UPS.some(u=>S.ash>=upCost(u))||RITES.some(r=>riteOpen(r)&&S.ash>=r.c);
+const treeSel_=()=>panel.querySelector('[data-up]:not([disabled]),[data-rite]:not([disabled])')?'#panel [data-up]:not([disabled]),#panel [data-rite]:not([disabled])':'.tn.can';
+/* each step: when it may show, what to point at, and when it is done */
+const GSTEPS=[
+ {id:'work',when:()=>S.lives===1,txt:'You sift ash for coin. Each day of work raises your level, and your wage with it.',done:()=>age()>=14.5},
+ {id:'study',when:()=>gTab('study')&&S.lives===1,tab:'study',txt:'Study is open. A skill grows beside your work and makes you better at it.',done:()=>tab==='study'},
+ {id:'job',when:()=>gd('study')&&!!firstJob(),tab:'work',sel:()=>`[data-job="${firstJob().id}"]`,txt:'New work has opened. Take it: a new job starts low, but its wage climbs as it levels.',done:()=>S.job!==startJob()||JOBS.some(j=>j.id!==startJob()&&lvl(j.id)>0)},
+ {id:'skill',when:()=>gd('study')&&!!firstSkill(),tab:'study',sel:()=>`[data-skill="${firstSkill().id}"]`,txt:'A new skill has opened. Switch whenever you like; nothing learned this life is lost.',done:()=>!!ALL[S.skill].req||SKILLS.some(k=>k.req&&lvl(k.id)>0)},
+ {id:'home',when:()=>gTab('home')&&S.lives===1&&S.lodge===0&&S.coins>=rent(1)*30,tab:'home',sel:()=>'[data-lodge="1"]',txt:'You can afford a roof. Better lodging speeds all learning, but rent comes out of each day’s wage.',done:()=>S.lodge>0},
+ {id:'altar',when:()=>gTab('shrine')&&S.lives===1&&S.coins>=offerCost(),tab:'shrine',sel:()=>'[data-offer="1"]',txt:'Spare coin can burn on the black altar. Each offering adds to the ash you keep when you die.',done:()=>S.offer>0},
+ {id:'soul',when:()=>S.lives>1,tab:'soul',sel:treeSel_,txt:'You came back with ash. It buys rites on the Ash Tree, and they last through every life.',done:()=>bought()||(tab==='soul'&&!canTree())},
+ {id:'echo',when:()=>S.lives>1&&gd('soul'),txt:'Your old levels linger as echoes, so the work comes back faster each life.',done:()=>age()>=22},
+ {id:'tree',when:()=>S.lives>1&&canTree(),tab:'soul',sel:treeSel_,txt:'You have ash enough for a rite. Spend it on the Ash Tree.',done:bought}];
+const guideStep=()=>{for(const s of GSTEPS){if(gd(s.id))continue;if(s.done()){gDone(s.id);continue}if(s.when())return s}return null};
+let glowEl=null,hintNow='';
+function setGlow(el){if(glowEl===el)return;if(glowEl)glowEl.classList.remove('glow');glowEl=el;if(el)el.classList.add('glow')}
+function guideRender(){
+  const tip=$('sigilTip'),hint=$('hint');if(!S.dead)$('reborn').classList.remove('glow');
+  if(!guideOn()){setGlow(null);hint.hidden=true;tip.hidden=true;for(const id of GUIDE_TABS)if(id!=='home')document.querySelector(`[data-tab="${id}"]`).hidden=false;return}
+  const g=S.guide;g.t=g.t||{};const a=age(),past=S.lives>1;
+  const rv={study:gd('work')||a>=15,home:past||(gd('study')&&S.coins>=rent(1)*30)||a>=18,shrine:past||(gd('home')&&S.coins>=offerCost())||a>=22,log:past||gd('altar')||a>=25,stats:past};
+  for(const id of GUIDE_TABS){const b=document.querySelector(`[data-tab="${id}"]`);
+    if(rv[id]&&!g.t[id]){g.t[id]=1;b.classList.add('fadein')}
+    if(g.t[id]){if(id!=='home')b.hidden=false}else{b.hidden=true;if(tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}}
+  const s=S.dead?null:guideStep();
+  if(!s&&gd('echo')&&bought()){g.end=1;setGlow(null);hint.hidden=true;return}
+  hint.hidden=!s;if(s&&hintNow!==s.id){hintNow=s.id;$('hintT').textContent=s.txt}
+  let el=null;
+  if(s&&s.tab){el=tab===s.tab&&s.sel?panel.querySelector(s.sel()):tab!==s.tab?document.querySelector(`[data-tab="${s.tab}"]`):null}
+  setGlow(el);
+  tip.hidden=!(S.lives===1&&!S.dead&&!gd('sigil')&&a>=15.5);
+}
+/* the first death reads as a moment, not a rules screen */
+function guideDeath(){
+  const on=guideOn()&&S.lives===1,row=document.querySelector('#dRite .autorow');
+  $('reborn').classList.toggle('glow',on&&!!S.deathRite);if(row)row.classList.toggle('glow',on&&!S.deathRite);
+  if(!on)return;
+  $('dT').textContent='Your body fails';
+  $('dBody').textContent=`At ${Math.floor(age())} the last line of the sigil burns out. Your body fails, but something remains. Choose what to carry forward.`;
+}
 let expText='',setMsg='',armed='',armT=0;
 const encodeSave=()=>{save();return 'ASHBORN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
 function loadState(data,msg){
@@ -1545,7 +1614,8 @@ function importCode(raw){
   catch(e){setMsg='That code could not be read. Check that it was copied whole.';built='';render()}
 }
 function settingsAction(a){
-  if(a==='export'){expText=encodeSave();setMsg='Save code ready. Copy it and keep it somewhere safe.'}
+  if(a==='guide'){S.guideOff=!S.guideOff;setMsg=''}
+  else if(a==='export'){expText=encodeSave();setMsg='Save code ready. Copy it and keep it somewhere safe.'}
   else if(a==='copy'){navigator.clipboard?.writeText(expText).then(()=>{setMsg='Copied.';built='';render()},()=>{setMsg='Copy was blocked. Select the code and copy it by hand.';built='';render()});return}
   else if(a==='import')return importCode(document.getElementById('impBox').value);
   else if(a==='restart'||a==='wipe'){

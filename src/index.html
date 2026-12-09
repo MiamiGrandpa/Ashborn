@@ -12,7 +12,8 @@
 <body>
 <div class="band">
   <div class="top">
-    <div class="fig" id="fig" aria-label="Life meter: the lit arc shows the years left"><svg id="candle" viewBox="-10 -10 240 240" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="fig" id="fig" aria-label="Life meter: the lit arc shows the years left"><svg id="candle" viewBox="-10 -10 240 240" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tip" id="sigilTip" role="note" hidden><p>This sigil is your life. The lit ring is the years you have left, and it burns down as you age. When the last line goes dark, you die, and return.</p><button class="btn q" data-sigilok="1">I see</button></div></div>
     <div class="ledger">
       <div>
         <h1>Ashborn</h1>
@@ -57,6 +58,7 @@
     <button role="tab" data-tab="stats" aria-selected="false">Stats</button>
     <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
   </div>
+  <p class="hint" id="hint" role="status" hidden><span id="hintT"></span><button class="hx" data-hintx="1" aria-label="Dismiss this hint">×</button></p>
   <div id="panel"></div>
   <p class="guess">Prototype. Numbers, names and pacing are first guesses to tune by play. Press P or the Pause button to stop time. Progress saves in this browser only, and all time away is counted when you return, unless you paused.</p>
 </div>
