@@ -85,6 +85,7 @@ function die(){bump();
   S.dead=true;S.beatBest=S.best>0&&age()>S.best;S.best=Math.max(S.best,age());S.lastLodge=S.lodge;
   note(`Died at ${Math.floor(age())} as ${/^[AEIOU]/.test(ALL[S.job].n)?'an':'a'} ${ALL[S.job].n}.`);
   if(!S.beyond&&beyondReady()){S.beyond=true;note('As Keeper of Lives, with the Ash Tree whole and every Vigil kept, you see the thin places between worlds. The Beyond tab is open.')}
+  whisper();
   {const r=resetDue();if(r)return r()}
   if(S.loom.auto&&S.autoOn!==false&&!S.transNext)return reborn();
   showDeath();

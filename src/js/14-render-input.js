@@ -51,7 +51,7 @@ function render(){bump();
   const newsInit=!S.seenTabs;if(newsInit)S.seenTabs={};
   if(vigilOpen()&&!S.vigilSeen){S.vigilSeen=1;if(!newsInit&&!S.dead&&!$('ask').classList.contains('show'))ask('Vigils are open','In the Soul tab you can now vow to live one life under a hard rule. Keep the vow and reach its goal, and its gift lasts forever.','Nothing changes until you choose one.','Show me','Later',()=>{tab='soul';for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab==='soul');built=''})}
   for(const[id,show]of[['soul',soulTab],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);setHd(b,!show);if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
-  guideRender();
+  guideRender();sealRender();
   const j=rec(S.job),s=rec(S.skill);
   setT('nJob',`${ALL[S.job].n}, Lv ${j.l}${rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2])?` + ${ALL[S.job2].n}`:''}`);setW($('nJobBar'),(j.x/need(j.l)*100)+'%');
   setT('nSkill',`${ALL[S.skill].n}, Lv ${s.l}`);setW($('nSkillBar'),(s.x/need(s.l)*100)+'%');
@@ -76,6 +76,7 @@ document.addEventListener('click',e=>{holding=false;bump();
   if(t.id==='askNo'){closeAsk();return}
   if(t.id==='endOk'){S.endModal=false;S.endAt=0;save();drawEnding();built='';render();return}
   const d=t.dataset;
+  if(d.seal){sealAsk(d.seal);return}
   if(d.codex){codexSel=d.codex;S.codexSeen=S.codexSeen||{};S.codexSeen[d.codex]=1}
   if(d.tab){tab=d.tab;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b===t);t.classList.remove('fadein')}
   else if(d.hintx){const s=guideStep();if(s)gDone(s.id)}

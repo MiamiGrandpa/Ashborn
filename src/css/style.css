@@ -299,3 +299,12 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 #panel .grim .chain .next{border:1.5px solid var(--tc);color:var(--tc)}
 #panel .grim h3{white-space:nowrap}
 @media (max-width:400px){#panel .grim .rib{width:72px}#panel .grim h3{padding-right:156px}}
+/* sealed tab: a nameless hint at the next layer (14c-seals.js) */
+.tabs button.seal{--lc:var(--soft);display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:8px 12px;border-style:dashed;border-color:color-mix(in srgb,var(--lc) 40%,transparent);background:transparent;color:var(--lc);opacity:.45}
+.tabs button.seal:hover,.tabs button.seal:focus-visible{opacity:.8;border-color:color-mix(in srgb,var(--lc) 70%,transparent)}
+.tabs button.seal[hidden]{display:none}
+.tabs button.seal svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[data-seal=beyond]{--lc:#b48cff}.tabs button[data-seal=unbind]{--lc:#d3cce4}.tabs button[data-seal=blood]{--lc:#e5574d}
+.tabs button[data-seal=augury]{--lc:#7fd3ff}.tabs button[data-seal=apo]{--lc:#ecc24f}.tabs button[data-seal=gw]{--lc:#c6b8ef}
+:root[data-divine] .tabs button[data-seal=gw]{--lc:#3a2d55;opacity:.6}
+.log li.whisper{font-style:italic;color:color-mix(in srgb,var(--soft) 75%,transparent)}

@@ -181,7 +181,7 @@ function panelHtml(){
     <div class="track"><h3>Echoes</h3><p class="note">Your best level in any past life speeds learning that thing again: +8% per level.${S.buried?' Burial makes them 30% stronger this life.':''}</p>
     ${Object.keys(S.past).length?Object.entries(S.past).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item" style="cursor:default"><span class="n">${ALL[k].n}</span><span class="r">best Lv ${v}</span><span class="m"></span><span class="echo">×${echo(k).toFixed(2)}</span></div>`).join(''):'<p class="note">None yet. Your first death will leave them.</p>'}
     </div></div>`;}
-  return `<ul class="log">${S.log.map(e=>`<li><b>Age ${e.a}.</b> ${e.txt}</li>`).join('')||'<li>Nothing written yet.</li>'}</ul>`;
+  return `<ul class="log">${S.log.map(e=>e.w?`<li class="whisper">${e.txt}</li>`:`<li><b>Age ${e.a}.</b> ${e.txt}</li>`).join('')||'<li>Nothing written yet.</li>'}</ul>`;
 }
 const veilHtml=()=>{const tn=UPS.filter(u=>(S.up[u.id]||0)>0).length+RITES.filter(r=>(S.rites||{})[r.id]).length,tt=UPS.length+RITES.length,vk=VIGILS.filter(v=>vig(v.id)).length;
   const row=(ok,n,m)=>`<div class="item${ok?' kept':''}" style="cursor:default"><span class="n">${ok?'<span class="keptmark">✓</span> ':''}${n}</span><span class="r">${m}</span></div>`;
