@@ -11,7 +11,7 @@ function finishGame(){if(S.completed)return;S.completed=true;S.completions=(S.co
 const fresh=()=>({known:[startJob()],coins:0,day:0,job:startJob(),skill:'steady',lodge:0,jobs:{},skills:{},offer:0,bargains:{},sold:0,coinBargain:false,still:STILL,vowed:null,reversed:false,beatBest:false,lifeWages:0,buried:false,vowJob:null});
 const DEF=()=>({v:1,...fresh(),past:{},ash:0,up:{},lives:1,rites:{},cycleOffers:0,threads:0,loom:{},realm:'hearth',nextRealm:'hearth',mastered:[],cycle:1,cycleAsh:0,beyond:false,transNext:false,peak:0,best:0,log:[],speed:1,dead:false,t:Date.now()});
 let S=DEF();
-function migrate(){bump();if(!avail(ALL[S.job])){S.job=startJob();if(!S.known.includes(S.job))S.known.push(S.job)}
+function migrate(){bump();S.climb=true;if(!avail(ALL[S.job])){S.job=startJob();if(!S.known.includes(S.job))S.known.push(S.job)}
 if(S.loom&&S.loom.guide){delete S.loom.guide;S.loom.child=1}
 if(!S.pranks&&S.mastered&&S.mastered.length){S.pranks={};S.carry=[];for(const id of S.mastered)if(PRELICS[id]){S.pranks[id]=1;if(S.carry.length<CARRY)S.carry.push(id)}S.carryNext=[...S.carry]}
 if(!S.sworn&&S.covs){S.sworn=COVS.filter(c=>S.covs[c.id]).sort((a,b)=>b.c-a.c).slice(0,covSlots()).map(c=>c.id);S.swornNext=[...S.sworn]}

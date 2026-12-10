@@ -19,12 +19,15 @@ function autoPick(){
   /* Ritual of Ascent: climb to the best open job on your path when a job opens, and also right after the ritual is
      inscribed or switched on and at the start of each life (S.climb), so jobs that were already open count too */
   {let fresh=false;for(const j of JOBS)if(open(j)&&!S.known.includes(j.id)){S.known.push(j.id);fresh=true}
-   if(S.loom.promote&&S.autoJob!==false&&!S.vowJob&&(fresh||S.climb)){const cur=ALL[S.job],up=JOBS.filter(j=>j.t===cur.t&&open(j)&&avail(j)&&JOBS.indexOf(j)>JOBS.indexOf(cur)).pop();
-     if(up){S.job=up.id;note(`Promoted to ${up.n}.`)}
-     /* with The Coven Within the second job climbs its own path too, one rung below the main job if they share one */
-     const j2=rite('coven')&&S.job2&&ALL[S.job2];
-     if(j2&&open(j2)){const i2=JOBS.indexOf(j2),up2=JOBS.filter(j=>j.t===j2.t&&j.id!==S.job&&open(j)&&avail(j)&&(S.job2===S.job||JOBS.indexOf(j)>i2)).pop();
-       if(up2){S.job2=up2.id;note(`Second job promoted to ${up2.n}.`)}}}
+   const asc=S.loom.promote&&S.autoJob!==false&&!S.vowJob;
+   if(asc&&(fresh||S.climb)){const cur=ALL[S.job],up=JOBS.filter(j=>j.t===cur.t&&open(j)&&avail(j)&&JOBS.indexOf(j)>JOBS.indexOf(cur)).pop();
+     if(up){S.job=up.id;note(`Promoted to ${up.n}.`)}}
+   /* with The Coven Within the second job climbs its own path too, one rung below the main job if they share one.
+      A second job kept from the last life is not open yet at birth: until it is, take the best open job on its path */
+   const j2=asc&&rite('coven')&&S.job2&&ALL[S.job2];
+   if(j2&&(fresh||S.climb||!open(j2)||S.job2===S.job)){const i2=JOBS.indexOf(j2),shut=!open(j2)||S.job2===S.job,
+       up2=JOBS.filter(j=>j.t===j2.t&&j.id!==S.job&&open(j)&&avail(j)&&(shut||JOBS.indexOf(j)>i2)).pop();
+     if(up2&&up2.id!==S.job2){S.job2=up2.id;if(JOBS.indexOf(up2)>i2)note(`Second job promoted to ${up2.n}.`)}}
    S.climb=false}
   /* Ritual of the Familiar: with The Coven Within, a familiar works the best open job on a Mortal path that neither job
      is on (the best-paying one if two are free) */
