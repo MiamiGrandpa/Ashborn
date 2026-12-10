@@ -26,6 +26,13 @@ function autoPick(){
      if(j2&&open(j2)){const i2=JOBS.indexOf(j2),up2=JOBS.filter(j=>j.t===j2.t&&j.id!==S.job&&open(j)&&avail(j)&&(S.job2===S.job||JOBS.indexOf(j)>i2)).pop();
        if(up2){S.job2=up2.id;note(`Second job promoted to ${up2.n}.`)}}}
    S.climb=false}
+  /* Ritual of the Familiar: with The Coven Within, a familiar works the best open job on a Mortal path that neither job
+     is on (the best-paying one if two are free) */
+  {let f=null;
+   if(S.loom.familiar&&S.autoFam!==false&&rite('coven')&&!spires()&&!['ashen','masks','vale'].includes(S.realm)){
+     const two=S.job2&&S.job2!==S.job&&ALL[S.job2]&&open(ALL[S.job2]),held=[ALL[S.job].t,two?ALL[S.job2].t:''];
+     for(const t of ['Hearth','Road','Rite'])if(!held.includes(t)){const b=JOBS.filter(j=>j.t===t&&open(j)&&avail(j)).pop();if(b&&(!f||wage(b.id)>wage(f)))f=b.id}}
+   if(f!==(S.famJob||null)){S.famJob=f;bump();if(f)note(`Your familiar takes up work as ${/^[AEIOU]/.test(ALL[f].n)?'an':'a'} ${ALL[f].n}.`)}}
   if(S.loom.home&&S.autoHome!==false&&S.realm!=='masks'&&!vow('gutter')){const w=wage(S.job);let best=S.lodge;
     for(let i=S.lodge+1;i<LODGE.length;i++)if(rent(i)<=w&&S.coins>=rent(i)*30)best=i;
     if(best!==S.lodge){S.lodge=best;note(`Moved into ${LODGE[best].n.toLowerCase()}.`)}
@@ -56,10 +63,11 @@ function tick(k=1){
   const closed=vow('quiet')&&age()>=30;
   const jx=stilled?0:jobXp(S.job)*k,sx=closed||(vale&&!stilled&&S.still>0)?0:skillXp(S.skill)*(stilled?2:1)*k,two=!stilled&&rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2]);
   if(jx)gain(S.jobs,S.job,jx);if(sx&&!ord('silence')){gain(S.skills,S.skill,sx);if(cov('kin')&&!spires())for(const k of SKILLS)if(k.id!==S.skill&&open(k))gain(S.skills,k.id,sx*.05)}
-  if(two)gain(S.jobs,S.job2,jobXp(S.job2)*k);
+  const fam=stilled?null:famJob();
+  if(two)gain(S.jobs,S.job2,jobXp(S.job2)*k);if(fam)gain(S.jobs,fam,jobXp(fam)*.25*k);
   if(bargain('faces')&&!stilled)for(const j of JOBS)if(j.id!==S.job&&!(two&&j.id===S.job2)&&open(j))gain(S.jobs,j.id,jobXp(j.id)*.5*k);
   if(rite('overspill')&&!spires()&&!closed){const w=SKILLS.filter(open).reduce((a,b)=>lvl(b.id)<lvl(a.id)?b:a);gain(S.skills,w.id,(jx+sx)*.1)}
-  if(!stilled){const gm=spires()?0:JOBS.filter(j=>j.id!==S.job&&!(two&&j.id===S.job2)&&grank(j.id)>=4&&open(j)).reduce((a,j)=>Math.max(a,.25*wage(j.id)),0);const w=((two?.6*(wage(S.job)+wage(S.job2)):wage(S.job))+gm)*k;S.coins+=w-rent(S.lodge)*k;S.lifeWages=(S.lifeWages||0)+w;S.stats&&(S.stats.marks=(S.stats.marks||0)+w)}S.peak=Math.max(S.peak||0,S.coins);
+  if(!stilled){const gm=spires()?0:JOBS.filter(j=>j.id!==S.job&&j.id!==fam&&!(two&&j.id===S.job2)&&grank(j.id)>=4&&open(j)).reduce((a,j)=>Math.max(a,.25*wage(j.id)),0);const w=((two?.6*(wage(S.job)+wage(S.job2)):wage(S.job))+(fam?.25*wage(fam):0)+gm)*k;S.coins+=w-rent(S.lodge)*k;S.lifeWages=(S.lifeWages||0)+w;S.stats&&(S.stats.marks=(S.stats.marks||0)+w)}S.peak=Math.max(S.peak||0,S.coins);
   if(cov('reversal')&&!S.reversed&&age()>=80&&lifespan()>80){S.reversed=true;S.day=(60-START_AGE)*365;note('Covenant of Reversal: the years run backwards. You are 60 again.')}
   bump();if(S.tk%10===0){autoPick();bump()}
   if(S.coins<0){S.coins=0;note(`Could not pay for ${LODGE[S.lodge].n.toLowerCase()}. Back to the gutter.`);S.lodge=0}

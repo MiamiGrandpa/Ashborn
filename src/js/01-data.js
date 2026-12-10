@@ -127,6 +127,7 @@ const bargainsOn=()=>S.realm==='masks'||mastered('masks');
 const bargainCoin=b=>b.y*365*wage(S.job);
 const LOOM=[
  {id:'promote',n:'Ritual of Ascent',d:'Moves you up to the best open job on your current path (and your second job up its own path): whenever a new job opens, and at the start of each life.',a:1,c:1,f:'autoJob'},
+ {id:'familiar',n:'Ritual of the Familiar',d:'Needs The Coven Within. A familiar works the best open job on a Mortal path neither of your jobs is on, at 25% pay and learning, so that path’s bonus counts too.',a:1,c:3,f:'autoFam'},
  {id:'home',n:'Ritual of the Hearth',d:'Moves you to the best home you can afford, buys deeds and Works when you have the coin, and sets the Hearthstone.',a:1,c:1,f:'autoHome'},
  {id:'auto',n:'Ritual of Return',d:'Return to the flesh automatically when a life ends.',a:1,c:1,f:'autoOn'},
  {id:'study',n:'Ritual of Study',d:'A familiar chooses your studies: it picks the skill your next unlock needs, or else your weakest skill.',a:1,c:2,f:'autoStudy'},
