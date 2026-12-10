@@ -523,7 +523,7 @@ const LOOM=[
  {id:'study',n:'Ritual of Study',d:'A familiar chooses your studies: it picks the skill your next unlock needs, or else your weakest skill.',a:1,c:2,f:'autoStudy'},
  {id:'offer',n:'Ritual of Offering',d:'Burns spare coin on the altar but keeps two months’ rent. In your last year it burns everything.',a:1,c:2,f:'autoOffer'},
  {id:'market',n:'Ritual of the Market',d:'Strikes your marked Bargains as each life begins; once the Bazaar is mastered, pays coin for one anywhere.',a:1,c:2,f:'autoBargain'},
- {id:'steward',n:'Ritual of the Steward',d:'At each rebirth, spends your ash: the cheapest open branch rite first, then ranks.',a:1,c:3,f:'autoGifts'},
+ {id:'steward',n:'Ritual of the Steward',d:'At each rebirth, spends your ash: the cheapest open branch rite first, then ranks (Whispering Dead before any other).',a:1,c:3,f:'autoGifts'},
  {id:'inherit',n:'Seal of Inheritance',d:'Each life starts with 5% of the last life’s peak coin.'},
  {id:'child',n:'Seal of the Witch-Child',d:'All learning ×1.5 until age 18.'},
  {id:'anchor',n:'Seal of Binding',d:'Keep a quarter of your ash rite ranks, and your highest branch rite, when you cross the veil.'},
@@ -806,6 +806,8 @@ const gateV=(o,v)=>v;
 const open=o=>avail(o)&&(!o.req||Object.entries(o.req).every(([k,v])=>lv(k)>=gateV(o,v)||(ord('silence')&&JOBS.includes(o)&&SKILLS.some(x=>x.id===k))));
 const reqText=o=>'Needs '+Object.entries(o.req).filter(([k,v])=>lv(k)<gateV(o,v)).map(([k,v])=>ALL[k].n+' '+gateV(o,v)).join(', ');
 const upCost=u=>Math.ceil(u.b*u.g**up(u.id));
+// Whispering Dead is the Ash Tree's first unlock: every other rank waits on one rank of it (raw S.up so the Ordeal of Forgetting never locks the tree)
+const upOpen=u=>u.id==='echo'||(S.up.echo||0)>0;
 const ashFor=()=>{const t=Object.values(S.jobs).concat(spires()?[]:Object.values(S.skills)).reduce((a,r)=>a+r.l,0)+(PATH_ASH-1)*JOBS.filter(j=>j.t==='Rite').reduce((a,j)=>a+lvl(j.id),0)+(spires()?lvl(S.vowed||S.skill)*6:0);return Math.floor((t/50)**((rite('thirdeye')?2.05:2)+(tm('calcined')?.2:0))*(1+offerBonus())*(bargain('credit')?1.5:1)*ordG('forget')*(gift('grave')?1.1:1)*(gift('twins')?1.75:1)*1.5**omenN('grave')*(conj('grave')?5:1)*(cov('return')&&S.dead&&S.beatBest?1.1:1)*wsh('grave')*(dr()==='pyre'?1.25:1)*(1+.08*lineT('ashen'))*(S.kindled?3:1)*(lesser('iron')?2:1))};
 const offerCost=()=>Math.ceil(250*1.45**(S.offer||0)*(rite('ferryman')?.8:1));
 const offerBonus=()=>(S.offer||0)*(vig('austere')?.045:.04);
@@ -951,7 +953,7 @@ function reborn(){bump();
   for(const id of ['orphan','ashless','mayfly'])if(ord(id)&&ordGoal(id,S.ordTierNow||1))passOrdeal(id);
   if(cov('crossroads')&&S.nextRealm&&!opusRule('white'))S.realm=S.nextRealm;Object.assign(S,fresh());S.dead=false;S.peak=0;
   if(S.loom.inherit&&!ord('orphan'))S.coins=peak*.05;
-  if(S.loom.steward&&S.autoGifts!==false)for(let i=0;i<120;i++){const r=RITES.filter(r=>riteOpen(r)&&S.ash>=r.c).sort((a,b)=>a.c-b.c)[0];if(r){S.ash-=r.c;S.rites[r.id]=1;continue}const u=UPS.filter(u=>S.ash>=upCost(u)).sort((a,b)=>upCost(a)-upCost(b))[0];if(!u)break;S.ash-=upCost(u);S.up[u.id]=up(u.id)+1}
+  if(S.loom.steward&&S.autoGifts!==false)for(let i=0;i<120;i++){const r=RITES.filter(r=>riteOpen(r)&&S.ash>=r.c).sort((a,b)=>a.c-b.c)[0];if(r){S.ash-=r.c;S.rites[r.id]=1;continue}const u=UPS.filter(u=>upOpen(u)&&S.ash>=upCost(u)).sort((a,b)=>upCost(a)-upCost(b))[0];if(!u)break;S.ash-=upCost(u);S.up[u.id]=up(u.id)+1}
   if(rr==='burial')S.buried=true;if(rr==='offering')S.coins+=wages*.1;
   startLife();
   note(rr==='burial'?`Buried in the grave soil and called back into flesh, carrying ${gained} new ash. Echoes ring 30% stronger this life.`:rr==='offering'?`Given to the altar and called back into flesh with ${cashT(wages*.1)}, carrying ${gained} new ash.`:`Burned on the pyre and called back into flesh, carrying ${gained} new ash.`);
@@ -1363,7 +1365,7 @@ function sigilHTML(f,hue,glow,shapes,outer,runeG,ticks,mCross,C,P){
 }
 
 /* ---------- the Ash Tree ---------- */
-let grimCh='rit',treeSel='roots',pick2=false,okind='grave',trialSel='dusk',tkind=null;
+let grimCh='rit',treeSel='echo',pick2=false,okind='grave',trialSel='dusk',tkind=null;
 const GLYPH={roots:'<path d="M6 6l12 12M18 6L6 18"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>',
  hands:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M12 11c2 2.5 2.5 4 2.5 5a2.5 2.5 0 0 1-5 0c0-1 .5-2.5 2.5-5z"/>',
  purse:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
@@ -1377,16 +1379,16 @@ const TREE=[
  {id:'roots',k:'up',c:1,r:6,g:'roots'},{id:'hands',k:'up',c:2,r:6,g:'hands'},{id:'purse',k:'up',c:3,r:6,g:'purse'},
  {id:'echo',k:'up',c:2,r:7,g:'echo'}];
 const EDGES=[['echo','roots'],['echo','hands'],['echo','purse'],['roots','marrow'],['marrow','second'],['second','ossified'],['hands','whisper'],['whisper','overspill'],['overspill','thirdeye'],['purse','gravegoods'],['gravegoods','ferryman'],['ferryman','debt'],['ossified','coven'],['thirdeye','coven'],['debt','coven']];
-const tInfo=id=>{const t=TREE.find(x=>x.id===id);if(t.k==='up'){const u=UPS.find(x=>x.id===id);return {n:u.n,d:u.d,held:up(id)>0,open:true,cost:upCost(u),rank:up(id),btn:`data-up="${id}"`}}
+const tInfo=id=>{const t=TREE.find(x=>x.id===id);if(t.k==='up'){const u=UPS.find(x=>x.id===id);return {n:u.n,d:u.d,held:up(id)>0,open:upOpen(u),cost:upCost(u),rank:up(id),btn:`data-up="${id}"`,need:'a rank of '+UPS.find(x=>x.id==='echo').n}}
  const r=RITES.find(x=>x.id===id);return {n:r.n,d:r.d,held:rite(id),open:riteOpen(r),cost:r.c,btn:`data-rite="${id}"`,need:r.b==='cap'?'the last rite of all three branches':r.req?RITES.find(x=>x.id===r.req).n:'a rank of '+UPS.find(u=>u.id===r.b).n}};
 function treeHtml(){
   const sel=tInfo(treeSel);
   const heads=BRANCHES.map(([id,n],i)=>`<div class="bhead g-${id}" style="grid-column:${i+1};grid-row:2">${n}</div>`).join('');
-  const nodes=TREE.map(t=>{const i=tInfo(t.id),st=t.k==='up'?(i.held?'s-held':'s-open'):i.held?'s-held':i.open?'s-open':'s-lock';
+  const nodes=TREE.map(t=>{const i=tInfo(t.id),st=t.k==='up'?(i.held?'s-held':i.open?'s-open':'s-lock'):i.held?'s-held':i.open?'s-open':'s-lock';
     const can=!i.held||t.k==='up'?S.ash>=i.cost&&i.open:false;
     return `<button class="tn g-${t.g} ${st}${can?' can':''}${t.k==='up'?' rank':''}" data-sel="${t.id}" aria-pressed="${treeSel===t.id}" style="grid-column:${t.c};grid-row:${t.r}"><span class="orb">${t.k==='up'?`<b>${i.rank}</b>`:''}<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[t.g]}</svg></span><span class="tl">${i.n}</span></button>`}).join('');
-  const state=sel.rank!==undefined?`Rank ${sel.rank}`:sel.held?'Held':sel.open?'Ready to perform':`Needs ${sel.need}`;
-  const act=sel.rank!==undefined||(!sel.held&&sel.open)?`<button class="btn" ${sel.btn} ${S.ash<sel.cost?'disabled':''}>${sel.rank!==undefined?'Add a rank':'Perform'} · ${fmt(sel.cost)} ash</button>`:'';
+  const state=sel.rank!==undefined?`Rank ${sel.rank}${sel.open?'':`. Needs ${sel.need}`}`:sel.held?'Held':sel.open?'Ready to perform':`Needs ${sel.need}`;
+  const act=sel.rank!==undefined&&sel.open||(!sel.held&&sel.open)?`<button class="btn" ${sel.btn} ${S.ash<sel.cost?'disabled':''}>${sel.rank!==undefined?'Add a rank':'Perform'} · ${fmt(sel.cost)} ash</button>`:'';
   return `<div class="treewrap"><div class="tree" id="tree"><svg class="tlines" id="tlines" aria-hidden="true"></svg>${heads}${nodes}</div>
    <div class="tdetail" role="status"><div><h3>${sel.n}</h3><p class="m">${state}</p><p>${sel.d}</p></div>${act}</div></div>`;
 }
@@ -1686,7 +1688,7 @@ const CODEX=[
  {id:'ash',g:'Soul',n:'Ash',c:'#57e389',on:()=>S.lives>1||S.ash>0||S.dead,t:`Each life leaves ash. More levels, more ash. Offerings at the black altar add ${vig('austere')?'4.5':'4'}% each.`,k:()=>[['Ash held',fmt(S.ash)],['If you died now',fmt(ashFor())]]},
  {id:'echo',g:'Soul',n:'Echoes',c:'#57e389',on:()=>S.lives>1,t:'Every level reached in a past life makes that job or skill learn 8% faster.'},
  {id:'rites',g:'Soul',n:'Death rites',c:'#57e389',on:()=>S.lives>1,t:'Pick one at each death. Pyre: more ash. Burial: stronger echoes. Offering: a head start in coin.',k:()=>[['Your rite',DEATH_RITES.find(r=>r.id===(S.deathRite||'pyre')).n],...(S.loom.bier?[['Ritual of the Bier',S.autoRite!==false?'Pyre at a crossing, a layer reset or an ash Vigil; Burial before a level Vigil':'Stilled']]:[])]},
- {id:'tree',g:'Soul',n:'Ash Tree',c:'#57e389',on:()=>S.lives>1,t:'Spend ash on roots and three branches. Bone for life, Witchfire for learning, Tithe for coin.'},
+ {id:'tree',g:'Soul',n:'Ash Tree',c:'#57e389',on:()=>S.lives>1,t:'Spend ash on the tree. Whispering Dead, at its root, must come first; then three branches: Bone for life, Witchfire for learning, Tithe for coin.'},
  {id:'vigil',g:'Soul',n:'Vigils',c:'#57e389',on:()=>vigilOpen(),t:'Live one life under a hard rule. Keep it and its gift lasts forever. Leaving restarts the life.'},
  {id:'guild',g:'Soul',n:'Guilds and Deeds',c:'#57e389',on:()=>S.lives>1,t:'Guild ranks raise a job’s wage and outlast death. A deed ends a home’s rent, and Works on it add learning.'},
  {id:'beyond',g:'Beyond',n:'Crossing the Veil',c:'#b48cff',on:()=>!!S.beyond,t:'Cross to reset ash and the tree for sigils. Each sigil ever earned adds 20% learning.'},
@@ -1801,7 +1803,7 @@ document.addEventListener('click',e=>{holding=false;bump();
   else if(d.hstone&&!S.dead){const i=+d.hstone;S.hearthAt=S.hearthAt||{};if(S.hearthAt[S.realm]!==i&&owns(i)&&S.coins>=HEARTHSTONE){S.coins-=HEARTHSTONE;S.hearthAt[S.realm]=i}}
   else if(d.endow){const c=templeCost(),f=Math.ceil(c/2),m=(c-f)*1e6;if((S.faith||0)>=f&&S.coins>=m&&Object.keys(S.deeds||{}).length){S.faith-=f;S.coins-=m;S.temples=S.temples||{};S.temples[d.endow]=(S.temples[d.endow]||0)+1}}
   else if(d.lodge&&!S.dead&&S.realm!=='masks'&&!spires()&&!vow('gutter')){const i=+d.lodge;if(i===0||owns(i)||S.coins>=rent(i)*30||i<S.lodge)S.lodge=i;}
-  else if(d.up){const u=UPS.find(x=>x.id===d.up),c=upCost(u);if(S.ash>=c){S.ash-=c;S.up[u.id]=up(u.id)+1;note(`Performed ${u.n}, rank ${S.up[u.id]}.`)}}
+  else if(d.up){const u=UPS.find(x=>x.id===d.up),c=upCost(u);if(upOpen(u)&&S.ash>=c){S.ash-=c;S.up[u.id]=up(u.id)+1;note(`Performed ${u.n}, rank ${S.up[u.id]}.`)}}
   else if(d.speed){S.speed=+d.speed;S.paused=false}
   else if(d.autojob){S.autoJob=S.autoJob===false;if(S.autoJob){S.climb=true;autoPick()}}
   else if(d.autohome){S.autoHome=S.autoHome===false;if(S.autoHome)autoPick()}
@@ -1886,7 +1888,7 @@ const GUIDE_TABS=['study','home','log','stats'];
 const firstJob=()=>S.lives===1&&JOBS.find(j=>j.id!==S.job&&open(j)&&!lvl(j.id));
 const firstSkill=()=>S.lives===1&&SKILLS.find(k=>k.req&&k.id!==S.skill&&open(k)&&!lvl(k.id));
 const bought=()=>Object.keys(S.up).length>0||Object.keys(S.rites).length>0;
-const canTree=()=>UPS.some(u=>S.ash>=upCost(u))||RITES.some(r=>riteOpen(r)&&S.ash>=r.c);
+const canTree=()=>UPS.some(u=>upOpen(u)&&S.ash>=upCost(u))||RITES.some(r=>riteOpen(r)&&S.ash>=r.c);
 const treeSel_=()=>panel.querySelector('[data-up]:not([disabled]),[data-rite]:not([disabled])')?'#panel [data-up]:not([disabled]),#panel [data-rite]:not([disabled])':'.tn.can';
 /* each step: when it may show, what to point at, and when it is done */
 const GSTEPS=[
@@ -1896,9 +1898,9 @@ const GSTEPS=[
  {id:'skill',when:()=>gd('study')&&!!firstSkill(),tab:'study',sel:()=>`[data-skill="${firstSkill().id}"]`,txt:'A new skill has opened. Switch whenever you like; nothing learned this life is lost.',done:()=>!!ALL[S.skill].req||SKILLS.some(k=>k.req&&lvl(k.id)>0)},
  {id:'home',when:()=>gTab('home')&&S.lives===1&&S.lodge===0&&S.coins>=rent(1)*30,tab:'home',sel:()=>'[data-lodge="1"]',txt:'You can afford a roof. Better lodging speeds all learning, but rent comes out of each day’s wage.',done:()=>S.lodge>0},
  {id:'altar',when:()=>gTab('shrine')&&S.lives===1&&S.coins>=offerCost(),tab:'soul',sel:()=>'[data-offer="1"]',txt:'Spare coin can burn on the black altar. Each offering adds to the ash you keep when you die.',done:()=>S.offer>0},
- {id:'soul',when:()=>S.lives>1,tab:'soul',sel:treeSel_,txt:'You came back with ash. It buys rites on the Ash Tree, and they last through every life.',done:()=>bought()||(tab==='soul'&&!canTree())},
+ {id:'soul',when:()=>S.lives>1,tab:'soul',sel:treeSel_,txt:'You came back with ash. It buys rites on the Ash Tree that last through every life. Whispering Dead, at its root, comes first.',done:()=>bought()||(tab==='soul'&&!canTree())},
  {id:'echo',when:()=>S.lives>1&&gd('soul'),txt:'Your old levels linger as echoes, so the work comes back faster each life.',done:()=>age()>=22},
- {id:'tree',when:()=>S.lives>1&&canTree(),tab:'soul',sel:treeSel_,txt:'You have ash enough for a rite. Spend it on the Ash Tree.',done:bought}];
+ {id:'tree',when:()=>S.lives>1&&canTree(),tab:'soul',sel:treeSel_,txt:'You have ash enough for a rite. Spend it on the Ash Tree, starting at its root.',done:bought}];
 const guideStep=()=>{for(const s of GSTEPS){if(gd(s.id))continue;if(s.done()){gDone(s.id);continue}if(s.when())return s}return null};
 let glowEl=null,hintNow='';
 function setGlow(el){if(glowEl===el)return;if(glowEl)glowEl.classList.remove('glow');glowEl=el;if(el)el.classList.add('glow')}

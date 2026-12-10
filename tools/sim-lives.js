@@ -2,7 +2,7 @@
 const p=require('puppeteer-core'),fs=require('fs');
 const BARG=(process.env.BARG||'glib,borrowed,faces').split(',').filter(Boolean),LIVES=+process.argv[2]||12, TT=+process.argv[4]||2, SRC=(process.argv[3]!=='x'&&process.argv[3])||require("path").join(__dirname,"../dist/index.html");
 let html=fs.readFileSync(SRC,'utf8');
-html=html.replace('let acc=0,last=performance.now();',`window.G={get S(){return S},tick,reborn,JOBS,SKILLS,LODGE,UPS,lvl,wage,rent,open,ashFor,makeOffer,transmigrate,threadsFor,loomCost,REALMS,LOOM,offerCost,upCost,lifespan,age,need,rec,avail,RITES,riteOpen,strike,BARGAINS,mastered,lv,floorNo,unbOpen,quick,unbind,COVS,consOpen,bloodFor,cov,consecrate,GIFTS,giftsHeld,slots,augOpen,augur,omensFor,vigilOpen,VIGILS,vig,...(typeof treeWhole!=='undefined'?{treeWhole}:{})};let acc=0,last=performance.now();`)
+html=html.replace('let acc=0,last=performance.now();',`window.G={get S(){return S},tick,reborn,JOBS,SKILLS,LODGE,UPS,lvl,wage,rent,open,ashFor,makeOffer,transmigrate,threadsFor,loomCost,REALMS,LOOM,offerCost,upCost,upOpen,lifespan,age,need,rec,avail,RITES,riteOpen,strike,BARGAINS,mastered,lv,floorNo,unbOpen,quick,unbind,COVS,consOpen,bloodFor,cov,consecrate,GIFTS,giftsHeld,slots,augOpen,augur,omensFor,vigilOpen,VIGILS,vig,...(typeof treeWhole!=='undefined'?{treeWhole}:{})};let acc=0,last=performance.now();`)
  .replace('render();requestAnimationFrame(loop);\nsetInterval','render();\nsetInterval');
 fs.writeFileSync(require("os").tmpdir()+"/simcopy.html",html);
 (async()=>{
@@ -57,7 +57,7 @@ const out=await pg.evaluate(([LIVES,TT,BARG])=>{
     for(const id of ['child','long','inherit','oldsoul','anchor'])if(!S.loom[id]&&S.threads>=G.loomCost()){S.threads-=G.loomCost();S.loom[id]=1}
     res.push('   loom '+Object.keys(S.loom));}
   else G.reborn();
-  for(let i=0;i<80;i++){const r=G.RITES.filter(r=>G.riteOpen(r)&&G.S.ash>=r.c).sort((a,b)=>a.c-b.c)[0];if(r){G.S.ash-=r.c;G.S.rites[r.id]=1;continue}const c=G.UPS.filter(u=>G.S.ash>=G.upCost(u)).sort((a,b)=>G.upCost(a)-G.upCost(b))[0];if(!c)break;G.S.ash-=G.upCost(c);G.S.up[c.id]=(G.S.up[c.id]||0)+1}
+  for(let i=0;i<80;i++){const r=G.RITES.filter(r=>G.riteOpen(r)&&G.S.ash>=r.c).sort((a,b)=>a.c-b.c)[0];if(r){G.S.ash-=r.c;G.S.rites[r.id]=1;continue}const c=G.UPS.filter(u=>G.upOpen(u)&&G.S.ash>=G.upCost(u)).sort((a,b)=>G.upCost(a)-G.upCost(b))[0];if(!c)break;G.S.ash-=G.upCost(c);G.S.up[c.id]=(G.S.up[c.id]||0)+1}
   res.push('   rites '+Object.keys(G.S.rites).join(','));
   res.push('   ups '+JSON.stringify(G.S.up));
  }

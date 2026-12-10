@@ -7,7 +7,7 @@ const GUIDE_TABS=['study','home','log','stats'];
 const firstJob=()=>S.lives===1&&JOBS.find(j=>j.id!==S.job&&open(j)&&!lvl(j.id));
 const firstSkill=()=>S.lives===1&&SKILLS.find(k=>k.req&&k.id!==S.skill&&open(k)&&!lvl(k.id));
 const bought=()=>Object.keys(S.up).length>0||Object.keys(S.rites).length>0;
-const canTree=()=>UPS.some(u=>S.ash>=upCost(u))||RITES.some(r=>riteOpen(r)&&S.ash>=r.c);
+const canTree=()=>UPS.some(u=>upOpen(u)&&S.ash>=upCost(u))||RITES.some(r=>riteOpen(r)&&S.ash>=r.c);
 const treeSel_=()=>panel.querySelector('[data-up]:not([disabled]),[data-rite]:not([disabled])')?'#panel [data-up]:not([disabled]),#panel [data-rite]:not([disabled])':'.tn.can';
 /* each step: when it may show, what to point at, and when it is done */
 const GSTEPS=[
@@ -17,9 +17,9 @@ const GSTEPS=[
  {id:'skill',when:()=>gd('study')&&!!firstSkill(),tab:'study',sel:()=>`[data-skill="${firstSkill().id}"]`,txt:'A new skill has opened. Switch whenever you like; nothing learned this life is lost.',done:()=>!!ALL[S.skill].req||SKILLS.some(k=>k.req&&lvl(k.id)>0)},
  {id:'home',when:()=>gTab('home')&&S.lives===1&&S.lodge===0&&S.coins>=rent(1)*30,tab:'home',sel:()=>'[data-lodge="1"]',txt:'You can afford a roof. Better lodging speeds all learning, but rent comes out of each day’s wage.',done:()=>S.lodge>0},
  {id:'altar',when:()=>gTab('shrine')&&S.lives===1&&S.coins>=offerCost(),tab:'soul',sel:()=>'[data-offer="1"]',txt:'Spare coin can burn on the black altar. Each offering adds to the ash you keep when you die.',done:()=>S.offer>0},
- {id:'soul',when:()=>S.lives>1,tab:'soul',sel:treeSel_,txt:'You came back with ash. It buys rites on the Ash Tree, and they last through every life.',done:()=>bought()||(tab==='soul'&&!canTree())},
+ {id:'soul',when:()=>S.lives>1,tab:'soul',sel:treeSel_,txt:'You came back with ash. It buys rites on the Ash Tree that last through every life. Whispering Dead, at its root, comes first.',done:()=>bought()||(tab==='soul'&&!canTree())},
  {id:'echo',when:()=>S.lives>1&&gd('soul'),txt:'Your old levels linger as echoes, so the work comes back faster each life.',done:()=>age()>=22},
- {id:'tree',when:()=>S.lives>1&&canTree(),tab:'soul',sel:treeSel_,txt:'You have ash enough for a rite. Spend it on the Ash Tree.',done:bought}];
+ {id:'tree',when:()=>S.lives>1&&canTree(),tab:'soul',sel:treeSel_,txt:'You have ash enough for a rite. Spend it on the Ash Tree, starting at its root.',done:bought}];
 const guideStep=()=>{for(const s of GSTEPS){if(gd(s.id))continue;if(s.done()){gDone(s.id);continue}if(s.when())return s}return null};
 let glowEl=null,hintNow='';
 function setGlow(el){if(glowEl===el)return;if(glowEl)glowEl.classList.remove('glow');glowEl=el;if(el)el.classList.add('glow')}

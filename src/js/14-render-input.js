@@ -95,7 +95,7 @@ document.addEventListener('click',e=>{holding=false;bump();
   else if(d.hstone&&!S.dead){const i=+d.hstone;S.hearthAt=S.hearthAt||{};if(S.hearthAt[S.realm]!==i&&owns(i)&&S.coins>=HEARTHSTONE){S.coins-=HEARTHSTONE;S.hearthAt[S.realm]=i}}
   else if(d.endow){const c=templeCost(),f=Math.ceil(c/2),m=(c-f)*1e6;if((S.faith||0)>=f&&S.coins>=m&&Object.keys(S.deeds||{}).length){S.faith-=f;S.coins-=m;S.temples=S.temples||{};S.temples[d.endow]=(S.temples[d.endow]||0)+1}}
   else if(d.lodge&&!S.dead&&S.realm!=='masks'&&!spires()&&!vow('gutter')){const i=+d.lodge;if(i===0||owns(i)||S.coins>=rent(i)*30||i<S.lodge)S.lodge=i;}
-  else if(d.up){const u=UPS.find(x=>x.id===d.up),c=upCost(u);if(S.ash>=c){S.ash-=c;S.up[u.id]=up(u.id)+1;note(`Performed ${u.n}, rank ${S.up[u.id]}.`)}}
+  else if(d.up){const u=UPS.find(x=>x.id===d.up),c=upCost(u);if(upOpen(u)&&S.ash>=c){S.ash-=c;S.up[u.id]=up(u.id)+1;note(`Performed ${u.n}, rank ${S.up[u.id]}.`)}}
   else if(d.speed){S.speed=+d.speed;S.paused=false}
   else if(d.autojob){S.autoJob=S.autoJob===false;if(S.autoJob){S.climb=true;autoPick()}}
   else if(d.autohome){S.autoHome=S.autoHome===false;if(S.autoHome)autoPick()}

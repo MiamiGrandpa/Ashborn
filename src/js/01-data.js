@@ -134,7 +134,7 @@ const LOOM=[
  {id:'study',n:'Ritual of Study',d:'A familiar chooses your studies: it picks the skill your next unlock needs, or else your weakest skill.',a:1,c:2,f:'autoStudy'},
  {id:'offer',n:'Ritual of Offering',d:'Burns spare coin on the altar but keeps two months’ rent. In your last year it burns everything.',a:1,c:2,f:'autoOffer'},
  {id:'market',n:'Ritual of the Market',d:'Strikes your marked Bargains as each life begins; once the Bazaar is mastered, pays coin for one anywhere.',a:1,c:2,f:'autoBargain'},
- {id:'steward',n:'Ritual of the Steward',d:'At each rebirth, spends your ash: the cheapest open branch rite first, then ranks.',a:1,c:3,f:'autoGifts'},
+ {id:'steward',n:'Ritual of the Steward',d:'At each rebirth, spends your ash: the cheapest open branch rite first, then ranks (Whispering Dead before any other).',a:1,c:3,f:'autoGifts'},
  {id:'inherit',n:'Seal of Inheritance',d:'Each life starts with 5% of the last life’s peak coin.'},
  {id:'child',n:'Seal of the Witch-Child',d:'All learning ×1.5 until age 18.'},
  {id:'anchor',n:'Seal of Binding',d:'Keep a quarter of your ash rite ranks, and your highest branch rite, when you cross the veil.'},

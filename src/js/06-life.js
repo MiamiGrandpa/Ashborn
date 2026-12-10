@@ -114,7 +114,7 @@ function reborn(){bump();
   for(const id of ['orphan','ashless','mayfly'])if(ord(id)&&ordGoal(id,S.ordTierNow||1))passOrdeal(id);
   if(cov('crossroads')&&S.nextRealm&&!opusRule('white'))S.realm=S.nextRealm;Object.assign(S,fresh());S.dead=false;S.peak=0;
   if(S.loom.inherit&&!ord('orphan'))S.coins=peak*.05;
-  if(S.loom.steward&&S.autoGifts!==false)for(let i=0;i<120;i++){const r=RITES.filter(r=>riteOpen(r)&&S.ash>=r.c).sort((a,b)=>a.c-b.c)[0];if(r){S.ash-=r.c;S.rites[r.id]=1;continue}const u=UPS.filter(u=>S.ash>=upCost(u)).sort((a,b)=>upCost(a)-upCost(b))[0];if(!u)break;S.ash-=upCost(u);S.up[u.id]=up(u.id)+1}
+  if(S.loom.steward&&S.autoGifts!==false)for(let i=0;i<120;i++){const r=RITES.filter(r=>riteOpen(r)&&S.ash>=r.c).sort((a,b)=>a.c-b.c)[0];if(r){S.ash-=r.c;S.rites[r.id]=1;continue}const u=UPS.filter(u=>upOpen(u)&&S.ash>=upCost(u)).sort((a,b)=>upCost(a)-upCost(b))[0];if(!u)break;S.ash-=upCost(u);S.up[u.id]=up(u.id)+1}
   if(rr==='burial')S.buried=true;if(rr==='offering')S.coins+=wages*.1;
   startLife();
   note(rr==='burial'?`Buried in the grave soil and called back into flesh, carrying ${gained} new ash. Echoes ring 30% stronger this life.`:rr==='offering'?`Given to the altar and called back into flesh with ${cashT(wages*.1)}, carrying ${gained} new ash.`:`Burned on the pyre and called back into flesh, carrying ${gained} new ash.`);

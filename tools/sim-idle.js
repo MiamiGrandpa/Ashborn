@@ -1,7 +1,7 @@
 // usage: node idle.js <checkin minutes> <max hours> [file]
 const p=require('puppeteer-core'),fs=require('fs');
 const CI=+process.argv[2]||30, MAXH=+process.argv[3]||72, SRC=process.argv[4]||require("path").join(__dirname,"../dist/index.html");
-let html=fs.readFileSync(SRC,'utf8').replace('let acc=0,last=performance.now();',`window.G={get S(){return S},tick,reborn,transmigrate,JOBS,SKILLS,LODGE,UPS,LOOM,lvl,wage,rent,open,ashFor,makeOffer,offerCost,upCost,lifespan,age,threadsFor,loomCost,weaveCost,avail};let acc=0,last=performance.now();`).replace('render();requestAnimationFrame(loop);\nsetInterval','render();\nsetInterval');
+let html=fs.readFileSync(SRC,'utf8').replace('let acc=0,last=performance.now();',`window.G={get S(){return S},tick,reborn,transmigrate,JOBS,SKILLS,LODGE,UPS,LOOM,lvl,wage,rent,open,ashFor,makeOffer,offerCost,upCost,upOpen,lifespan,age,threadsFor,loomCost,weaveCost,avail};let acc=0,last=performance.now();`).replace('render();requestAnimationFrame(loop);\nsetInterval','render();\nsetInterval');
 fs.writeFileSync(require("os").tmpdir()+"/idlecopy.html",html);
 (async()=>{const b=await p.launch({executablePath:(process.env.CHROME||"/usr/bin/google-chrome"),args:['--no-sandbox']});const pg=await b.newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
 await pg.goto("file://"+require("os").tmpdir()+"/idlecopy.html");await pg.evaluate(()=>localStorage.clear());await pg.reload();
@@ -18,7 +18,7 @@ const out=await pg.evaluate(([CI,MAXH])=>{
   if(!s.loom.offer){while(s.coins-G.offerCost()>G.rent(s.lodge)*120&&G.makeOffer());}
   if(s.beyond&&G.threadsFor(G.ashFor())>=2)s.transNext=true;
  };
- const gifts=()=>{const s=S();for(let i=0;i<99;i++){const c=G.UPS.filter(u=>s.ash>=G.upCost(u)).sort((a,b)=>G.upCost(a)-G.upCost(b))[0];if(!c)break;s.ash-=G.upCost(c);s.up[c.id]=(s.up[c.id]||0)+1}};
+ const gifts=()=>{const s=S();for(let i=0;i<99;i++){const c=G.UPS.filter(u=>G.upOpen(u)&&s.ash>=G.upCost(u)).sort((a,b)=>G.upCost(a)-G.upCost(b))[0];if(!c)break;s.ash-=G.upCost(c);s.up[c.id]=(s.up[c.id]||0)+1}};
  const loom=()=>{const s=S();for(const id of ['auto','promote','study','home','offer','steward','child','long','inherit','oldsoul','anchor']){const l=G.LOOM.find(x=>x.id===id);if(!s.loom[id]&&s.threads>=G.weaveCost(l)){s.threads-=G.weaveCost(l);s.loom[id]=1;if(l.f)s[l.f]=true;mark('weave '+l.n)}}};
  let crossings=0;
  while(T<MAXH*3600*TPS){
