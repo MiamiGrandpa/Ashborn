@@ -406,7 +406,7 @@ const bargain=id=>!!(S.bargains&&S.bargains[id]);
 const bargainsOn=()=>S.realm==='masks'||mastered('masks');
 const bargainCoin=b=>b.y*365*wage(S.job);
 const LOOM=[
- {id:'promote',n:'Ritual of Ascent',d:'Promotes you to the next job on your current path the moment it unlocks.',a:1,c:1,f:'autoJob'},
+ {id:'promote',n:'Ritual of Ascent',d:'Moves you up to the best open job on your current path: whenever a new job opens, and at the start of each life.',a:1,c:1,f:'autoJob'},
  {id:'home',n:'Ritual of the Hearth',d:'Moves you to the best home you can afford, buys deeds and Works when you have the coin, and sets the Hearthstone.',a:1,c:1,f:'autoHome'},
  {id:'auto',n:'Ritual of Return',d:'Return to the flesh automatically when a life ends.',a:1,c:1,f:'autoOn'},
  {id:'study',n:'Ritual of Study',d:'A familiar chooses your studies: it picks the skill your next unlock needs, or else your weakest skill.',a:1,c:2,f:'autoStudy'},
@@ -619,7 +619,7 @@ const STILL=365*15;
 const spires=()=>S.realm==='spires';
 const floorNo=memo(()=>Math.floor((spires()?(S.vowed?lvl(S.vowed):lvl(S.skill)):Math.max(...SKILLS.map(k=>lvl(k.id))))/8));
 const workMark=memo(()=>1+.1*(S.completions||0));
-/* Call when the last layer ends the game (not built yet). */
+/* Called when the Reddening is finished: the game is over, Restart opens in Settings. */
 function finishGame(){if(S.completed)return;S.completed=true;S.completions=(S.completions||0)+1;note('The Great Work is finished. Restart is open in Settings.')}
 
 const fresh=()=>({known:[startJob()],coins:0,day:0,job:startJob(),skill:'steady',lodge:0,jobs:{},skills:{},offer:0,bargains:{},sold:0,coinBargain:false,still:STILL,vowed:null,reversed:false,beatBest:false,lifeWages:0,buried:false,vowJob:null});
@@ -941,9 +941,9 @@ function closeAsk(){$('ask').classList.remove('show');askFn=null}
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const RESETS={
  cross:()=>({t:'Cross the veil?',b:`Your ash, ash rites, echoes and untempered guild ranks are lost, and a new cycle begins on ${(REALMS.find(r=>r.id===S.nextRealm)||REALMS[0]).n}. You gain ${plural(threadsFor(S.dead?ashFor():0),'sigil')}, which are never lost.`,first:!S.sigilsLife&&S.cycle<2}),
- unbind:()=>({t:'Unbind?',b:`Sigils, the Grimoire, the mastery of every plane, guild ranks outside a society${bl()?'':' and unwarded deeds'} are lost, and everything starts over on the Mortal Plane. You draw out ${plural(secretsFor(S.dead?threadsFor(ashFor()):0),'Secret')}.`,first:!S.unbindings&&!S.veil}),
+ unbind:()=>({t:'Unbind?',b:`Sigils, the Grimoire, the mastery of every plane, guild ranks outside a society${bl()?' or the family trade':' and deeds not yet Warded'} are lost, and everything starts over on the Mortal Plane. You draw out ${plural(secretsFor(S.dead?threadsFor(ashFor()):0),'Secret')}.`,first:!S.unbindings&&!S.veil}),
  cons:()=>({t:'Consecrate?',b:`Secrets, Covenants and everything beneath them are lost. The soul is bound to a bloodline and carries ${plural(bloodFor(),'Bloodmark')}.`,first:!S.consecrations&&!S.unbRitual}),
- aug:()=>({t:'Read the stars?',b:`The bloodline falls away, with its Bloodmarks, Blood Gifts and everything beneath them. You draw ${plural(omensFor(),'Omen')} down from the heavens.`,first:!S.augured}),
+ aug:()=>({t:'Read the stars?',b:`The bloodline falls away, with its Bloodmarks, Blood Gifts, every guild rank and ${S.voided?'every deed but the Sunken House':'every deed'}, and everything beneath them. You draw ${plural(omensFor(),'Omen')} down from the heavens.`,first:!S.augured}),
  gw:()=>({t:'Begin the Great Work?',b:`Every layer falls away, Thrones and Domain ranks too, and the wheel turns again from your first life. Your rituals stay. You distil ${quintFor()} Quintessence.${S.opusNext!==false&&stageOk(nextStage())?` ${nextStage().n} begins: ${nextStage().r}`:''}`,first:!S.voided}),
  apo:()=>({t:'Ascend?',b:`Every Omen, the Orrery and everything beneath them fall away. You become god of the ${DOMAINS.find(x=>x.id===(S.domainNext||'grave')).n} and carry ${ichorFor()} Ichor.`,first:!S.divine})};
 const RESET_OK={cross:'Cross the veil',unbind:'Unbind',cons:'Consecrate',aug:'Read the stars',apo:'Ascend',gw:'Begin the Great Work'};
@@ -975,7 +975,7 @@ function showDeath(){
   document.getElementById('dRite').innerHTML=heirHtml+`<p class="sub rsub" style="margin:0 0 6px">Choose a rite for the body; it stays chosen.</p><div class="autorow riterow">${DEATH_RITES.map(r=>`<button class="btn${dr()===r.id?'':' q'}" data-drite="${r.id}" aria-pressed="${dr()===r.id}">${r.n}</button>`).join('')}</div><p class="sub rsub" style="margin:0;font-size:14px">${DEATH_RITES.find(r=>r.id===dr()).d}${dr()==='pyre'||!S.beyond?'':' Burial and Offering only take hold when you return to the flesh, not when you cross or reset a layer.'}</p>`;
   document.getElementById('dOff').textContent=S.offer?`Your ${S.offer} offering${S.offer>1?'s':''} added ${Math.round(offerBonus()*100)}%.`:'';
   const tr=document.getElementById('dTrans');
-  tr.innerHTML=S.beyond?`<p class="sub" style="margin-top:14px">Or slip through the veil into another world. This burns away your ash, ash rites and echoes, and pays <b>${threadsFor(ashFor())} sigil${threadsFor(ashFor())===1?'':'s'}</b>.${(S.carryNext||[]).length?` You will carry ${S.carryNext.map(id=>PRELICS[id].n).join(', ')}.`:''}</p>
+  tr.innerHTML=S.beyond?`<p class="sub" style="margin-top:14px">Or slip through the veil into another world. This burns away your ash, ash rites, echoes and untempered guild ranks, and pays <b>${threadsFor(ashFor())} sigil${threadsFor(ashFor())===1?'':'s'}</b>.${(S.carryNext||[]).length?` You will carry ${S.carryNext.map(id=>PRELICS[id].n).join(', ')}.`:''}</p>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${REALMS.map(r=>`<button class="btn${S.nextRealm===r.id?'':' q'}" data-next="${r.id}">${r.n}</button>`).join('')}</div>
    <p class="sub" style="font-size:14px;margin:0 0 10px">${(REALMS.find(r=>r.id===S.nextRealm)||REALMS[0]).r}</p>
    <button class="btn q" id="trans" ${threadsFor(ashFor())<1?'disabled':''}>Cross the veil</button>`:'';
@@ -1284,7 +1284,7 @@ function guildHtml(){
   if(!list.length&&!Object.keys(S.guild||{}).length)return '';
   const tmp=S.temper||[],soc=S.society||[];
   const notes=[`At level ${RANK_LV}, buy guild ranks for a job with coin. Ranks outlast death.`];
-  if(S.beyond)notes.push(`Crossing clears ranks unless tempered (costs the rank’s price). Temper slots: ${temperSlots()}, +1 Guild Charter per plane mastered this cycle.`);
+  if(S.beyond)notes.push(`Crossing clears ranks unless tempered (costs the rank’s price). Temper slots: ${temperSlots()}, +1 for each plane mastered (mastery is lost at Unbinding).`);
   if(S.veil)notes.push(`Secret Societies: 1 Secret keeps a Master+ job’s ranks through Unbinding. Up to ${MAX_SOC}, until you consecrate.`);
   if(bl())notes.push(`Family Trade: its ranks last until the stars are read. Keen heirs work it a rank higher.`);
   if(S.augured)notes.push(`Star Charts: each Grandmaster adds +1 to its path’s Conjunction (Hearth: Forge Ascendant, Road: Wanderer’s Road).`);
@@ -1317,7 +1317,7 @@ function deedHtml(){
 const visible=list=>{const out=[];let lockedShown=false;for(const o of list){if(!avail(o))continue;if(open(o))out.push(o);else if(!lockedShown){out.push(o);lockedShown=true}}return out};
 function panelHtml(){
   if(tab==='codex')return codexHtml();
-  if(tab==='work')return `${S.realm==='vale'?`<p class="autorow"><span class="note">The clock:</span><button class="btn${S.vmode!=='work'?'':' q'}" data-vmode="study" aria-pressed="${S.vmode!=='work'}">Study: clock stopped</button><button class="btn${S.vmode==='work'?'':' q'}" data-vmode="work" aria-pressed="${S.vmode==='work'}">Work: clock runs</button><span class="note">${S.still>0?`${Math.ceil(S.still/365)} years of stillness left this life. Study earns skills only; work earns coin and job levels only.`:'The stillness is spent for this life. The clock runs, and you work and study at once, as on other planes.'}</span></p>`:''}${rite('coven')?`<p class="autorow"><span class="note">Choosing:</span><button class="btn${pick2?' q':''}" data-pick="1" aria-pressed="${!pick2}">Main job</button><button class="btn two${pick2?'':' q'}" data-pick="2" aria-pressed="${pick2}">Second job</button><span class="note">${S.job2&&S.job2!==S.job&&open(ALL[S.job2])?`Second job: ${ALL[S.job2].n}. Each pays 60%.`:'Pick a second job to work two at once, each at 60% pay.'}${pick2&&S.job2?' Choose it again to drop it.':''}</span></p>`:''}${S.loom.promote?`<p class="autorow"><button class="btn${S.autoJob!==false?'':' q'}" data-autojob="1" aria-pressed="${S.autoJob!==false}">Auto job: ${S.autoJob!==false?'on':'off'}</button><span class="note">Promotes you to the next job on your current path the moment it unlocks. Switching paths stays your choice.</span></p>`:''}<div class="grid">${(S.realm==='ashen'?['Pyre']:S.realm==='masks'?['Mask']:S.realm==='vale'?['Clock']:spires()?['Anchor']:['Hearth','Road','Rite',...(mastered('spires')?['Anchor']:[]),...(throne('sanctum')?['Halo']:[])]).map(t=>{
+  if(tab==='work')return `${S.realm==='vale'?`<p class="autorow"><span class="note">The clock:</span><button class="btn${S.vmode!=='work'?'':' q'}" data-vmode="study" aria-pressed="${S.vmode!=='work'}">Study: clock stopped</button><button class="btn${S.vmode==='work'?'':' q'}" data-vmode="work" aria-pressed="${S.vmode==='work'}">Work: clock runs</button><span class="note">${S.still>0?`${Math.ceil(S.still/365)} years of stillness left this life. Study earns skills only; work earns coin and job levels only.`:'The stillness is spent for this life. The clock runs, and you work and study at once, as on other planes.'}</span></p>`:''}${rite('coven')?`<p class="autorow"><span class="note">Choosing:</span><button class="btn${pick2?' q':''}" data-pick="1" aria-pressed="${!pick2}">Main job</button><button class="btn two${pick2?'':' q'}" data-pick="2" aria-pressed="${pick2}">Second job</button><span class="note">${S.job2&&S.job2!==S.job&&open(ALL[S.job2])?`Second job: ${ALL[S.job2].n}. Each pays 60%.`:'Pick a second job to work two at once, each at 60% pay.'}${pick2&&S.job2?' Choose it again to drop it.':''}</span></p>`:''}${S.loom.promote?`<p class="autorow"><button class="btn${S.autoJob!==false?'':' q'}" data-autojob="1" aria-pressed="${S.autoJob!==false}">Auto job: ${S.autoJob!==false?'on':'off'}</button><span class="note">Moves you up to the best open job on your current path, whenever a job opens and at the start of each life. Switching paths stays your choice.</span></p>`:''}<div class="grid">${(S.realm==='ashen'?['Pyre']:S.realm==='masks'?['Mask']:S.realm==='vale'?['Clock']:spires()?['Anchor']:['Hearth','Road','Rite',...(mastered('spires')?['Anchor']:[]),...(throne('sanctum')?['Halo']:[])]).map(t=>{
     const list=visible(JOBS.filter(j=>j.t===t));
     return `<div class="track"><h3>${PATHS[t][0]}${PATH_TAG[t]?` <span class="ptag">${PATH_TAG[t]}</span>`:''}</h3>${(PATHS[t][1]+pathOpens(t)).trim()?`<p class="note">${(PATHS[t][1]+pathOpens(t)).trim()}</p>`:''}${list.map(o=>itemHtml(o,'job')).join('')}</div>`}).join('')}${guildHtml()}</div>`;
   if(tab==='study')return `${spires()?`<p class="note">${S.vowed?`Your vow this life: <b>${ALL[S.vowed].n}</b>. No other skill can grow until you die. You stand on floor ${floorNo()}; the next is at level ${(floorNo()+1)*8}.`:`Choose the skill to vow before you turn 15. It alone will grow this life, and its level carries you up the spire.`}</p>`:''}<div class="grid"><div class="track"><h3>Flesh and will</h3>${visible(SKILLS.slice(0,3)).map(o=>itemHtml(o,'skill')).join('')}</div>
@@ -1343,7 +1343,7 @@ function panelHtml(){
     ${S.auguries?row('Times the stars were read',S.auguries)+row('Omens ever drawn from the heavens',S.omensEver||0)+(S.trials?row('Star Trials solved',Object.keys(S.trials).length):''):''}
     ${S.gws?row('Great Works',S.gws)+row('Quintessence ever distilled',S.quintEver||0):''}
     ${S.apos?row('Apotheoses',S.apos)+row('Ichor ever earned',S.ichorEver||0)+row('Domain ranks','',DOMAINS.filter(o=>drank(o.id)).map(o=>o.n.replace('Domain of ','')+' '+drank(o.id)).join(', ')):''}
-    ${S.consecrations?row('Consecrations',S.consecrations)+row('Bloodmarks ever earned',S.bloodLife||0)+row('Generations since consecrating',S.gen||0)+(S.house?row('House','',`The House of ${S.house}${S.heirName?`, now ${S.heirName}`:''}`):'')+((S.stats||{}).cursesBroken?row('Curses broken',S.stats.cursesBroken):''):''}
+    ${S.consecrations?row('Consecrations',S.consecrations)+row('Bloodmarks ever earned',S.bloodEver||0)+row('Generations since consecrating',S.gen||0)+(S.house?row('House','',`The House of ${S.house}${S.heirName?`, now ${S.heirName}`:''}`):'')+((S.stats||{}).cursesBroken?row('Curses broken',S.stats.cursesBroken):''):''}
     ${(S.stats||{}).miracles?row('Miracles worked',S.stats.miracles):''}${S.lesser?row('Rival gods humbled',Object.keys(S.lesser).length):''}${S.completions?row('Times the Great Work was finished',S.completions):''}${S.restarts?row('Restarts',S.restarts):''}</div>`:''}</div>`}
   if(tab==='settings')return `<div class="grid"><div class="track"><h3>Save</h3>
     <p class="note">Your game saves in this browser every few seconds. To move it, or keep a copy, export the code below and keep it somewhere safe.</p>
@@ -1360,9 +1360,9 @@ function panelHtml(){
     <div class="item" style="cursor:default"><span class="n">Hard reset</span><span class="r"><button class="btn q danger" data-set="wipe">${armed==='wipe'?'Press again to erase':'Hard reset'}</button></span><span class="m">Erases your game in this browser, settings and Book of Lives included. A backup is kept first.</span></div>
     </div></div>`;
   if(tab==='beyond'){
-    if(!S.beyond)return `<div class="track"><h3>Beyond the veil</h3><p class="note">Something waits past the last door of the Ossuary. Live a life as Keeper of Lives to see it.</p></div>`;
+    if(!S.beyond)return `<div class="track"><h3>Beyond the veil</h3><p class="note">Something waits past the last door of the Ossuary. In one life, be Keeper of Lives with the Ash Tree whole and every Vigil kept to see it.</p></div>`;
     return `<div class="grid"><div class="track"><h3>Crossing the Veil</h3>
-    <p class="note">At a death, cross into another world for sigils. You lose ash, ash rites and echoes. Sigils last forever, and each one ever earned gives +20% learning.</p>
+    <p class="note">At a death, cross into another world for sigils. You lose ash, ash rites, echoes and untempered guild ranks. Sigils last forever, and each one ever earned gives +20% learning.</p>
     <div class="stats"><div class="stat"><b>${S.threads}</b><span>sigils</span></div><div class="stat"><b>${threadsFor(S.dead?0:ashFor())}</b><span>sigils if you cross at this death</span></div><div class="stat"><b>${fmt(S.cycleAsh||0)}</b><span>ash earned this cycle</span></div></div>
     <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
     <button class="btn${S.transNext?'':' q'}" data-tnext="1">${S.transNext?'Will stop at next death to cross the veil':'Stop at next death to cross the veil'}</button></p>
@@ -1373,12 +1373,12 @@ function panelHtml(){
     <div class="track"><h3>The Grimoire</h3>
     <h3 style="font-size:17px;margin-top:6px">Rituals</h3><p class="note">Automation. Each has a fixed price and can be switched off.</p>
     ${LOOM.filter(l=>l.a).map(l=>`<div class="item${S.loom[l.id]?' on':''}" style="cursor:default"><span class="n">${l.n}</span><span class="r">${S.loom[l.id]?`<button class="btn${S[l.f]!==false?'':' q'}" data-flag="${l.f}" aria-pressed="${S[l.f]!==false}">${S[l.f]!==false?'On':'Off'}</button>`:`<button class="btn" data-loom="${l.id}" ${S.threads<l.c?'disabled':''}>Inscribe · ${l.c}</button>`}</span><span class="m">${l.d}</span></div>`).join('')}
-    <h3 style="font-size:17px;margin-top:14px">Seals</h3><p class="note">Each costs twice the last. Next seal: <b>${loomCost()}</b> sigil${loomCost()>1?'s':''}.</p>
+    <h3 style="font-size:17px;margin-top:14px">Seals</h3><p class="note">Each costs ${cov('scribe')||conj('grim')?'×1.6':'twice'} the last. Next seal: <b>${loomCost()}</b> sigil${loomCost()>1?'s':''}.</p>
     ${LOOM.filter(l=>!l.a).map(l=>`<div class="item${S.loom[l.id]?' on':''}" style="cursor:default"><span class="n">${l.n}</span><span class="r">${S.loom[l.id]?'Inscribed':`<button class="btn" data-loom="${l.id}" ${S.threads<loomCost()?'disabled':''}>Inscribe</button>`}</span><span class="m">${l.d}</span></div>`).join('')}</div></div>`;
   }
   if(tab==='augury'){const placed=orr().filter(Boolean).length;
     return `<div class="grid"><div class="track"><h3>Reading the Stars</h3>
-    <p class="note">Reading the stars ends the bloodline and everything below it for Omens: one per doubling of Bloodmarks since the last reading, plus one per 20 generations of your longest line. Opens at ${AUG_BLOOD} Bloodmarks in all.</p>
+    <p class="note">Reading the stars ends the bloodline and everything below it for Omens: ${tm('nearer')?'two':'one'} per doubling of Bloodmarks since the last reading, plus one per 20 generations of your longest line. Opens at ${AUG_BLOOD} Bloodmarks in all.</p>
     <div class="stats"><div class="stat"><b>${S.omens||0}</b><span>Omens</span></div><div class="stat"><b>${S.bloodAug||0}</b><span>Bloodmarks since the stars were last read</span></div><div class="stat"><b>${S.genMax||0}</b><span>generations, longest bloodline</span></div><div class="stat"><b>${omensFor()}</b><span>Omens if the stars are read now</span></div></div>
     ${augOpen()?`<p class="autorow"><button class="btn${S.augNext?'':' q'}" data-augnext="1" aria-pressed="${!!S.augNext}">${S.augNext?'Will read the stars at next death':'Read the stars at next death'}</button></p>`:`<p class="note">${(S.bloodEver||0)<AUG_BLOOD?`The sky stays closed until ${AUG_BLOOD} Bloodmarks are gathered in all (now ${S.bloodEver||0}).`:'Gather more Bloodmarks or generations first.'}</p>`}
     ${S.consRitual?`<h3 style="font-size:17px;margin-top:14px">The Turning Sky</h3><p class="note">Consecrates for you at a death once it would pay your target, then re-buys your last Blood Gifts.</p>
@@ -1399,10 +1399,10 @@ function panelHtml(){
     ${apoOpen()?`<p class="autorow"><button class="btn${S.apoNext?'':' q'}" data-aponext="1" aria-pressed="${!!S.apoNext}">${S.apoNext?'Will ascend at next death':'Ascend at next death'}</button></p>`:`<p class="note">${(S.omensEver||0)<APO_OMENS?`The gods wait until ${APO_OMENS} Omens have been drawn in all (now ${S.omensEver||0}).`:'Read the stars again first.'}</p>`}
     ${S.augRitual?`<h3 style="font-size:17px;margin-top:14px">The Oracle</h3><p class="note">Reads the stars for you at a death once it would pay your target, then re-hangs your Orrery.</p>
     <p class="autorow"><button class="btn${S.autoAug!==false?'':' q'}" data-autoaug="1" aria-pressed="${S.autoAug!==false}">${S.autoAug!==false?'On':'Off'}</button><button class="btn q" data-augat="-1" aria-label="Fewer Omens">−</button><b>${S.augAt||3} Omens</b><button class="btn q" data-augat="1" aria-label="More Omens">+</button></p>`:''}</div>
-    <div class="track"><h3>Domains</h3><p class="note">Each apotheosis makes you god of one Domain and raises its rank for good. Worship grows +10% per hour played, up to +50% per rank. Each rank also speeds time ×1.25 (up to 4). ${godLine}</p>
+    <div class="track"><h3>Domains</h3><p class="note">Each apotheosis makes you god of one Domain and raises its rank for good. Worship grows +${tm('swifter')?12.5:10}% per hour played, up to +${pct(.5*(tm('swifter')?1.5:1)*(heresy('hollow')?.5:1))}% per rank. Each rank also speeds time ×1.25 (up to 4). ${godLine}</p>
     ${DOMAINS.map(o=>`<div class="item${isGod(o.id)?' on':''}" style="cursor:default"><span class="n">${o.n}</span><span class="r">Rank ${drank(o.id)}</span><span class="m">Worship boosts: ${o.s}.${isGod(o.id)?` Now +${pct(worship(o.id))}% of a possible +${pct(.5*drank(o.id))}%.`:''}</span><span class="echo"><button class="btn${dnext===o.id?'':' q'}" data-dom="${o.id}" aria-pressed="${dnext===o.id}">${dnext===o.id?'Next Domain':'Take next'}</button>${throne('twin')?` <button class="btn two${S.domain2Next===o.id?'':' q'}" data-dom2="${o.id}" aria-pressed="${S.domain2Next===o.id}" ${dnext===o.id?'disabled':''}>${S.domain2Next===o.id?'Second crown':'Second'}</button>`:''}</span></div>`).join('')}</div>
     ${S.divine?faithHtml():''}
-    <div class="track"><h3>The Celestial Court</h3><p class="note">Ichor buys Thrones, seats in the court of the gods. A Throne is never lost. You hold <b>${S.ichor||0}</b> Ichor.</p>
+    <div class="track"><h3>The Celestial Court</h3><p class="note">Ichor buys Thrones, seats in the court of the gods. A Throne lasts until the next Great Work. You hold <b>${S.ichor||0}</b> Ichor.</p>
     ${THRONES.map(t=>`<div class="item${throne(t.id)?' on':''}" style="cursor:default"><span class="n">${t.n}</span><span class="r">${throne(t.id)?'Held':`<button class="btn" data-throne="${t.id}" ${(S.ichor||0)<t.c||(t.req&&!throne(t.req))?'disabled':''}>${t.c} Ichor</button>`}</span><span class="m">${t.d}</span></div>`).join('')}
     ${S.apoRitual?`<h3 style="font-size:17px;margin-top:14px">Throne order</h3><p class="note">The Empty Throne buys Thrones back in the order you first took them${(S.thronePlan||[]).length?': '+S.thronePlan.map(id=>THRONES.find(x=>x.id===id).n.replace('Throne of ','')).join(', '):''}.</p>`:''}</div></div>`}
   if(tab==='gw'){const allT=TRANS.every(t=>tm(t.id));
@@ -1418,7 +1418,7 @@ function panelHtml(){
     ${STAGES.map(s=>`<div class="item${stageDone(s.id)?' on':''}" style="cursor:default"><span class="n">${s.n}</span><span class="r">${stageDone(s.id)?'Finished':S.stageNow===s.id?'<b>Under way</b>':nextStage()===s&&!S.completed&&stageOk(s)?`<button class="btn${S.opusNext!==false?'':' q'}" data-opus="1" aria-pressed="${S.opusNext!==false}">${S.opusNext!==false?'Begins with the next Great Work':'Held back'}</button>`:''}</span><span class="m">${s.r}${s.id==='red'&&!stageOk(s)&&!stageDone(s.id)?' Needs all six Transmutations.':''}</span></div>`).join('')}</div></div>`}
   if(tab==='blood'){const bf=bloodFor();
     return `<div class="grid"><div class="track"><h3>Consecration</h3>
-    <p class="note">Consecration starts a bloodline: each life after is a child you choose. It resets Secrets, Covenants and everything below for Bloodmarks: (Secrets since last time ÷ 4)^0.75. Opens once all six Covenants are learned.</p>
+    <p class="note">Consecration starts a bloodline: each life after is a child you choose. It resets Secrets, Covenants and everything below for Bloodmarks: (Secrets since last time ÷ 4)^${tm('thicker')?'0.85':'0.75'}, +1 for a cursed line. Opens once all six Covenants are learned.</p>
     <div class="stats"><div class="stat"><b>${S.blood||0}</b><span>Bloodmarks</span></div><div class="stat"><b>${S.secEarned||0}</b><span>Secrets earned since the last consecration</span></div><div class="stat"><b>${bf}</b><span>Bloodmarks if you consecrate now</span></div></div>
     ${consOpen()&&bf>=1?`<p class="autorow"><button class="btn${S.consNext?'':' q'}" data-consnext="1" aria-pressed="${!!S.consNext}">${S.consNext?'Will consecrate at next death':'Consecrate at next death'}</button></p>`:`<p class="note">${consOpen()?'Earn at least 4 Secrets before consecrating.':'Learn all six Covenants again to consecrate.'}</p>`}
     ${S.unbRitual?`<h3 style="font-size:17px;margin-top:14px">Ritual of Unbinding</h3><p class="note">Unbinds for you at a death once it would pay your target, and replays every Ordeal you have passed.</p>
@@ -1431,14 +1431,14 @@ function panelHtml(){
      ${S.cradle?`<p class="autorow"><button class="btn${S.autoCradle!==false?'':' q'}" data-flag="autoCradle" aria-pressed="${S.autoCradle!==false}">${S.autoCradle!==false?'On':'Off'}</button></p><div class="okinds">${TRAITS.map(t=>`<button class="btn${S.favTrait===t.id?'':' q'}" data-fav="${t.id}" aria-pressed="${S.favTrait===t.id}">${t.n}</button>`).join('')}</div>`:`<p class="autorow"><button class="btn" data-cradle="1" ${(S.blood||0)<1?'disabled':''}>Buy · 1 Bloodmark</button></p>`}
      <h3 style="font-size:17px;margin-top:14px">Cursed Lines</h3><p class="note">Take one curse per bloodline for +1 Bloodmark at consecration. Carry it ${CURSE_GENS} generations and it breaks into a lasting gift.${S.curse?` <b>${CURSES.find(c=>c.id===S.curse).n}</b>: ${S.curseGen||0} of ${CURSE_GENS} generations.`:S.curseLine?' This line has already carried its curse.':''}</p>
      ${CURSES.map(c=>`<div class="item${broken(c.id)?' on':''}" style="cursor:default"><span class="n">${c.n}</span><span class="r">${broken(c.id)?'Broken':curse(c.id)?'Carried':`<button class="btn q" data-curse="${c.id}" ${S.curse||S.curseLine||!bl()?'disabled':''}>Take on</button>`}</span><span class="m">${c.r} ${c.b}</span></div>`).join('')}</div>`:''}
-    <div class="track"><h3>Blood Gifts</h3><p class="note">Gifts last through consecration. Slots: <b>${slots()}</b> (+1 per 10 Bloodmarks ever), ${giftsHeld()} used. Dropping a gift refunds nothing.</p>
+    <div class="track"><h3>Blood Gifts</h3><p class="note">Gifts last through consecration. Slots: <b>${slots()}</b> (+1 per 10 Bloodmarks ${S.augured?'earned since the stars were last read':'earned'}), ${giftsHeld()} used. Dropping a gift refunds nothing.</p>
     ${GIFTS.map(g=>`<div class="item${gift(g.id)?' on':''}" style="cursor:default"><span class="n">${g.n}${gift(g.id)>1?' ×'+gift(g.id):''}</span><span class="r">${gift(g.id)&&!g.stack?`<button class="btn q" data-release="${g.id}">Let fade</button>`:`${gift(g.id)?`<button class="btn q" data-release="${g.id}">Let one fade</button> `:''}<button class="btn" data-gift="${g.id}" ${(S.blood||0)<g.c||giftsHeld()>=slots()?'disabled':''}>Take · ${g.c}</button>`}</span><span class="m">${g.d}</span></div>`).join('')}
     </div></div>`}
   if(tab==='unbind'){const unbs=(S.unbindings||0)+(S.consecrations||0),cyc=threadsFor(S.dead?0:ashFor());
     return `<div class="grid"><div class="track"><h3>Unbinding</h3>
-    <p class="note">Unbinding resets sigils, the Grimoire, plane mastery, ash, rites and echoes for Secrets: 2 × log₂(sigils since last time). Secrets teach Covenants, which last.</p>
+    <p class="note">Unbinding resets sigils, the Grimoire, plane mastery, ash, rites and echoes for Secrets: 2 × log${tm('deeper')?'₁.₅':'₂'}(sigils since last time)${(S.quint||0)?`, ×${qx().toFixed(1)} from Quintessence`:''}. Secrets teach Covenants, which last.</p>
     <div class="stats"><div class="stat"><b>${S.secrets||0}</b><span>Secrets</span></div><div class="stat"><b>${S.unbSigils||0}</b><span>sigils since the last unbinding</span></div><div class="stat"><b>${secretsFor(cyc)}</b><span>Secrets if you unbind at this death</span></div></div>
-    ${unbOpen()?`<p class="autorow"><button class="btn${S.unbindNext?'':' q'}" data-unbnext="1" aria-pressed="${!!S.unbindNext}">${S.unbindNext?'Will unbind at next death':'Unbind at next death'}</button></p>`:`<p class="note">You can unbind again once every plane is mastered again${(S.sigilsLife||0)<UNB_SIGILS?` and you have earned ${UNB_SIGILS} sigils in all (now ${S.sigilsLife||0})`:''}.</p>`}
+    ${unbOpen()?`<p class="autorow"><button class="btn${S.unbindNext?'':' q'}" data-unbnext="1" aria-pressed="${!!S.unbindNext}">${S.unbindNext?'Will unbind at next death':'Unbind at next death'}</button></p>`:`<p class="note">You can unbind ${S.unbindings?'again ':''}once ${opusRule('white')?'you have crossed the veil four times since the last unbinding (the Whitening)':`every plane is mastered${S.unbindings?' again':''}`}${(S.sigilsLife||0)<UNB_SIGILS?` and you have earned ${UNB_SIGILS} sigils in all (now ${S.sigilsLife||0})`:''}.</p>`}
     ${S.veil?`<h3 style="font-size:17px;margin-top:14px">Ritual of the Veil</h3><p class="note">Crosses for you at a death once it would pay your sigil target, into the plane you last chose. Waits during Ordeals (except the Last Name).</p>
     <p class="autorow"><button class="btn${S.autoVeil!==false?'':' q'}" data-autoveil="1" aria-pressed="${S.autoVeil!==false}">${S.autoVeil!==false?'On':'Off'}</button><button class="btn q" data-veilat="-1" aria-label="Fewer sigils">−</button><b>${S.veilAt||3} sigils</b><button class="btn q" data-veilat="1" aria-label="More sigils">+</button></p>`:''}
     <h3 style="font-size:17px;margin-top:14px">Covenants</h3><p class="note">Learn a Covenant once; swear up to ${covSlots()} at a time. Free slots fill at once, other swaps at your next unbinding.${(S.consecrations||0)?'':' Consecration opens a fourth slot.'} Every four tier-3 Ordeals open one more, up to two.</p>
@@ -1451,7 +1451,7 @@ function panelHtml(){
     </div></div>`}
   if(tab==='soul'){const first=S.lives===1&&!S.ash&&!S.dead;
     const altar=`<div class="track altar"><h3>The black altar</h3>
-    <p class="note">Burn spare coin here. Each offering adds 4% ash at death, and each costs more than the last.</p>
+    <p class="note">Burn spare coin here. Each offering adds ${vig('austere')?'4.5':'4'}% ash at death, and each costs more than the last.</p>
     <div class="stats"><div class="stat"><b>${S.offer||0}</b><span>offerings this life</span></div><div class="stat"><b>+${Math.round(offerBonus()*100)}%</b><span>ash at death</span></div></div>
     <p class="autorow" style="margin-top:12px"><button class="btn" data-offer="1" ${S.coins<offerCost()||S.dead?'disabled':''}>Offer ${cash(offerCost())}</button>
     <button class="btn q" data-offer="all" ${S.coins<offerCost()||S.dead?'disabled':''}>Offer all I can</button></p></div>`;
@@ -1459,7 +1459,7 @@ function panelHtml(){
     <div class="stats">${first?'':`<div class="stat"><b>${fmt(S.ash)}</b><span>ash held</span></div>`}<div class="stat"><b>${fmt(ashFor())}</b><span>ash if this life ended now</span></div></div></div>`;
     if(first)return `<div class="grid">${ashCard}${altar}</div>`;
     return `<div class="grid" style="margin-bottom:18px">${ashCard}${altar}</div>
-    <h3>The Ash Tree</h3><p class="note">Roots last every life; branch rites last until you cross. Tap a node.</p>
+    <h3>The Ash Tree</h3><p class="note">Roots and rites last through every death.${S.beyond?' Crossing the veil clears them.':''} Tap a node.</p>
     ${treeHtml()}
     <div class="grid" style="margin-top:18px">
     <div class="track"><h3>Death Rites</h3><p class="note">At each death the body is given one rite. The rite you choose is kept for every death after, so you only need to choose again to change it.</p>
@@ -1516,19 +1516,19 @@ const CODEX=[
  {id:'study',g:'Life',n:'Study',on:()=>tabOn('study'),t:'Skills raise how fast you learn and earn. Study one while you work.'},
  {id:'home',g:'Life',n:'Lodging',on:()=>tabOn('home'),t:'Better rest speeds all learning. Rent comes out of each day’s wage.',k:()=>[['Learning here',`×${lodgeM().toFixed(2)}`]]},
  {id:'coin',g:'Life',n:'Coin',on:()=>true,t:'Copper, silver, gold, platinum. Each is worth 100 of the one before.'},
- {id:'ash',g:'Soul',n:'Ash',c:'#57e389',on:()=>S.lives>1||S.ash>0||S.dead,t:'Each life leaves ash. More levels, more ash. Offerings at the black altar add 4% each.',k:()=>[['Ash held',fmt(S.ash)],['If you died now',fmt(ashFor())]]},
+ {id:'ash',g:'Soul',n:'Ash',c:'#57e389',on:()=>S.lives>1||S.ash>0||S.dead,t:`Each life leaves ash. More levels, more ash. Offerings at the black altar add ${vig('austere')?'4.5':'4'}% each.`,k:()=>[['Ash held',fmt(S.ash)],['If you died now',fmt(ashFor())]]},
  {id:'echo',g:'Soul',n:'Echoes',c:'#57e389',on:()=>S.lives>1,t:'Every level reached in a past life makes that job or skill learn 8% faster.'},
  {id:'rites',g:'Soul',n:'Death rites',c:'#57e389',on:()=>S.lives>1,t:'Pick one at each death. Pyre: more ash. Burial: stronger echoes. Offering: a head start in coin.'},
  {id:'tree',g:'Soul',n:'Ash Tree',c:'#57e389',on:()=>S.lives>1,t:'Spend ash on roots and three branches. Bone for life, Witchfire for learning, Tithe for coin.'},
  {id:'vigil',g:'Soul',n:'Vigils',c:'#57e389',on:()=>vigilOpen(),t:'Live one life under a hard rule. Keep it and its gift lasts forever. Leaving restarts the life.'},
- {id:'guild',g:'Soul',n:'Guilds and Deeds',c:'#57e389',on:()=>S.lives>1,t:'Guild ranks raise a job’s wage for good. Deeds end rent and add learning.'},
+ {id:'guild',g:'Soul',n:'Guilds and Deeds',c:'#57e389',on:()=>S.lives>1,t:'Guild ranks raise a job’s wage and outlast death. A deed ends a home’s rent, and Works on it add learning.'},
  {id:'beyond',g:'Beyond',n:'Crossing the Veil',c:'#b48cff',on:()=>!!S.beyond,t:'Cross to reset ash and the tree for sigils. Each sigil ever earned adds 20% learning.'},
  {id:'grim',g:'Beyond',n:'The Grimoire',c:'#b48cff',on:()=>!!S.beyond,t:'Spend sigils on rituals that play for you, and seals that carry things across.'},
- {id:'planes',g:'Beyond',n:'Planes',c:'#b48cff',on:()=>!!S.beyond,t:'Each plane bends the rules and pays more sigils. Master one to keep its gift.'},
+ {id:'planes',g:'Beyond',n:'Planes',c:'#b48cff',on:()=>!!S.beyond,t:'Each plane bends the rules and pays more sigils. Cross out of one with 2+ sigils to master it and win its gift and Relic.'},
  {id:'unbind',g:'Later',n:'Unbinding',c:'#d3cce4',on:()=>tabOn('unbind'),t:'Unbind the Grimoire for Secrets. Covenants and Ordeals shape the next cycle.'},
  {id:'blood',g:'Later',n:'Bloodline',c:'#e5574d',on:()=>tabOn('blood'),t:'Consecrate for Bloodmarks. Heirs carry gifts and curses down the line.'},
  {id:'cosmos',g:'Later',n:'Cosmos',c:'#7fd3ff',on:()=>tabOn('augury'),t:'The Orrery turns as you age. Lined-up omens bless the years they light.'},
- {id:'apo',g:'Later',n:'Pantheon',c:'#ecc24f',on:()=>tabOn('apo'),t:'Rise as a god for Ichor. Domains, Faith and Thrones grow your worship.'},
+ {id:'apo',g:'Later',n:'Pantheon',c:'#ecc24f',on:()=>tabOn('apo'),t:'Rise as a god for Ichor. Your Domain gathers Worship, prayers bring Faith for Miracles, and Ichor buys Thrones.'},
  {id:'gw',g:'Later',n:'Great Work',c:'#c6b8ef',on:()=>tabOn('gw'),t:'Quintessence buys Transmutations. Finish the Stages to end the Work.'}];
 function codexHtml(){
   const L=CODEX.filter(e=>e.on());if(!L.some(e=>e.id===codexSel))codexSel=L[0].id;

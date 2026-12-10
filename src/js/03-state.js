@@ -5,7 +5,7 @@ const STILL=365*15;
 const spires=()=>S.realm==='spires';
 const floorNo=memo(()=>Math.floor((spires()?(S.vowed?lvl(S.vowed):lvl(S.skill)):Math.max(...SKILLS.map(k=>lvl(k.id))))/8));
 const workMark=memo(()=>1+.1*(S.completions||0));
-/* Call when the last layer ends the game (not built yet). */
+/* Called when the Reddening is finished: the game is over, Restart opens in Settings. */
 function finishGame(){if(S.completed)return;S.completed=true;S.completions=(S.completions||0)+1;note('The Great Work is finished. Restart is open in Settings.')}
 
 const fresh=()=>({known:[startJob()],coins:0,day:0,job:startJob(),skill:'steady',lodge:0,jobs:{},skills:{},offer:0,bargains:{},sold:0,coinBargain:false,still:STILL,vowed:null,reversed:false,beatBest:false,lifeWages:0,buried:false,vowJob:null});

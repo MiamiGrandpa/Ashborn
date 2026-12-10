@@ -6,7 +6,7 @@ function guildHtml(){
   if(!list.length&&!Object.keys(S.guild||{}).length)return '';
   const tmp=S.temper||[],soc=S.society||[];
   const notes=[`At level ${RANK_LV}, buy guild ranks for a job with coin. Ranks outlast death.`];
-  if(S.beyond)notes.push(`Crossing clears ranks unless tempered (costs the rank’s price). Temper slots: ${temperSlots()}, +1 Guild Charter per plane mastered this cycle.`);
+  if(S.beyond)notes.push(`Crossing clears ranks unless tempered (costs the rank’s price). Temper slots: ${temperSlots()}, +1 for each plane mastered (mastery is lost at Unbinding).`);
   if(S.veil)notes.push(`Secret Societies: 1 Secret keeps a Master+ job’s ranks through Unbinding. Up to ${MAX_SOC}, until you consecrate.`);
   if(bl())notes.push(`Family Trade: its ranks last until the stars are read. Keen heirs work it a rank higher.`);
   if(S.augured)notes.push(`Star Charts: each Grandmaster adds +1 to its path’s Conjunction (Hearth: Forge Ascendant, Road: Wanderer’s Road).`);
