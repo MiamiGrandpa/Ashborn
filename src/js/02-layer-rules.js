@@ -67,10 +67,10 @@ const recipe=t=>[`${t.c} Quintessence`,...Object.entries(t.r).map(([k,v])=>`${v}
 const canMake=t=>!tm(t.id)&&(S.quint||0)>=t.c&&Object.entries(t.r).every(([k,v])=>RES[k][1]()>=v);
 const stagesDone=()=>Object.keys(S.stages||{}).length;
 const STAGES=[
- {id:'black',n:'The Blackening',r:'No echoes: nothing learned in past lives speeds the next one.'},
- {id:'white',n:'The Whitening',r:'One Plane only: every crossing returns to the Mortal Plane, and Unbinding asks for four crossings there instead of four mastered worlds.'},
- {id:'yellow',n:'The Yellowing',r:'All layer Rituals and the Litany sleep. Finishing it brings Aurification: wages ×100.'},
- {id:'red',n:'The Reddening',r:'All three at once. Finishing it draws the First Sigil and ends the game.'}];
+ {id:'black',n:'Before Memory',r:'No echoes: nothing learned in past lives speeds the next one.'},
+ {id:'white',n:'Before the Worlds',r:'One Plane only: every crossing returns to the Mortal Plane, and Unbinding asks for four crossings there instead of four mastered worlds.'},
+ {id:'yellow',n:'Before the Word',r:'All layer Rituals and the Litany sleep. Finishing it brings Aurification: wages ×100.'},
+ {id:'red',n:'Before Light',r:'All three at once. Finishing it draws the First Sigil and ends the game.'}];
 const stageDone=id=>!!(S.stages&&S.stages[id]);
 const nextStage=()=>STAGES.find(s=>!stageDone(s.id));
 const stageOk=s=>s&&(s.id!=='red'||TRANS.every(t=>tm(t.id)));

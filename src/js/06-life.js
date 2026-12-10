@@ -137,7 +137,7 @@ function startLife(){bump();S.bierRite=null;
   planeBirth();
   bump();S.vigilSnap=vigilSnapTake();
 }
-// the plane a new life is born on: the one picked at the death, else the one you walk (the Whitening keeps you on the Mortal Plane)
+// the plane a new life is born on: the one picked at the death, else the one you walk (Before the Worlds keeps you on the Mortal Plane)
 function bornRealm(){if(S.nextRealm)S.realm=S.nextRealm;S.nextRealm=null;if(opusRule('white'))S.realm='hearth'}
 // the parts of a birth that depend on the plane
 function planeBirth(){

@@ -659,10 +659,10 @@ const recipe=t=>[`${t.c} Quintessence`,...Object.entries(t.r).map(([k,v])=>`${v}
 const canMake=t=>!tm(t.id)&&(S.quint||0)>=t.c&&Object.entries(t.r).every(([k,v])=>RES[k][1]()>=v);
 const stagesDone=()=>Object.keys(S.stages||{}).length;
 const STAGES=[
- {id:'black',n:'The Blackening',r:'No echoes: nothing learned in past lives speeds the next one.'},
- {id:'white',n:'The Whitening',r:'One Plane only: every crossing returns to the Mortal Plane, and Unbinding asks for four crossings there instead of four mastered worlds.'},
- {id:'yellow',n:'The Yellowing',r:'All layer Rituals and the Litany sleep. Finishing it brings Aurification: wages ×100.'},
- {id:'red',n:'The Reddening',r:'All three at once. Finishing it draws the First Sigil and ends the game.'}];
+ {id:'black',n:'Before Memory',r:'No echoes: nothing learned in past lives speeds the next one.'},
+ {id:'white',n:'Before the Worlds',r:'One Plane only: every crossing returns to the Mortal Plane, and Unbinding asks for four crossings there instead of four mastered worlds.'},
+ {id:'yellow',n:'Before the Word',r:'All layer Rituals and the Litany sleep. Finishing it brings Aurification: wages ×100.'},
+ {id:'red',n:'Before Light',r:'All three at once. Finishing it draws the First Sigil and ends the game.'}];
 const stageDone=id=>!!(S.stages&&S.stages[id]);
 const nextStage=()=>STAGES.find(s=>!stageDone(s.id));
 const stageOk=s=>s&&(s.id!=='red'||TRANS.every(t=>tm(t.id)));
@@ -757,7 +757,7 @@ const STILL=365*15;
 const spires=()=>S.realm==='spires';
 const floorNo=memo(()=>Math.floor((spires()?(S.vowed?lvl(S.vowed):lvl(S.skill)):Math.max(...SKILLS.map(k=>lvl(k.id))))/8));
 const workMark=memo(()=>1+.1*(S.completions||0));
-/* Called when the Reddening is finished: the game is over, Restart opens in Settings. */
+/* Called when Before Light is finished: the game is over, Restart opens in Settings. */
 function finishGame(){if(S.completed)return;S.completed=true;S.completions=(S.completions||0)+1;note('The Great Work is finished. Restart is open in Settings.')}
 
 const fresh=()=>({known:[startJob()],coins:0,day:0,job:startJob(),skill:'steady',lodge:0,jobs:{},skills:{},offer:0,bargains:{},sold:0,coinBargain:false,still:STILL,vowed:null,reversed:false,beatBest:false,lifeWages:0,buried:false,vowJob:null});
@@ -1016,7 +1016,7 @@ function startLife(){bump();S.bierRite=null;
   planeBirth();
   bump();S.vigilSnap=vigilSnapTake();
 }
-// the plane a new life is born on: the one picked at the death, else the one you walk (the Whitening keeps you on the Mortal Plane)
+// the plane a new life is born on: the one picked at the death, else the one you walk (Before the Worlds keeps you on the Mortal Plane)
 function bornRealm(){if(S.nextRealm)S.realm=S.nextRealm;S.nextRealm=null;if(opusRule('white'))S.realm='hearth'}
 // the parts of a birth that depend on the plane
 function planeBirth(){
@@ -1616,7 +1616,7 @@ function panelHtml(){
     <div class="stats"><div class="stat"><b>${S.threads}</b><span>sigils</span></div><div class="stat"><b>${threadsFor(ashFor())}</b><span>sigils if you cross at this death</span></div>${ord('orphan')||ord('ashless')?`<div class="stat"><b>${fmt(S.cycleAsh||0)}</b><span>ash earned this cycle</span></div>`:`<div class="stat"><b id="toSigil">${toSigilText()}</b><span>more ash this cycle for the next sigil</span></div>`}</div>
     <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
     <button class="btn${S.transNext?'':' q'}" data-tnext="1">${S.transNext?'Will stop at next death to cross the veil':'Stop at next death to cross the veil'}</button></p>
-    <h3 style="margin-top:18px">Planes</h3><p class="note">You walk <b>${realm().n.replace(/^The /,'the ')}</b>, cycle ${S.cycle}. Enter a world and this life starts again from birth there; ash earned there pays more sigils. Win a world's ranks to master it and grow its Relic. Carry ${carryN()} Relics; changes apply at your next crossing.${opusRule('white')?' <b>The Whitening keeps you on the Mortal Plane.</b>':''}</p>
+    <h3 style="margin-top:18px">Planes</h3><p class="note">You walk <b>${realm().n.replace(/^The /,'the ')}</b>, cycle ${S.cycle}. Enter a world and this life starts again from birth there; ash earned there pays more sigils. Win a world's ranks to master it and grow its Relic. Carry ${carryN()} Relics; changes apply at your next crossing.${opusRule('white')?' <b>Before the Worlds keeps you on the Mortal Plane.</b>':''}</p>
     ${mastered('ashen')?`<p class="autorow"><span class="note">First tide of every life:</span><button class="btn${(S.firstTide||'low')==='low'?'':' q'}" data-firsttide="low">Low: skills ×3</button><button class="btn${S.firstTide==='high'?'':' q'}" data-firsttide="high">High: wages ×3</button></p>`:''}
     ${REALMS.map(r=>{const pr=PRELICS[r.id],k=prank(r.id),nx=(S.carryNext||S.carry||[]).includes(r.id);
       return `<div class="item${mastered(r.id)?' on':''}" style="cursor:default"><span class="n">${r.n}</span><span class="r">${pr?`Rank ${k} of 3`:'Home'} · sigils ×${r.m}</span><span class="m">${r.r} ${r.mast==='None'?'':'Mastery: '+r.mast[0].toLowerCase()+r.mast.slice(1)+'.'}${pr?`<br>${k<3?`Next rank: ${RANKG[r.id][k]}`:'All three ranks won.'}${k>=1?`<br><b>${pr.n}</b> (rank ${k}): ${pr.d(k)}${carried(r.id)?' Carried.':''}`:` Relic at rank 1: ${pr.n}.`}`:''}</span><span class="echo" style="grid-column:1/-1;text-align:left;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${chalR('plane',r.id)}${pr&&k>=1?`<button class="btn${nx?'':' q'}" data-carry="${r.id}" aria-pressed="${nx}" ${!nx&&(S.carryNext||S.carry||[]).length>=carryN()?'disabled':''}>${nx?'Carried':'Carry'}</button>`:''}</span></div>`}).join('')}</div>
@@ -1660,7 +1660,7 @@ function panelHtml(){
     <p class="autorow"><button class="btn${S.autoApo!==false?'':' q'}" data-autoapo="1" aria-pressed="${S.autoApo!==false}">${S.autoApo!==false?'On':'Off'}</button><button class="btn q" data-apoat="-1" aria-label="Less Ichor">−</button><b>${S.apoAt||3} Ichor</b><button class="btn q" data-apoat="1" aria-label="More Ichor">+</button></p>`:''}</div>
     <div class="track"><h3>Transmutations</h3><p class="note">Each Quintessence held gives +10% Sigils, Secrets and Bloodmarks. Transmutations change the rules for good; each recipe also costs Ichor, Omens or Bloodmarks you hold. You hold <b>${S.quint||0}</b> Quintessence, ${S.ichor||0} Ichor, ${S.omens||0} Omens, ${S.blood||0} Bloodmarks and ${Math.floor(S.faith||0)} Faith.</p>
     ${TRANS.map(t=>`<div class="item${tm(t.id)?' on':''}" style="cursor:default"><span class="n">${t.n}</span><span class="r">${tm(t.id)?'Done':`<button class="btn" data-tm="${t.id}" ${canMake(t)?'':'disabled'}>Make</button>`}</span><span class="m">${t.d}${tm(t.id)?'':` Recipe: ${recipe(t)}.`}</span></div>`).join('')}</div>
-    <div class="track"><h3>The Opus</h3><p class="note">Each Great Work starts the next of four Stages. A Stage's rule holds until an apotheosis pays ${stageIchor()} Ichor. The Reddening needs all six Transmutations. In the deep time runs ×2, and each finished Stage doubles life length and speeds time more. ${S.stageNow?`<b>Now in ${STAGES.find(x=>x.id===S.stageNow).n}.</b>`:''}</p>
+    <div class="track"><h3>The Opus</h3><p class="note">Each Great Work starts the next of four Stages. A Stage's rule holds until an apotheosis pays ${stageIchor()} Ichor. Before Light needs all six Transmutations. In the deep time runs ×2, and each finished Stage doubles life length and speeds time more. ${S.stageNow?`<b>Now in ${STAGES.find(x=>x.id===S.stageNow).n}.</b>`:''}</p>
     ${STAGES.map(s=>`<div class="item${stageDone(s.id)?' on':''}" style="cursor:default"><span class="n">${s.n}</span><span class="r">${stageDone(s.id)?'Finished':S.stageNow===s.id?chalR('stage',s.id):nextStage()===s&&!S.completed&&stageOk(s)?`${S.voided&&!S.stageNow?chalR('stage',s.id):''} <button class="btn${S.opusNext!==false?'':' q'}" data-opus="1" aria-pressed="${S.opusNext!==false}">${S.opusNext!==false?'Begins with the next Great Work':'Held back'}</button>`:''}</span><span class="m">${s.r}${s.id==='red'&&!stageOk(s)&&!stageDone(s.id)?' Needs all six Transmutations.':''}</span></div>`).join('')}</div></div>`}
   if(tab==='blood'){const bf=bloodFor();
     return `<div class="grid"><div class="track"><h3>Consecration</h3>
@@ -1684,7 +1684,7 @@ function panelHtml(){
     return `<div class="grid"><div class="track"><h3>Unbinding</h3>
     <p class="note">Unbinding resets sigils, the Grimoire, plane mastery, ash, rites and echoes for Secrets: two each time your sigils since the last unbinding ${tm('deeper')?'grow by half':'double'}${(S.quint||0)?`, ×${qx().toFixed(1)} from Quintessence`:''}. Secrets teach Covenants, which last.</p>
     <div class="stats"><div class="stat"><b>${S.secrets||0}</b><span>Secrets</span></div><div class="stat"><b>${S.unbSigils||0}</b><span>sigils since the last unbinding</span></div><div class="stat"><b>${secretsFor(cyc)}</b><span>Secrets if you unbind at this death</span></div></div>
-    ${unbOpen()?`<p class="autorow"><button class="btn${S.unbindNext?'':' q'}" data-unbnext="1" aria-pressed="${!!S.unbindNext}">${S.unbindNext?'Will unbind at next death':'Unbind at next death'}</button></p>`:`<p class="note">You can unbind ${S.unbindings?'again ':''}once ${opusRule('white')?'you have crossed the veil four times since the last unbinding (the Whitening)':`every plane is mastered${S.unbindings?' again':''}`}${(S.sigilsLife||0)<UNB_SIGILS?` and you have earned ${UNB_SIGILS} sigils in all (now ${S.sigilsLife||0})`:''}.</p>`}
+    ${unbOpen()?`<p class="autorow"><button class="btn${S.unbindNext?'':' q'}" data-unbnext="1" aria-pressed="${!!S.unbindNext}">${S.unbindNext?'Will unbind at next death':'Unbind at next death'}</button></p>`:`<p class="note">You can unbind ${S.unbindings?'again ':''}once ${opusRule('white')?'you have crossed the veil four times since the last unbinding (Before the Worlds)':`every plane is mastered${S.unbindings?' again':''}`}${(S.sigilsLife||0)<UNB_SIGILS?` and you have earned ${UNB_SIGILS} sigils in all (now ${S.sigilsLife||0})`:''}.</p>`}
     ${S.veil?`<h3 style="font-size:17px;margin-top:14px">Ritual of the Veil</h3><p class="note">Crosses for you at a death once it would pay your sigil target, into the plane you last chose. Waits during Ordeals (except the Last Name).</p>
     <p class="autorow"><button class="btn${S.autoVeil!==false?'':' q'}" data-autoveil="1" aria-pressed="${S.autoVeil!==false}">${S.autoVeil!==false?'On':'Off'}</button><button class="btn q" data-veilat="-1" aria-label="Fewer sigils">−</button><b>${S.veilAt||3} sigils</b><button class="btn q" data-veilat="1" aria-label="More sigils">+</button></p>`:''}
     <h3 style="font-size:17px;margin-top:14px">Covenants</h3><p class="note">Learn a Covenant once; swear up to ${covSlots()} at a time. Free slots fill at once, other swaps at your next unbinding.${(S.consecrations||0)?'':' Consecration opens a fourth slot.'} Every four tier-3 Ordeals open one more, up to two.</p>
@@ -1714,7 +1714,7 @@ function panelHtml(){
     ${vigilOpen()?`<div class="track"><h3>Vigils</h3><p class="note">A Vigil is one life under a vow, like a challenge run. Begin one and this life starts again from birth under it. Reach its goal to keep its gift forever; keeping one again gives nothing more. ${S.vigil?`This life: <b>${VIGILS.find(x=>x.id===S.vigil).n}</b>.`:''}</p>
     ${VIGILS.map(v=>`<div class="item${vig(v.id)?' kept':''}${S.vigil===v.id?' on':''}" style="cursor:default"><span class="n">${vig(v.id)?'<span class="keptmark">✓ Kept</span> ':''}${v.n}</span><span class="r">${vig(v.id)&&S.vigil!==v.id?'':chalR('vigil',v.id,`<button class="btn${S.vigilNext===v.id?'':' q'}" data-vigil="${v.id}" aria-pressed="${S.vigilNext===v.id}">${S.vigilNext===v.id?'Next life':'Choose'}</button>`)}</span><span class="m">${v.r} Goal: ${v.g} ${vig(v.id)?'Kept: ':'Gift: '}${v.e}${S.vigil===v.id&&vigilMet()?' <b>Goal reached.</b>':''}</span></div>`).join('')}</div>`:''}
     ${vigilOpen()&&!S.beyond?veilHtml():''}
-    <div class="track"><h3>Echoes</h3><p class="note">Your best level in any past life speeds learning that thing again: +8% per level.${ord('stranger')?' <b>The Ordeal of the Stranger silences them for now.</b>':opusRule('black')?' <b>The Blackening silences them until its Stage ends.</b>':S.buried?' Burial makes them 30% stronger this life.':''}</p>
+    <div class="track"><h3>Echoes</h3><p class="note">Your best level in any past life speeds learning that thing again: +8% per level.${ord('stranger')?' <b>The Ordeal of the Stranger silences them for now.</b>':opusRule('black')?' <b>Before Memory silences them until its Stage ends.</b>':S.buried?' Burial makes them 30% stronger this life.':''}</p>
     ${Object.keys(S.past).length?Object.entries(S.past).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item" style="cursor:default"><span class="n">${ALL[k].n}</span><span class="r">best Lv ${v}</span><span class="m"></span><span class="echo">×${echo(k).toFixed(2)}</span></div>`).join(''):'<p class="note">None yet. Your first death will leave them.</p>'}
     </div></div>`;}
   return `<ul class="log">${S.log.map(e=>e.w?`<li class="whisper">${e.txt}</li>`:`<li><b>Age ${e.a}.</b> ${e.txt}</li>`).join('')||'<li>Nothing written yet.</li>'}</ul>`;
