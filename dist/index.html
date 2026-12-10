@@ -6,7 +6,9 @@
 <title>Ashborn</title>
 <meta name="claude:search" content="Ashborn is an occult idle game about a soul called back into flesh again and again. You pick a calling and a discipline, burn spare coin on a black altar, and watch an alchemical sigil burn out as your character ages; when its last line fades you return stronger, carrying echoes and ash for lasting rites, and later cross the veil for sigils inscribed in a grimoire. It is an incremental life-sim with prestige layers, drawn in green and purple witchfire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- fonts load in the background so the game shows at once; the fallback fonts show until they arrive -->
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: hushed and occult; the game reads like a witch's grimoire.
    IDEA: each life is an alchemical sigil drawn in witchfire; the lit arc of its ring is the years left.
@@ -277,6 +279,11 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 <script>
 {
 const KEY='ashborn.v1', TPS=20, START_AGE=14;let ready=false,owed=0,owedDone=0;
+/* bonus memo: values that only change with the game state (bonuses, lifespan, the sky) are worked out once per epoch.
+   The epoch moves on (bump) every frame, every click, at each step of a tick, on every level-up and every note. */
+let EP=0;const bump=()=>{EP++};
+const memo=f=>{let e=-1,v;return()=>e===EP?v:(e=EP,v=f())};
+const memoId=f=>{let e=-1;const m=new Map();return id=>{if(e!==EP){e=EP;m.clear()}if(m.has(id))return m.get(id);const v=f(id);m.set(id,v);return v}};
 const JOBS=[
  {id:'kindler',t:'Hearth',n:'Ash Sifter',pay:2},
  {id:'burner',t:'Hearth',n:'Charnel Stoker',pay:7,req:{kindler:15}},
@@ -348,7 +355,7 @@ const vigilsAll=()=>VIGILS.every(v=>vig(v.id));
 const beyondReady=()=>open(ALL.archivist)&&treeWhole()&&vigilsAll();
 const vigilMet=()=>{const v=S.vigil;if(!v)return false;
   if(v==='steadfast')return !!S.vowJob&&lvl(S.vowJob)>=60;if(v==='quiet')return ashFor()>=500;if(v==='austere')return ashFor()>=200;if(v==='gutter')return JOBS.some(j=>lvl(j.id)>=50);return false};
-const lodgeM=()=>1+(LODGE[S.lodge].m*(1+.05*(deedW(S.lodge)||0)*(bl()&&lineT('hearth')?2:1))-1)*(vig('gutter')?1.1:1);
+const lodgeM=memo(()=>1+(LODGE[S.lodge].m*(1+.05*(deedW(S.lodge)||0)*(bl()&&lineT('hearth')?2:1))-1)*(vig('gutter')?1.1:1));
 const BRANCHES=[['roots','Bone'],['hands','Witchfire'],['purse','Tithe']];
 const RITES=[
  {id:'marrow',b:'roots',n:'Marrow Wax',d:'Aging slows 15% after age 50.',c:100},
@@ -455,7 +462,7 @@ const TRIALS=[
  {id:'twin',n:'The Trial of Twin Lights',need:'dusk',fix:{},give:{lantern:4,grave:4},goal:'Two Conjunctions stay lit through every turn of the sky in the life.',test:h=>h.every(s=>s.size>=2),r:'One more Omen every time the stars are read.'}];
 const trialDone=id=>!!(S.trials&&S.trials[id]);
 /* time bends to the soul: Star Trials, the rank of your Domain, the Lord of Hours and the Great Work speed every life */
-const godSpeed=()=>1.15**Object.keys(S.trials||{}).length*(isGod(S.domain)?1.25**Math.min(4,drank(S.domain)):1)*(S.voided?2+.5*stagesDone():1)*(age()<(S.lordTo||0)?5:1);
+const godSpeed=memo(()=>1.15**Object.keys(S.trials||{}).length*(isGod(S.domain)?1.25**Math.min(4,drank(S.domain)):1)*(S.voided?2+.5*stagesDone():1)*(age()<(S.lordTo||0)?5:1));
 const omenKinds=()=>OMENS.filter(o=>o.id!=='lantern'||trialDone('dusk'));
 const trialLay=t=>{S.trialLays=S.trialLays||{};let l=S.trialLays[t.id];if(!l||l.length!==9){l=Array(9).fill(null);S.trialLays[t.id]=l}for(const[i,k]of Object.entries(t.fix))l[i]=k;return l};
 const trialLeft=(t,k)=>(t.give[k]||0)-trialLay(t).filter((x,i)=>x===k&&!(i in t.fix)).length;
@@ -476,7 +483,7 @@ const litSetC=new WeakMap();
 const litSet=s=>{let v=litSetC.get(s);if(!v){v=new Set(OMENS.map(o=>o.id).filter(k=>litIn(s,k)));litSetC.set(s,v)}return v};
 const trialNow=()=>S.trialNow?TRIALS.find(t=>t.id===S.trialNow):null;
 let skyC={k:''};
-const sky=()=>{const t=trialNow(),o=t?trialLay(t):orr(),st=stepAt(age()),k=st+'|'+o.join();if(skyC.k!==k)skyC={k,v:skyOf(o,st)};return skyC.v};
+const sky=memo(()=>{const t=trialNow(),o=t?trialLay(t):orr(),st=stepAt(age()),k=st+'|'+o.join();if(skyC.k!==k)skyC={k,v:skyOf(o,st)};return skyC.v});
 /* which Conjunctions are lit at each turn of a life with this sky */
 const calendar=(home,upTo)=>{const L=[];for(let s=0;s<=stepAt(upTo);s++)L.push(litSet(skyOf(home,s)));return L};
 const DOMAINS=[
@@ -553,7 +560,7 @@ const mirOk=m=>!S.dead&&!mirLeft(m)&&(S.faith||0)>=mirCost(m)&&(m.id!=='saint'||
 function cast(id){const m=MIRACLES.find(x=>x.id===id);if(!m||!mirOk(m))return false;S.faith-=mirCost(m);S.mirCd=S.mirCd||{};S.mirCd[id]=(S.holyT||0)+m.cd*(lesser('thief')?.7:1);
   if(id==='harvest')S.blessTo=age()+10;if(id==='stay')S.stayLeft=5*365;if(id==='saint')S.saint=1;if(id==='kindle')S.kindled=1;if(id==='lord')S.lordTo=age()+10;stAdd('miracles');return true}
 const wsh=id=>1+worship(id);
-const omenN=k=>sky().filter(x=>x===k).length;
+const omenN=memoId(k=>sky().filter(x=>x===k).length);
 let conjC={s:null,m:{}};
 const conj=k=>{const s=sky();if(conjC.s!==s)conjC={s,m:{}};return conjC.m[k]??=litIn(s,k)};
 const cosmic=()=>!!S.augured;
@@ -610,15 +617,15 @@ const ALL=Object.fromEntries([...JOBS,...SKILLS].map(o=>[o.id,o]));ALL.floor={n:
 const startJob=()=>{try{return S.realm==='ashen'?'drift':S.realm==='masks'?'charm':S.realm==='vale'?'clockwright':S.realm==='spires'?'pilgrim':'kindler'}catch(e){return 'kindler'}};
 const STILL=365*15;
 const spires=()=>S.realm==='spires';
-const floorNo=()=>Math.floor((spires()?(S.vowed?lvl(S.vowed):lvl(S.skill)):Math.max(...SKILLS.map(k=>lvl(k.id))))/8);
-const workMark=()=>1+.1*(S.completions||0);
+const floorNo=memo(()=>Math.floor((spires()?(S.vowed?lvl(S.vowed):lvl(S.skill)):Math.max(...SKILLS.map(k=>lvl(k.id))))/8));
+const workMark=memo(()=>1+.1*(S.completions||0));
 /* Call when the last layer ends the game (not built yet). */
 function finishGame(){if(S.completed)return;S.completed=true;S.completions=(S.completions||0)+1;note('The Great Work is finished. Restart is open in Settings.')}
 
 const fresh=()=>({known:[startJob()],coins:0,day:0,job:startJob(),skill:'steady',lodge:0,jobs:{},skills:{},offer:0,bargains:{},sold:0,coinBargain:false,still:STILL,vowed:null,reversed:false,beatBest:false,lifeWages:0,buried:false,vowJob:null});
 const DEF=()=>({v:1,...fresh(),past:{},ash:0,up:{},lives:1,rites:{},cycleOffers:0,threads:0,loom:{},realm:'hearth',nextRealm:'hearth',mastered:[],cycle:1,cycleAsh:0,beyond:false,transNext:false,peak:0,best:0,log:[],speed:1,dead:false,t:Date.now()});
 let S=DEF();
-function migrate(){if(!avail(ALL[S.job])){S.job=startJob();if(!S.known.includes(S.job))S.known.push(S.job)}
+function migrate(){bump();if(!avail(ALL[S.job])){S.job=startJob();if(!S.known.includes(S.job))S.known.push(S.job)}
 if(S.loom&&S.loom.guide){delete S.loom.guide;S.loom.child=1}
 if(!S.pranks&&S.mastered&&S.mastered.length){S.pranks={};S.carry=[];for(const id of S.mastered)if(PRELICS[id]){S.pranks[id]=1;if(S.carry.length<CARRY)S.carry.push(id)}S.carryNext=[...S.carry]}
 if(!S.sworn&&S.covs){S.sworn=COVS.filter(c=>S.covs[c.id]).sort((a,b)=>b.c-a.c).slice(0,covSlots()).map(c=>c.id);S.swornNext=[...S.sworn]}
@@ -638,16 +645,16 @@ const realm=()=>REALMS.find(r=>r.id===S.realm)||REALMS[0];
 const mastered=id=>S.mastered.includes(id);
 const rite=id=>!ord('forget')&&!!(S.rites&&S.rites[id]);
 const boneCount=()=>['marrow','second','ossified'].filter(rite).length;
-const lifespan=()=>ord('mayfly')?20:((throne('vessel2')?300:throne('vessel')?150:70)+(S.grLit?20:0)+omenN('sigil')*5+(gift('lineage')?Math.min(40,2*(S.gen||0)):0)+up('roots')*3+(S.loom.long?20:0)+2*ordTier('lastname')+(broken('breath')?5:0))*(curse('breath')?.9:1)*(rite('ossified')?1+.1*boneCount():1)*(S.realm==='ashen'?.5:1)*(S.voided?2**stagesDone():1)-(S.sold||0);
+const lifespan=memo(()=>ord('mayfly')?20:((throne('vessel2')?300:throne('vessel')?150:70)+(S.grLit?20:0)+omenN('sigil')*5+(gift('lineage')?Math.min(40,2*(S.gen||0)):0)+up('roots')*3+(S.loom.long?20:0)+2*ordTier('lastname')+(broken('breath')?5:0))*(curse('breath')?.9:1)*(rite('ossified')?1+.1*boneCount():1)*(S.realm==='ashen'?.5:1)*(S.voided?2**stagesDone():1)-(S.sold||0));
 const riteOpen=r=>!rite(r.id)&&(r.b==='cap'?['ossified','thirdeye','debt'].every(rite):r.req?rite(r.req):up(r.b)>=1);
 const need=l=>60*1.16**l;
 const echo=id=>ord('stranger')||opusRule('black')?1:1+(S.past[id]||0)*.08*(1+.08*lineT('keen'))*(S.buried?1.3:1)*(1+lvl('memory')*.01)*(1+up('echo')*.15)*(bargain('pawn')?2:1)*ordG('mayfly');
-const allXp=()=>(ord('inverted')?(age()<40?.5:2):1)*ordG('stranger')*(1+.025*relicR('spires')*floorNo())*wsh('hours')*(1+lvl('grace')*.01)*lodgeM()*1.25**up('hands')*(1+lvl('breath')*.005)*(1+(S.threadsEarned||0)*.2)*(S.loom.child&&age()<18?1.5:1)*workMark()*(bargain('borrowed')?2:1)*(spires()?1+.1*floorNo():1)*(moon()?3:1)*1.25**omenN('lantern')*(waystations()?1.05:1)*(S.augured&&observatory()&&CONJ_ANY()?1.1:1);
+const allXp=memo(()=>(ord('inverted')?(age()<40?.5:2):1)*ordG('stranger')*(1+.025*relicR('spires')*floorNo())*wsh('hours')*(1+lvl('grace')*.01)*lodgeM()*1.25**up('hands')*(1+lvl('breath')*.005)*(1+(S.threadsEarned||0)*.2)*(S.loom.child&&age()<18?1.5:1)*workMark()*(bargain('borrowed')?2:1)*(spires()?1+.1*floorNo():1)*(moon()?3:1)*1.25**omenN('lantern')*(waystations()?1.05:1)*(S.augured&&observatory()&&CONJ_ANY()?1.1:1));
 const jobXp=id=>10*allXp()*(1+.08*lineT('quick'))*(vig('steadfast')?1.1:1)*wsh('road')*(conj('cross')?3+gmIn('Road'):1)*(grank(id)>=2?1.1:1)*ordG('silence')*(1+lvl('steady')*.01)*echo(id);
 const skillXp=id=>10*allXp()*([S.job,S.job2].some(j=>j&&ALL[j]&&ALL[j].t==='Road')?PATH_STUDY:1)*(1+.08*lineT('bright'))*ordG('inverted')*(1+.15*relicR('ashen'))*(vig('quiet')?1.1:1)*(conj('lantern')?3:1)*(1+lvl('stillness')*.01)*echo(id)*(tide()==='low'?3:1);
 /* each Mortal path has its own purpose (Chris 2026-12-09): Furnace coin, Crossroads learning, Ossuary ash */
 const PATH_COIN=1.25,PATH_STUDY=1.25,PATH_ASH=1.25;
-const wage0=id=>ALL[id].pay*(ALL[id].t==='Hearth'?PATH_COIN:1)*(1+.1*lineT('hearth'))*(curse('debt')?.75:1)*(broken('debt')?1.15:1)*(['Hearth','Pyre'].includes(ALL[id].t)?wsh('forge'):['Road','Mask'].includes(ALL[id].t)?wsh('road'):1)*(1+lvl('grace')*.01)*(ALL[id].t==='Hearth'?2**omenN('furnace'):ALL[id].t==='Road'?2**omenN('cross'):1)*(({Hearth:'fire',Road:'wander',Rite:'grave'})[ALL[id].t]&&gift(({Hearth:'fire',Road:'wander',Rite:'grave'})[ALL[id].t])?3:1)*(1+lvl(id)*.1)*(1+lvl('grit')*.01)*1.3**up('purse')*(1+lvl('breath')*.005)*(bargain('glib')?3:1)*workMark()*(spires()?0:1)*(moon()?3:1)*ordG('orphan')*(tide()==='high'?3:1)*(conj('furnace')?3+gmIn('Hearth'):1)*(age()<(S.blessTo||0)?5:1)*(1+(rite('debt')?(S.cycleOffers||0)*.01:0));
+const wage0=memoId(id=>ALL[id].pay*(ALL[id].t==='Hearth'?PATH_COIN:1)*(1+.1*lineT('hearth'))*(curse('debt')?.75:1)*(broken('debt')?1.15:1)*(['Hearth','Pyre'].includes(ALL[id].t)?wsh('forge'):['Road','Mask'].includes(ALL[id].t)?wsh('road'):1)*(1+lvl('grace')*.01)*(ALL[id].t==='Hearth'?2**omenN('furnace'):ALL[id].t==='Road'?2**omenN('cross'):1)*(({Hearth:'fire',Road:'wander',Rite:'grave'})[ALL[id].t]&&gift(({Hearth:'fire',Road:'wander',Rite:'grave'})[ALL[id].t])?3:1)*(1+lvl(id)*.1)*(1+lvl('grit')*.01)*1.3**up('purse')*(1+lvl('breath')*.005)*(bargain('glib')?3:1)*workMark()*(spires()?0:1)*(moon()?3:1)*ordG('orphan')*(tide()==='high'?3:1)*(conj('furnace')?3+gmIn('Hearth'):1)*(age()<(S.blessTo||0)?5:1)*(1+(rite('debt')?(S.cycleOffers||0)*.01:0)));
 const rent=i=>owns(i)||(throne('hearth')&&i<=2)?0:LODGE[i].c/1.01**lvl('tongue');
 /* ---------- Guilds and Deeds: coin buys standing that outlasts a life ---------- */
 const RANKS=[['Journeyman',50,'wage ×2'],['Master',500,'wage ×2 again and learning ×1.1'],['Guildmaster',5000,'each life starts this job at level 10'],['Grandmaster',50000,'a quarter of its wage is paid even while you work another job']];
@@ -667,7 +674,7 @@ const owns=(i,r)=>deedW(i,r)!==undefined;
 const deedCost=i=>DEED_DAYS*LODGE[i].c;
 const workCost=i=>{const w=deedW(i)||0;return w>=3?Infinity:deedCost(i)*10**(w+1)};
 const lodgeOk=()=>S.realm!=='masks'&&!spires();
-const waystations=()=>['hearth','ashen','vale'].every(r=>LODGE.some((l,i)=>i&&owns(i,r)));
+const waystations=memo(()=>['hearth','ashen','vale'].every(r=>LODGE.some((l,i)=>i&&owns(i,r))));
 const sunkenKeep=()=>{if(!S.voided||!S.deeds)return {};const h=Object.entries(S.deeds).filter(([k,w])=>w>=3).sort((a,b)=>+b[0].split(':')[1]-+a[0].split(':')[1])[0];return h?{[h[0]]:3}:{}};
 const keepRanks=ids=>Object.fromEntries(Object.entries(S.guild||{}).filter(([k])=>ids.includes(k)));
 const CONJ_ANY=()=>litSet(sky()).size>0;
@@ -677,7 +684,7 @@ function avail(o){if(o&&o.p==='sanctum')return throne('sanctum')&&(!o.t||S.realm
 /* long lives run faster so no life takes much more than ~18 minutes at 1x */
 /* how fast the heavens visibly turn: grows slowly with the speed of time */
 const spinK=()=>1+Math.log2(Math.max(1,godSpeed()));
-const quick=()=>S.dead?1:Math.max(1,(lifespan()-START_AGE)/60)*godSpeed();
+const quick=memo(()=>S.dead?1:Math.max(1,(lifespan()-START_AGE)/60)*godSpeed());
 /* fast lives are run a few days per tick so the page stays light */
 const stride=()=>Math.max(1,Math.floor(quick()/6));
 const tide=()=>{const per=Math.floor((age()-START_AGE)/5);if(per===0&&mastered('ashen'))return S.firstTide||'low';return S.realm==='ashen'?(per%2?'high':'low'):null};
@@ -708,11 +715,11 @@ function coinParts(n){n=Math.max(0,n||0);if(n<1)return [[n,COINS[3]]];
 const cash=n=>`<span class="cash" title="${coinParts(n).map(([v,c])=>fmt(v)+' '+c[2]).join(', ')}">${coinParts(n).map(([v,c])=>`${fmt(v)}<i class="cn ${c[1]}">${c[1]}</i>`).join(' ')}</span>`;
 const cashT=n=>coinParts(n).map(([v,c])=>fmt(v)+' '+c[2]).join(' ');
 const st=()=>S.stats||(S.stats={});const stAdd=(k,v=1)=>{const o=st();o[k]=(o[k]||0)+v};
-const note=(txt)=>{S.log.unshift({a:Math.floor(age()),life:S.lives,txt});S.log.length=Math.min(S.log.length,80)};
+const note=(txt)=>{bump();S.log.unshift({a:Math.floor(age()),life:S.lives,txt});S.log.length=Math.min(S.log.length,80)};
 
 function gain(bag,id,x){
   const r=bag[id]||(bag[id]={l:0,x:0});r.x+=x;
-  while(r.x>=need(r.l)){r.x-=need(r.l);r.l++;if(r.l%10===0)note(`${ALL[id].n} reached level ${r.l}.`)}
+  while(r.x>=need(r.l)){r.x-=need(r.l);r.l++;bump();if(r.l%10===0)note(`${ALL[id].n} reached level ${r.l}.`)}
 }
 function autoPick(){
   if(S.dead)return;
@@ -750,7 +757,7 @@ function hearthBuy(){
   if(top>h&&S.coins>=HEARTHSTONE){S.coins-=HEARTHSTONE;S.hearthAt[S.realm]=top;note(`The Hearthstone is set in ${LODGE[top].n.toLowerCase()}.`)}
   if(top>S.lodge)S.lodge=top}
 function tick(k=1){
-  if(S.dead)return;
+  if(S.dead)return;bump();
   if(vow('gutter')&&S.lodge){S.lodge=0;note('The Vigil of the Gutter holds you: back to the cold gutter.')}
   if(spires()){if(!S.vowed&&age()>=START_AGE+1){S.vowed=S.skill;S.vowPref=S.skill;note(`Took a vow of ${ALL[S.skill].n}. Only it can grow in this life.`)}if(S.vowed)S.skill=S.vowed}
   const vale=S.realm==='vale',stilled=vale&&S.vmode!=='work'&&S.still>0;S.tk=(S.tk||0)+1;
@@ -759,6 +766,7 @@ function tick(k=1){
   if(!S.grLit&&conj('sigil')){S.grLit=1;note('The Great Return is lit: this life gains 20 years.')}
   if(S.domain)S.worT=(S.worT||0)+k/(TPS*quick());
   if(S.divine){const dt=k/(TPS*quick());S.holyT=(S.holyT||0)+dt;S.faith=(S.faith||0)+faithRate()*dt/3600;if(S.litany&&S.litOn&&rit())for(const m of MIRACLES)if(S.litOn[m.id])cast(m.id)}
+  bump();  /* the day moved on and miracles may have been cast */
   if(vow('steadfast')){if(!S.vowJob&&age()>=START_AGE+1){S.vowJob=S.job;note(`Vigil of the Single Trade: you are bound to ${ALL[S.job].n} for this life.`)}if(S.vowJob)S.job=S.vowJob}
   const closed=vow('quiet')&&age()>=30;
   const jx=stilled?0:jobXp(S.job)*k,sx=closed||(vale&&!stilled&&S.still>0)?0:skillXp(S.skill)*(stilled?2:1)*k,two=!stilled&&rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2]);
@@ -768,11 +776,11 @@ function tick(k=1){
   if(rite('overspill')&&!spires()&&!closed){const w=SKILLS.filter(open).reduce((a,b)=>lvl(b.id)<lvl(a.id)?b:a);gain(S.skills,w.id,(jx+sx)*.1)}
   if(!stilled){const gm=spires()?0:JOBS.filter(j=>j.id!==S.job&&!(two&&j.id===S.job2)&&grank(j.id)>=4&&open(j)).reduce((a,j)=>Math.max(a,.25*wage(j.id)),0);const w=((two?.6*(wage(S.job)+wage(S.job2)):wage(S.job))+gm)*k;S.coins+=w-rent(S.lodge)*k;S.lifeWages=(S.lifeWages||0)+w;S.stats&&(S.stats.marks=(S.stats.marks||0)+w)}S.peak=Math.max(S.peak||0,S.coins);
   if(cov('reversal')&&!S.reversed&&age()>=80&&lifespan()>80){S.reversed=true;S.day=(60-START_AGE)*365;note('Covenant of Reversal: the years run backwards. You are 60 again.')}
-  if(S.tk%10===0)autoPick();
+  bump();if(S.tk%10===0){autoPick();bump()}
   if(S.coins<0){S.coins=0;note(`Could not pay for ${LODGE[S.lodge].n.toLowerCase()}. Back to the gutter.`);S.lodge=0}
-  if(age()>=lifespan()){if(rite('second')&&!S.secondUsed){S.secondUsed=true;S.day-=365*5;note('Second Tracing: the sigil is drawn again. Five more years.')}else die()}
+  bump();if(age()>=lifespan()){if(rite('second')&&!S.secondUsed){S.secondUsed=true;S.day-=365*5;note('Second Tracing: the sigil is drawn again. Five more years.')}else die()}
 }
-function die(){
+function die(){bump();
   stAdd('years',age()-START_AGE);if((S.consAug||0)>0){S.gen=(S.gen||0)+1;S.genMax=Math.max(S.genMax||0,S.gen);S.heirs=rollHeirs();S.heirPick=autoHeir();if(S.curse){S.curseGen=(S.curseGen||0)+1;if(S.curseGen>=CURSE_GENS){const c=CURSES.find(x=>x.id===S.curse);S.broken=S.broken||{};S.broken[c.id]=1;S.curse=null;stAdd('cursesBroken');note(`The curse of ${c.n} is broken after ${CURSE_GENS} generations. ${c.b}`)}}}if(S.relic)S.relicLv=lvl(S.relic);stAdd('ashMade',ashFor());
   if(S.vigil){const v=VIGILS.find(x=>x.id===S.vigil),ok=vigilMet(),first=ok&&!vig(v.id);if(ok){S.vigils=S.vigils||{};S.vigils[v.id]=1;stAdd('vigils')}note(ok?`${v.n} kept.${first?' '+v.e:''}`:`${v.n} broken: the goal was not reached.`);S.vigilDone=S.vigil;S.vigil=null;S.vigilSnap=null}
   if(S.trialNow){const t=trialNow(),ok=t.test(calendar(trialLay(t),age()));if(ok&&!trialDone(t.id)){S.trials=S.trials||{};S.trials[t.id]=1;stAdd('trials')}note(ok?`${t.n} solved. ${t.r}`:`${t.n} failed: ${t.goal.replace(/\.$/,'').toLowerCase()} did not come to pass.`);S.trialNow=null}
@@ -794,7 +802,7 @@ function die(){
   if(S.loom.auto&&S.autoOn!==false&&!S.transNext)return reborn();
   showDeath();
 }
-function reborn(){
+function reborn(){bump();
   const gained=ashFor(),peak=S.peak||0,rr=dr(),wages=S.lifeWages||0;stAdd('rite_'+rr);
   for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))S.past[k]=Math.max(S.past[k]||0,r.l);
   if(!ord('ashless'))S.ash+=gained;S.cycleAsh=(S.cycleAsh||0)+gained;S.lives++;S.cycleLives=(S.cycleLives||0)+1;
@@ -808,7 +816,7 @@ function reborn(){
   note(rr==='burial'?`Buried in the grave soil and called back into flesh, carrying ${gained} new ash. Echoes ring 30% stronger this life.`:rr==='offering'?`Given to the altar and called back into flesh with ${cashT(wages*.1)}, carrying ${gained} new ash.`:`Burned on the pyre and called back into flesh, carrying ${gained} new ash.`);
   closeDeath();
 }
-function startLife(){
+function startLife(){bump();
   applyHeir();
   {const n=relicR('masks');if(n){const want=[...new Set([...(S.marked||[]),'borrowed','glib','credit'])].filter(id=>BARGAINS.some(b=>b.id===id));let k=0;for(const id of want){if(k>=n)break;if(!bargain(id)){S.bargains[id]=1;k++}}}}
   S.vigil=S.vigilNext||null;S.vigilNext=null;S.vigilSnap=null;if(S.vigil)note(`${VIGILS.find(x=>x.id===S.vigil).n} begins: ${VIGILS.find(x=>x.id===S.vigil).r}`);
@@ -822,7 +830,7 @@ function startLife(){
   if(spires()&&S.vowPref)S.skill=S.vowPref;
   if(!spires())for(const j of JOBS)if(grank(j.id)>=3&&avail(j)){const r=S.jobs[j.id]||(S.jobs[j.id]={l:0,x:0});r.l=Math.max(r.l,10)}
   {const h=S.hearthAt&&S.hearthAt[S.realm];if(h&&owns(h)&&lodgeOk()&&!vow('gutter')&&h>S.lodge)S.lodge=h}
-  S.vigilSnap=vigilSnapTake();
+  bump();S.vigilSnap=vigilSnapTake();
 }
 /* Vigils: the one exception to 'no ending a life early'. Abandoning restores the life exactly as it was born
    (everything earned since is lost), minus the vow. The book, stats and player settings stay as they are now. */
@@ -1555,43 +1563,52 @@ function morphKids(a,b){const an=[...a.childNodes],bn=[...b.childNodes];
     morphKids(x,y)}
   for(let i=an.length-1;i>=bn.length;i--)an[i].remove()}
 function morph(el,html){morphT.innerHTML=html;morphKids(el,morphT.content)}
-function render(){
+/* write to the page only when a value changed, so a paused or idle screen does almost no work */
+const setT=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+const setH=(id,v)=>{const e=$(id);if(e._h!==v){e._h=v;e.innerHTML=v}};
+const setW=(e,v)=>{if(e._w!==v){e._w=v;e.style.width=v}};
+const setHd=(id,v)=>{const e=typeof id==='string'?$(id):id;v=!!v;if(e.hidden!==v)e.hidden=v};
+const setA=(id,a,v)=>{const e=$(id);if(e.getAttribute(a)!==v)e.setAttribute(a,v)};
+const setD=(o,k,v)=>{if(v==null){if(k in o)delete o[k]}else if(o[k]!==v)o[k]=v};
+/* the sigil redraws 10 times a second, 2 when paused, and at full speed while a layer change or the ending plays */
+const sigilBusy=()=>!!(S.shatterPending||S.ascendPending||S.voidPending||S.endModal||ascP()!=null||voidP()!=null||endP()!=null||(S.shatterAt&&Date.now()-S.shatterAt<6500));
+function render(){bump();
   const k=structKey();
   if(k!==built){const fresh=built==='';built=k;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
-  for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);b.style.width=(r.x/need(r.l)*100)+'%'}
-  $('sAge').textContent=Math.floor(age());$('sLife').textContent=`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`;
+  for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);setW(b,(r.x/need(r.l)*100).toFixed(1)+'%')}
+  setT('sAge',String(Math.floor(age())));setT('sLife',`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`);
   const net=wage(S.job)-rent(S.lodge);
-  $('sCoin').innerHTML=cash(S.coins);$('sNet').innerHTML=`in your purse, ${net<0?'−':'+'}${cash(Math.abs(net))}/day`;
+  setH('sCoin',cash(S.coins));setH('sNet',`in your purse, ${net<0?'−':'+'}${cash(Math.abs(net))}/day`);
   {const L=curList(),i=Math.max(0,L.findIndex(c=>c.id===S.curPick)),c=L[i]||CURS[0],el=$('ashStat');
-   $('sAsh').textContent=fmt(c.v());$('sAshL').textContent=c.n;el.style.setProperty('--lc',c.col);el.classList.toggle('many',L.length>1);
-   const dk=L.length+':'+i;if(el.dataset.dk!==dk){el.dataset.dk=dk;$('curDots').innerHTML=L.length>1?L.map((x,j)=>`<b class="${j===i?'on':''}" style="--lc:${x.col}"></b>`).join(''):''}}
+   setT('sAsh',fmt(c.v()));setT('sAshL',c.n);if(el._lc!==c.col){el._lc=c.col;el.style.setProperty('--lc',c.col)}el.classList.toggle('many',L.length>1);
+   const dk=L.length+':'+i;if(el.dataset.dk!==dk){el.dataset.dk=dk;setH('curDots',L.length>1?L.map((x,j)=>`<b class="${j===i?'on':''}" style="--lc:${x.col}"></b>`).join(''):'')}}
   const soulSeen=S.lives>1||S.dead||S.ash>0;
   /* the Soul tab also holds the altar, so it opens in life 1 once the altar would */
   const soulTab=soulSeen||!guideOn()||gTab('shrine');
-  $('ashStat').hidden=!soulSeen;
+  setHd('ashStat',!soulSeen);
   const newsInit=!S.seenTabs;if(newsInit)S.seenTabs={};
   if(vigilOpen()&&!S.vigilSeen){S.vigilSeen=1;if(!newsInit&&!S.dead&&!$('ask').classList.contains('show'))ask('Vigils are open','In the Soul tab you can now vow to live one life under a hard rule. Keep the vow and reach its goal, and its gift lasts forever.','Nothing changes until you choose one.','Show me','Later',()=>{tab='soul';for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab==='soul');built=''})}
-  for(const[id,show]of[['soul',soulTab],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);b.hidden=!show;if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
+  for(const[id,show]of[['soul',soulTab],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);setHd(b,!show);if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
   guideRender();
   const j=rec(S.job),s=rec(S.skill);
-  $('nJob').textContent=`${ALL[S.job].n}, Lv ${j.l}${rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2])?` + ${ALL[S.job2].n}`:''}`;$('nJobBar').style.width=(j.x/need(j.l)*100)+'%';
-  $('nSkill').textContent=`${ALL[S.skill].n}, Lv ${s.l}`;$('nSkillBar').style.width=(s.x/need(s.l)*100)+'%';
-  document.documentElement.dataset.realm=S.realm;
-  {const sp=spires();$('floorRow').hidden=!sp;if(sp)$('nFloor').textContent=`Floor ${floorNo()}, learning +${floorNo()*10}% (next floor at ${ALL[S.vowed||S.skill].n} ${(floorNo()+1)*8})`;}
-  {const v=S.realm==='vale';$('clockRow').hidden=!v;if(v)$('nClock').textContent=S.vmode!=='work'&&S.still>0?`Stopped while you study (${(S.still/365).toFixed(1)} years of stillness left)`:'Running while you work';}
-  $('nLodge').textContent=spires()?'A cell in the spire wall':S.realm==='masks'?'No roof. The Bazaar never sleeps':LODGE[S.lodge].n;
-  {const v=S.vigil&&VIGILS.find(x=>x.id===S.vigil);$('vigilRow').hidden=!v;if(v){$('nVigil').textContent=`${v.n}${vigilMet()?', goal reached':''}`;$('nVigil').title=`${v.r} Goal: ${v.g}`;$('vigilQuit').hidden=!S.vigilSnap||S.dead||vigilMet()}}
-  {const td=tide();$('tideRow').hidden=!td;if(td){const left=5-((age()-START_AGE)%5);$('nTide').textContent=`${td==='low'?'Low tide: skills learn ×3':'High tide: wages ×3'} (${S.realm==='ashen'?'turns':'ends'} in ${left<1?'under a year':Math.ceil(left)+(Math.ceil(left)===1?' year':' years')})`}}
-  $('lifeLine').textContent=`${S.cycle>1||S.beyond?`${realm().n}.`:''}${moon()?' A Blood Moon life: all learning and wages ×3.':''}${S.ordeal?` Under the ${ORDEALS.find(o=>o.id===S.ordeal).n}.`:''}${trialNow()?` Undertaking ${trialNow().n}.`:''}${S.stageNow?` ${STAGES.find(x=>x.id===S.stageNow).n} holds the work.`:''}${age()<(S.blessTo||0)?' The harvest is blessed.':''}${S.stayLeft>0?' The hour stands still.':''}${S.heresy?` ${HERESIES.find(x=>x.id===S.heresy).n} contests your heavens.`:''} ${S.completed&&S.voided?'The Great Work is finished. The First Sigil burns above the deep, and the soul may live on as long as it likes.':S.voided?'Each life is lent to you by the deep. When the ink closes over the well, it takes the soul back, and it remembers.':divine()?'Each life is one day beneath your own halo. When its light dims, the soul is called back, and it remembers.':cosmic()?'Each life is one turn of a world around its star. When the orbit closes, the soul is called back, and it remembers.':'Each life is a sigil drawn in witchfire. When its last line burns out, the soul is called back into flesh, and it remembers.'}`;
+  setT('nJob',`${ALL[S.job].n}, Lv ${j.l}${rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2])?` + ${ALL[S.job2].n}`:''}`);setW($('nJobBar'),(j.x/need(j.l)*100)+'%');
+  setT('nSkill',`${ALL[S.skill].n}, Lv ${s.l}`);setW($('nSkillBar'),(s.x/need(s.l)*100)+'%');
+  setD(document.documentElement.dataset,'realm',S.realm);
+  {const sp=spires();setHd('floorRow',!sp);if(sp)setT('nFloor',`Floor ${floorNo()}, learning +${floorNo()*10}% (next floor at ${ALL[S.vowed||S.skill].n} ${(floorNo()+1)*8})`);}
+  {const v=S.realm==='vale';setHd('clockRow',!v);if(v)setT('nClock',S.vmode!=='work'&&S.still>0?`Stopped while you study (${(S.still/365).toFixed(1)} years of stillness left)`:'Running while you work');}
+  setT('nLodge',spires()?'A cell in the spire wall':S.realm==='masks'?'No roof. The Bazaar never sleeps':LODGE[S.lodge].n);
+  {const v=S.vigil&&VIGILS.find(x=>x.id===S.vigil);setHd('vigilRow',!v);if(v){setT('nVigil',`${v.n}${vigilMet()?', goal reached':''}`);setA('nVigil','title',`${v.r} Goal: ${v.g}`);setHd('vigilQuit',!S.vigilSnap||S.dead||vigilMet())}}
+  {const td=tide();setHd('tideRow',!td);if(td){const left=5-((age()-START_AGE)%5);setT('nTide',`${td==='low'?'Low tide: skills learn ×3':'High tide: wages ×3'} (${S.realm==='ashen'?'turns':'ends'} in ${left<1?'under a year':Math.ceil(left)+(Math.ceil(left)===1?' year':' years')})`)}}
+  setT('lifeLine',`${S.cycle>1||S.beyond?`${realm().n}.`:''}${moon()?' A Blood Moon life: all learning and wages ×3.':''}${S.ordeal?` Under the ${ORDEALS.find(o=>o.id===S.ordeal).n}.`:''}${trialNow()?` Undertaking ${trialNow().n}.`:''}${S.stageNow?` ${STAGES.find(x=>x.id===S.stageNow).n} holds the work.`:''}${age()<(S.blessTo||0)?' The harvest is blessed.':''}${S.stayLeft>0?' The hour stands still.':''}${S.heresy?` ${HERESIES.find(x=>x.id===S.heresy).n} contests your heavens.`:''} ${S.completed&&S.voided?'The Great Work is finished. The First Sigil burns above the deep, and the soul may live on as long as it likes.':S.voided?'Each life is lent to you by the deep. When the ink closes over the well, it takes the soul back, and it remembers.':divine()?'Each life is one day beneath your own halo. When its light dims, the soul is called back, and it remembers.':cosmic()?'Each life is one turn of a world around its star. When the orbit closes, the soul is called back, and it remembers.':'Each life is a sigil drawn in witchfire. When its last line burns out, the soul is called back into flesh, and it remembers.'}`);
   {const a=ascP(),va=voidP(),vd=!!S.voided&&!S.voidPending&&!(va!=null&&va<.5),dv=!vd&&divine()&&!S.ascendPending&&!(a!=null&&a<.45),r=document.documentElement.dataset;
-   if(vd)r.void='1';else delete r.void;if(dv)r.divine='1';else delete r.divine;if(cosmic()&&!dv&&!vd)r.cosmic='1';else delete r.cosmic;}
+   setD(r,'void',vd?'1':null);setD(r,'divine',dv?'1':null);setD(r,'cosmic',cosmic()&&!dv&&!vd?'1':null);}
   for(const b of document.querySelectorAll('[data-speed]'))b.classList.toggle('q',S.paused||+b.dataset.speed!==S.speed);
-  const pb=$('pauseBtn');pb.textContent=S.paused?'Resume':'Pause';pb.classList.toggle('q',!S.paused);pb.setAttribute('aria-pressed',!!S.paused);
-  $('pause').textContent=S.paused?(S.voided?'Time is still. Even the deep waits.':divine()?'Time is still. Even the gods wait.':cosmic()?'Time is still. The heavens stop turning.':'Time is still. The sigil stops burning.'):owed>TPS*60?`Catching up on time away: ${Math.ceil(owed*quick()/365)} years to go.`:'';svg.classList.toggle('still',!!S.paused);
-  {const n=performance.now();if(n-candleT>=(S.voided||divine()||cosmic()?50:33)||built!==candleK){candleT=n;candleK=built;drawCandle()}}
+  const pb=$('pauseBtn');setT('pauseBtn',S.paused?'Resume':'Pause');pb.classList.toggle('q',!S.paused);setA('pauseBtn','aria-pressed',String(!!S.paused));
+  setT('pause',S.paused?(S.voided?'Time is still. Even the deep waits.':divine()?'Time is still. Even the gods wait.':cosmic()?'Time is still. The heavens stop turning.':'Time is still. The sigil stops burning.'):owed>TPS*60?`Catching up on time away: ${Math.ceil(owed*quick()/365)} years to go.`:'');svg.classList.toggle('still',!!S.paused);
+  {const n=performance.now(),busy=sigilBusy();if(n-candleT>=(busy?(S.voided||divine()||cosmic()?50:33):S.paused?500:100)||built!==candleK){candleT=n;candleK=built;drawCandle()}}
 }
 
-document.addEventListener('click',e=>{holding=false;
+document.addEventListener('click',e=>{holding=false;bump();
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='askOk'){const f=askFn;closeAsk();if(f)f();built='';render();save();return}
   if(t.id==='askNo'){closeAsk();return}
@@ -1743,7 +1760,7 @@ function guideDeath(){
 }
 let expText='',setMsg='',armed='',armT=0;
 const encodeSave=()=>{save();return 'ASHBORN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
-function loadState(data,msg){
+function loadState(data,msg){bump();
   S={...DEF(),...data,t:Date.now(),owed:0};migrate();owed=0;owedDone=0;acc=0;
   document.getElementById('veil').classList.remove('show');if(S.dead)showDeath();
   setMsg=msg;expText='';armed='';tab='settings';save();built='';render();
@@ -1895,7 +1912,7 @@ function awayReport(){const b=awayBefore;awayBefore=null;if(!b||b.secs<120)retur
   if(S.dead)lines.push('Your sigil burned out while you were gone.');
   awayShow=[lines.join('\n'),`You were gone for ${awayTime(b.secs)}.`]}
 let acc=0,last=performance.now();
-function loop(now){
+function loop(now){bump();
   const dt=now-last;last=now;
   if(!S.paused){st().time=(st().time||0)+Math.min(1000,dt)/1000;acc+=Math.min(1000,dt)*TPS*S.speed/1000*quick();if(dt>1000)owed+=(dt-1000)*TPS/1000}
   {const k=stride();while(acc>=k&&!S.dead){tick(k);acc-=k}}

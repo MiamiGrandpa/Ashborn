@@ -1,7 +1,7 @@
 /* long lives run faster so no life takes much more than ~18 minutes at 1x */
 /* how fast the heavens visibly turn: grows slowly with the speed of time */
 const spinK=()=>1+Math.log2(Math.max(1,godSpeed()));
-const quick=()=>S.dead?1:Math.max(1,(lifespan()-START_AGE)/60)*godSpeed();
+const quick=memo(()=>S.dead?1:Math.max(1,(lifespan()-START_AGE)/60)*godSpeed());
 /* fast lives are run a few days per tick so the page stays light */
 const stride=()=>Math.max(1,Math.floor(quick()/6));
 const tide=()=>{const per=Math.floor((age()-START_AGE)/5);if(per===0&&mastered('ashen'))return S.firstTide||'low';return S.realm==='ashen'?(per%2?'high':'low'):null};
@@ -32,5 +32,5 @@ function coinParts(n){n=Math.max(0,n||0);if(n<1)return [[n,COINS[3]]];
 const cash=n=>`<span class="cash" title="${coinParts(n).map(([v,c])=>fmt(v)+' '+c[2]).join(', ')}">${coinParts(n).map(([v,c])=>`${fmt(v)}<i class="cn ${c[1]}">${c[1]}</i>`).join(' ')}</span>`;
 const cashT=n=>coinParts(n).map(([v,c])=>fmt(v)+' '+c[2]).join(' ');
 const st=()=>S.stats||(S.stats={});const stAdd=(k,v=1)=>{const o=st();o[k]=(o[k]||0)+v};
-const note=(txt)=>{S.log.unshift({a:Math.floor(age()),life:S.lives,txt});S.log.length=Math.min(S.log.length,80)};
+const note=(txt)=>{bump();S.log.unshift({a:Math.floor(age()),life:S.lives,txt});S.log.length=Math.min(S.log.length,80)};
 

@@ -24,43 +24,52 @@ function morphKids(a,b){const an=[...a.childNodes],bn=[...b.childNodes];
     morphKids(x,y)}
   for(let i=an.length-1;i>=bn.length;i--)an[i].remove()}
 function morph(el,html){morphT.innerHTML=html;morphKids(el,morphT.content)}
-function render(){
+/* write to the page only when a value changed, so a paused or idle screen does almost no work */
+const setT=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+const setH=(id,v)=>{const e=$(id);if(e._h!==v){e._h=v;e.innerHTML=v}};
+const setW=(e,v)=>{if(e._w!==v){e._w=v;e.style.width=v}};
+const setHd=(id,v)=>{const e=typeof id==='string'?$(id):id;v=!!v;if(e.hidden!==v)e.hidden=v};
+const setA=(id,a,v)=>{const e=$(id);if(e.getAttribute(a)!==v)e.setAttribute(a,v)};
+const setD=(o,k,v)=>{if(v==null){if(k in o)delete o[k]}else if(o[k]!==v)o[k]=v};
+/* the sigil redraws 10 times a second, 2 when paused, and at full speed while a layer change or the ending plays */
+const sigilBusy=()=>!!(S.shatterPending||S.ascendPending||S.voidPending||S.endModal||ascP()!=null||voidP()!=null||endP()!=null||(S.shatterAt&&Date.now()-S.shatterAt<6500));
+function render(){bump();
   const k=structKey();
   if(k!==built){const fresh=built==='';built=k;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
-  for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);b.style.width=(r.x/need(r.l)*100)+'%'}
-  $('sAge').textContent=Math.floor(age());$('sLife').textContent=`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`;
+  for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);setW(b,(r.x/need(r.l)*100).toFixed(1)+'%')}
+  setT('sAge',String(Math.floor(age())));setT('sLife',`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`);
   const net=wage(S.job)-rent(S.lodge);
-  $('sCoin').innerHTML=cash(S.coins);$('sNet').innerHTML=`in your purse, ${net<0?'−':'+'}${cash(Math.abs(net))}/day`;
+  setH('sCoin',cash(S.coins));setH('sNet',`in your purse, ${net<0?'−':'+'}${cash(Math.abs(net))}/day`);
   {const L=curList(),i=Math.max(0,L.findIndex(c=>c.id===S.curPick)),c=L[i]||CURS[0],el=$('ashStat');
-   $('sAsh').textContent=fmt(c.v());$('sAshL').textContent=c.n;el.style.setProperty('--lc',c.col);el.classList.toggle('many',L.length>1);
-   const dk=L.length+':'+i;if(el.dataset.dk!==dk){el.dataset.dk=dk;$('curDots').innerHTML=L.length>1?L.map((x,j)=>`<b class="${j===i?'on':''}" style="--lc:${x.col}"></b>`).join(''):''}}
+   setT('sAsh',fmt(c.v()));setT('sAshL',c.n);if(el._lc!==c.col){el._lc=c.col;el.style.setProperty('--lc',c.col)}el.classList.toggle('many',L.length>1);
+   const dk=L.length+':'+i;if(el.dataset.dk!==dk){el.dataset.dk=dk;setH('curDots',L.length>1?L.map((x,j)=>`<b class="${j===i?'on':''}" style="--lc:${x.col}"></b>`).join(''):'')}}
   const soulSeen=S.lives>1||S.dead||S.ash>0;
   /* the Soul tab also holds the altar, so it opens in life 1 once the altar would */
   const soulTab=soulSeen||!guideOn()||gTab('shrine');
-  $('ashStat').hidden=!soulSeen;
+  setHd('ashStat',!soulSeen);
   const newsInit=!S.seenTabs;if(newsInit)S.seenTabs={};
   if(vigilOpen()&&!S.vigilSeen){S.vigilSeen=1;if(!newsInit&&!S.dead&&!$('ask').classList.contains('show'))ask('Vigils are open','In the Soul tab you can now vow to live one life under a hard rule. Keep the vow and reach its goal, and its gift lasts forever.','Nothing changes until you choose one.','Show me','Later',()=>{tab='soul';for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab==='soul');built=''})}
-  for(const[id,show]of[['soul',soulTab],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);b.hidden=!show;if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
+  for(const[id,show]of[['soul',soulTab],['beyond',S.beyond],['bargain',bargainsOn()],['unbind',unbOpen()||(S.unbindings||0)>0||(S.consecrations||0)>0],['blood',consOpen()||(S.consecrations||0)>0],['augury',(S.bloodEver||0)>=AUG_BLOOD||!!S.augured],['apo',(S.omensEver||0)>=APO_OMENS||!!S.apos],['gw',(S.ichorEver||0)>=GW_ICHOR||!!S.gws],['home',S.realm!=='masks'&&!spires()]]){const b=document.querySelector(`[data-tab="${id}"]`);setHd(b,!show);if(show&&LAYER_NEWS[id]&&!S.seenTabs[id]&&!S.dead){S.seenTabs[id]=1;if(!newsInit&&!$('ask').classList.contains('show')){const [t2,b2]=LAYER_NEWS[id];ask(t2,b2,'Nothing changes until you choose it.','Show me','Later',()=>{tab=id;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-selected',x.dataset.tab===id);built=''})}}if(!show&&tab===id){tab='work';document.querySelector('[data-tab="work"]').setAttribute('aria-selected',true);built=''}}
   guideRender();
   const j=rec(S.job),s=rec(S.skill);
-  $('nJob').textContent=`${ALL[S.job].n}, Lv ${j.l}${rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2])?` + ${ALL[S.job2].n}`:''}`;$('nJobBar').style.width=(j.x/need(j.l)*100)+'%';
-  $('nSkill').textContent=`${ALL[S.skill].n}, Lv ${s.l}`;$('nSkillBar').style.width=(s.x/need(s.l)*100)+'%';
-  document.documentElement.dataset.realm=S.realm;
-  {const sp=spires();$('floorRow').hidden=!sp;if(sp)$('nFloor').textContent=`Floor ${floorNo()}, learning +${floorNo()*10}% (next floor at ${ALL[S.vowed||S.skill].n} ${(floorNo()+1)*8})`;}
-  {const v=S.realm==='vale';$('clockRow').hidden=!v;if(v)$('nClock').textContent=S.vmode!=='work'&&S.still>0?`Stopped while you study (${(S.still/365).toFixed(1)} years of stillness left)`:'Running while you work';}
-  $('nLodge').textContent=spires()?'A cell in the spire wall':S.realm==='masks'?'No roof. The Bazaar never sleeps':LODGE[S.lodge].n;
-  {const v=S.vigil&&VIGILS.find(x=>x.id===S.vigil);$('vigilRow').hidden=!v;if(v){$('nVigil').textContent=`${v.n}${vigilMet()?', goal reached':''}`;$('nVigil').title=`${v.r} Goal: ${v.g}`;$('vigilQuit').hidden=!S.vigilSnap||S.dead||vigilMet()}}
-  {const td=tide();$('tideRow').hidden=!td;if(td){const left=5-((age()-START_AGE)%5);$('nTide').textContent=`${td==='low'?'Low tide: skills learn ×3':'High tide: wages ×3'} (${S.realm==='ashen'?'turns':'ends'} in ${left<1?'under a year':Math.ceil(left)+(Math.ceil(left)===1?' year':' years')})`}}
-  $('lifeLine').textContent=`${S.cycle>1||S.beyond?`${realm().n}.`:''}${moon()?' A Blood Moon life: all learning and wages ×3.':''}${S.ordeal?` Under the ${ORDEALS.find(o=>o.id===S.ordeal).n}.`:''}${trialNow()?` Undertaking ${trialNow().n}.`:''}${S.stageNow?` ${STAGES.find(x=>x.id===S.stageNow).n} holds the work.`:''}${age()<(S.blessTo||0)?' The harvest is blessed.':''}${S.stayLeft>0?' The hour stands still.':''}${S.heresy?` ${HERESIES.find(x=>x.id===S.heresy).n} contests your heavens.`:''} ${S.completed&&S.voided?'The Great Work is finished. The First Sigil burns above the deep, and the soul may live on as long as it likes.':S.voided?'Each life is lent to you by the deep. When the ink closes over the well, it takes the soul back, and it remembers.':divine()?'Each life is one day beneath your own halo. When its light dims, the soul is called back, and it remembers.':cosmic()?'Each life is one turn of a world around its star. When the orbit closes, the soul is called back, and it remembers.':'Each life is a sigil drawn in witchfire. When its last line burns out, the soul is called back into flesh, and it remembers.'}`;
+  setT('nJob',`${ALL[S.job].n}, Lv ${j.l}${rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2])?` + ${ALL[S.job2].n}`:''}`);setW($('nJobBar'),(j.x/need(j.l)*100)+'%');
+  setT('nSkill',`${ALL[S.skill].n}, Lv ${s.l}`);setW($('nSkillBar'),(s.x/need(s.l)*100)+'%');
+  setD(document.documentElement.dataset,'realm',S.realm);
+  {const sp=spires();setHd('floorRow',!sp);if(sp)setT('nFloor',`Floor ${floorNo()}, learning +${floorNo()*10}% (next floor at ${ALL[S.vowed||S.skill].n} ${(floorNo()+1)*8})`);}
+  {const v=S.realm==='vale';setHd('clockRow',!v);if(v)setT('nClock',S.vmode!=='work'&&S.still>0?`Stopped while you study (${(S.still/365).toFixed(1)} years of stillness left)`:'Running while you work');}
+  setT('nLodge',spires()?'A cell in the spire wall':S.realm==='masks'?'No roof. The Bazaar never sleeps':LODGE[S.lodge].n);
+  {const v=S.vigil&&VIGILS.find(x=>x.id===S.vigil);setHd('vigilRow',!v);if(v){setT('nVigil',`${v.n}${vigilMet()?', goal reached':''}`);setA('nVigil','title',`${v.r} Goal: ${v.g}`);setHd('vigilQuit',!S.vigilSnap||S.dead||vigilMet())}}
+  {const td=tide();setHd('tideRow',!td);if(td){const left=5-((age()-START_AGE)%5);setT('nTide',`${td==='low'?'Low tide: skills learn ×3':'High tide: wages ×3'} (${S.realm==='ashen'?'turns':'ends'} in ${left<1?'under a year':Math.ceil(left)+(Math.ceil(left)===1?' year':' years')})`)}}
+  setT('lifeLine',`${S.cycle>1||S.beyond?`${realm().n}.`:''}${moon()?' A Blood Moon life: all learning and wages ×3.':''}${S.ordeal?` Under the ${ORDEALS.find(o=>o.id===S.ordeal).n}.`:''}${trialNow()?` Undertaking ${trialNow().n}.`:''}${S.stageNow?` ${STAGES.find(x=>x.id===S.stageNow).n} holds the work.`:''}${age()<(S.blessTo||0)?' The harvest is blessed.':''}${S.stayLeft>0?' The hour stands still.':''}${S.heresy?` ${HERESIES.find(x=>x.id===S.heresy).n} contests your heavens.`:''} ${S.completed&&S.voided?'The Great Work is finished. The First Sigil burns above the deep, and the soul may live on as long as it likes.':S.voided?'Each life is lent to you by the deep. When the ink closes over the well, it takes the soul back, and it remembers.':divine()?'Each life is one day beneath your own halo. When its light dims, the soul is called back, and it remembers.':cosmic()?'Each life is one turn of a world around its star. When the orbit closes, the soul is called back, and it remembers.':'Each life is a sigil drawn in witchfire. When its last line burns out, the soul is called back into flesh, and it remembers.'}`);
   {const a=ascP(),va=voidP(),vd=!!S.voided&&!S.voidPending&&!(va!=null&&va<.5),dv=!vd&&divine()&&!S.ascendPending&&!(a!=null&&a<.45),r=document.documentElement.dataset;
-   if(vd)r.void='1';else delete r.void;if(dv)r.divine='1';else delete r.divine;if(cosmic()&&!dv&&!vd)r.cosmic='1';else delete r.cosmic;}
+   setD(r,'void',vd?'1':null);setD(r,'divine',dv?'1':null);setD(r,'cosmic',cosmic()&&!dv&&!vd?'1':null);}
   for(const b of document.querySelectorAll('[data-speed]'))b.classList.toggle('q',S.paused||+b.dataset.speed!==S.speed);
-  const pb=$('pauseBtn');pb.textContent=S.paused?'Resume':'Pause';pb.classList.toggle('q',!S.paused);pb.setAttribute('aria-pressed',!!S.paused);
-  $('pause').textContent=S.paused?(S.voided?'Time is still. Even the deep waits.':divine()?'Time is still. Even the gods wait.':cosmic()?'Time is still. The heavens stop turning.':'Time is still. The sigil stops burning.'):owed>TPS*60?`Catching up on time away: ${Math.ceil(owed*quick()/365)} years to go.`:'';svg.classList.toggle('still',!!S.paused);
-  {const n=performance.now();if(n-candleT>=(S.voided||divine()||cosmic()?50:33)||built!==candleK){candleT=n;candleK=built;drawCandle()}}
+  const pb=$('pauseBtn');setT('pauseBtn',S.paused?'Resume':'Pause');pb.classList.toggle('q',!S.paused);setA('pauseBtn','aria-pressed',String(!!S.paused));
+  setT('pause',S.paused?(S.voided?'Time is still. Even the deep waits.':divine()?'Time is still. Even the gods wait.':cosmic()?'Time is still. The heavens stop turning.':'Time is still. The sigil stops burning.'):owed>TPS*60?`Catching up on time away: ${Math.ceil(owed*quick()/365)} years to go.`:'');svg.classList.toggle('still',!!S.paused);
+  {const n=performance.now(),busy=sigilBusy();if(n-candleT>=(busy?(S.voided||divine()||cosmic()?50:33):S.paused?500:100)||built!==candleK){candleT=n;candleK=built;drawCandle()}}
 }
 
-document.addEventListener('click',e=>{holding=false;
+document.addEventListener('click',e=>{holding=false;bump();
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='askOk'){const f=askFn;closeAsk();if(f)f();built='';render();save();return}
   if(t.id==='askNo'){closeAsk();return}

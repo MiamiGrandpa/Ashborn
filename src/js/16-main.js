@@ -12,7 +12,7 @@ function awayReport(){const b=awayBefore;awayBefore=null;if(!b||b.secs<120)retur
   if(S.dead)lines.push('Your sigil burned out while you were gone.');
   awayShow=[lines.join('\n'),`You were gone for ${awayTime(b.secs)}.`]}
 let acc=0,last=performance.now();
-function loop(now){
+function loop(now){bump();
   const dt=now-last;last=now;
   if(!S.paused){st().time=(st().time||0)+Math.min(1000,dt)/1000;acc+=Math.min(1000,dt)*TPS*S.speed/1000*quick();if(dt>1000)owed+=(dt-1000)*TPS/1000}
   {const k=stride();while(acc>=k&&!S.dead){tick(k);acc-=k}}

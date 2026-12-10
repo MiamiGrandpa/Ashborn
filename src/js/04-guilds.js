@@ -16,7 +16,7 @@ const owns=(i,r)=>deedW(i,r)!==undefined;
 const deedCost=i=>DEED_DAYS*LODGE[i].c;
 const workCost=i=>{const w=deedW(i)||0;return w>=3?Infinity:deedCost(i)*10**(w+1)};
 const lodgeOk=()=>S.realm!=='masks'&&!spires();
-const waystations=()=>['hearth','ashen','vale'].every(r=>LODGE.some((l,i)=>i&&owns(i,r)));
+const waystations=memo(()=>['hearth','ashen','vale'].every(r=>LODGE.some((l,i)=>i&&owns(i,r))));
 const sunkenKeep=()=>{if(!S.voided||!S.deeds)return {};const h=Object.entries(S.deeds).filter(([k,w])=>w>=3).sort((a,b)=>+b[0].split(':')[1]-+a[0].split(':')[1])[0];return h?{[h[0]]:3}:{}};
 const keepRanks=ids=>Object.fromEntries(Object.entries(S.guild||{}).filter(([k])=>ids.includes(k)));
 const CONJ_ANY=()=>litSet(sky()).size>0;

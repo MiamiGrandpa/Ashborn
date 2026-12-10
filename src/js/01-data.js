@@ -1,4 +1,9 @@
 const KEY='ashborn.v1', TPS=20, START_AGE=14;let ready=false,owed=0,owedDone=0;
+/* bonus memo: values that only change with the game state (bonuses, lifespan, the sky) are worked out once per epoch.
+   The epoch moves on (bump) every frame, every click, at each step of a tick, on every level-up and every note. */
+let EP=0;const bump=()=>{EP++};
+const memo=f=>{let e=-1,v;return()=>e===EP?v:(e=EP,v=f())};
+const memoId=f=>{let e=-1;const m=new Map();return id=>{if(e!==EP){e=EP;m.clear()}if(m.has(id))return m.get(id);const v=f(id);m.set(id,v);return v}};
 const JOBS=[
  {id:'kindler',t:'Hearth',n:'Ash Sifter',pay:2},
  {id:'burner',t:'Hearth',n:'Charnel Stoker',pay:7,req:{kindler:15}},
@@ -70,7 +75,7 @@ const vigilsAll=()=>VIGILS.every(v=>vig(v.id));
 const beyondReady=()=>open(ALL.archivist)&&treeWhole()&&vigilsAll();
 const vigilMet=()=>{const v=S.vigil;if(!v)return false;
   if(v==='steadfast')return !!S.vowJob&&lvl(S.vowJob)>=60;if(v==='quiet')return ashFor()>=500;if(v==='austere')return ashFor()>=200;if(v==='gutter')return JOBS.some(j=>lvl(j.id)>=50);return false};
-const lodgeM=()=>1+(LODGE[S.lodge].m*(1+.05*(deedW(S.lodge)||0)*(bl()&&lineT('hearth')?2:1))-1)*(vig('gutter')?1.1:1);
+const lodgeM=memo(()=>1+(LODGE[S.lodge].m*(1+.05*(deedW(S.lodge)||0)*(bl()&&lineT('hearth')?2:1))-1)*(vig('gutter')?1.1:1));
 const BRANCHES=[['roots','Bone'],['hands','Witchfire'],['purse','Tithe']];
 const RITES=[
  {id:'marrow',b:'roots',n:'Marrow Wax',d:'Aging slows 15% after age 50.',c:100},

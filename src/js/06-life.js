@@ -1,6 +1,6 @@
 function gain(bag,id,x){
   const r=bag[id]||(bag[id]={l:0,x:0});r.x+=x;
-  while(r.x>=need(r.l)){r.x-=need(r.l);r.l++;if(r.l%10===0)note(`${ALL[id].n} reached level ${r.l}.`)}
+  while(r.x>=need(r.l)){r.x-=need(r.l);r.l++;bump();if(r.l%10===0)note(`${ALL[id].n} reached level ${r.l}.`)}
 }
 function autoPick(){
   if(S.dead)return;
@@ -38,7 +38,7 @@ function hearthBuy(){
   if(top>h&&S.coins>=HEARTHSTONE){S.coins-=HEARTHSTONE;S.hearthAt[S.realm]=top;note(`The Hearthstone is set in ${LODGE[top].n.toLowerCase()}.`)}
   if(top>S.lodge)S.lodge=top}
 function tick(k=1){
-  if(S.dead)return;
+  if(S.dead)return;bump();
   if(vow('gutter')&&S.lodge){S.lodge=0;note('The Vigil of the Gutter holds you: back to the cold gutter.')}
   if(spires()){if(!S.vowed&&age()>=START_AGE+1){S.vowed=S.skill;S.vowPref=S.skill;note(`Took a vow of ${ALL[S.skill].n}. Only it can grow in this life.`)}if(S.vowed)S.skill=S.vowed}
   const vale=S.realm==='vale',stilled=vale&&S.vmode!=='work'&&S.still>0;S.tk=(S.tk||0)+1;
@@ -47,6 +47,7 @@ function tick(k=1){
   if(!S.grLit&&conj('sigil')){S.grLit=1;note('The Great Return is lit: this life gains 20 years.')}
   if(S.domain)S.worT=(S.worT||0)+k/(TPS*quick());
   if(S.divine){const dt=k/(TPS*quick());S.holyT=(S.holyT||0)+dt;S.faith=(S.faith||0)+faithRate()*dt/3600;if(S.litany&&S.litOn&&rit())for(const m of MIRACLES)if(S.litOn[m.id])cast(m.id)}
+  bump();  /* the day moved on and miracles may have been cast */
   if(vow('steadfast')){if(!S.vowJob&&age()>=START_AGE+1){S.vowJob=S.job;note(`Vigil of the Single Trade: you are bound to ${ALL[S.job].n} for this life.`)}if(S.vowJob)S.job=S.vowJob}
   const closed=vow('quiet')&&age()>=30;
   const jx=stilled?0:jobXp(S.job)*k,sx=closed||(vale&&!stilled&&S.still>0)?0:skillXp(S.skill)*(stilled?2:1)*k,two=!stilled&&rite('coven')&&S.job2&&S.job2!==S.job&&open(ALL[S.job2]);
@@ -56,11 +57,11 @@ function tick(k=1){
   if(rite('overspill')&&!spires()&&!closed){const w=SKILLS.filter(open).reduce((a,b)=>lvl(b.id)<lvl(a.id)?b:a);gain(S.skills,w.id,(jx+sx)*.1)}
   if(!stilled){const gm=spires()?0:JOBS.filter(j=>j.id!==S.job&&!(two&&j.id===S.job2)&&grank(j.id)>=4&&open(j)).reduce((a,j)=>Math.max(a,.25*wage(j.id)),0);const w=((two?.6*(wage(S.job)+wage(S.job2)):wage(S.job))+gm)*k;S.coins+=w-rent(S.lodge)*k;S.lifeWages=(S.lifeWages||0)+w;S.stats&&(S.stats.marks=(S.stats.marks||0)+w)}S.peak=Math.max(S.peak||0,S.coins);
   if(cov('reversal')&&!S.reversed&&age()>=80&&lifespan()>80){S.reversed=true;S.day=(60-START_AGE)*365;note('Covenant of Reversal: the years run backwards. You are 60 again.')}
-  if(S.tk%10===0)autoPick();
+  bump();if(S.tk%10===0){autoPick();bump()}
   if(S.coins<0){S.coins=0;note(`Could not pay for ${LODGE[S.lodge].n.toLowerCase()}. Back to the gutter.`);S.lodge=0}
-  if(age()>=lifespan()){if(rite('second')&&!S.secondUsed){S.secondUsed=true;S.day-=365*5;note('Second Tracing: the sigil is drawn again. Five more years.')}else die()}
+  bump();if(age()>=lifespan()){if(rite('second')&&!S.secondUsed){S.secondUsed=true;S.day-=365*5;note('Second Tracing: the sigil is drawn again. Five more years.')}else die()}
 }
-function die(){
+function die(){bump();
   stAdd('years',age()-START_AGE);if((S.consAug||0)>0){S.gen=(S.gen||0)+1;S.genMax=Math.max(S.genMax||0,S.gen);S.heirs=rollHeirs();S.heirPick=autoHeir();if(S.curse){S.curseGen=(S.curseGen||0)+1;if(S.curseGen>=CURSE_GENS){const c=CURSES.find(x=>x.id===S.curse);S.broken=S.broken||{};S.broken[c.id]=1;S.curse=null;stAdd('cursesBroken');note(`The curse of ${c.n} is broken after ${CURSE_GENS} generations. ${c.b}`)}}}if(S.relic)S.relicLv=lvl(S.relic);stAdd('ashMade',ashFor());
   if(S.vigil){const v=VIGILS.find(x=>x.id===S.vigil),ok=vigilMet(),first=ok&&!vig(v.id);if(ok){S.vigils=S.vigils||{};S.vigils[v.id]=1;stAdd('vigils')}note(ok?`${v.n} kept.${first?' '+v.e:''}`:`${v.n} broken: the goal was not reached.`);S.vigilDone=S.vigil;S.vigil=null;S.vigilSnap=null}
   if(S.trialNow){const t=trialNow(),ok=t.test(calendar(trialLay(t),age()));if(ok&&!trialDone(t.id)){S.trials=S.trials||{};S.trials[t.id]=1;stAdd('trials')}note(ok?`${t.n} solved. ${t.r}`:`${t.n} failed: ${t.goal.replace(/\.$/,'').toLowerCase()} did not come to pass.`);S.trialNow=null}
@@ -82,7 +83,7 @@ function die(){
   if(S.loom.auto&&S.autoOn!==false&&!S.transNext)return reborn();
   showDeath();
 }
-function reborn(){
+function reborn(){bump();
   const gained=ashFor(),peak=S.peak||0,rr=dr(),wages=S.lifeWages||0;stAdd('rite_'+rr);
   for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))S.past[k]=Math.max(S.past[k]||0,r.l);
   if(!ord('ashless'))S.ash+=gained;S.cycleAsh=(S.cycleAsh||0)+gained;S.lives++;S.cycleLives=(S.cycleLives||0)+1;
@@ -96,7 +97,7 @@ function reborn(){
   note(rr==='burial'?`Buried in the grave soil and called back into flesh, carrying ${gained} new ash. Echoes ring 30% stronger this life.`:rr==='offering'?`Given to the altar and called back into flesh with ${cashT(wages*.1)}, carrying ${gained} new ash.`:`Burned on the pyre and called back into flesh, carrying ${gained} new ash.`);
   closeDeath();
 }
-function startLife(){
+function startLife(){bump();
   applyHeir();
   {const n=relicR('masks');if(n){const want=[...new Set([...(S.marked||[]),'borrowed','glib','credit'])].filter(id=>BARGAINS.some(b=>b.id===id));let k=0;for(const id of want){if(k>=n)break;if(!bargain(id)){S.bargains[id]=1;k++}}}}
   S.vigil=S.vigilNext||null;S.vigilNext=null;S.vigilSnap=null;if(S.vigil)note(`${VIGILS.find(x=>x.id===S.vigil).n} begins: ${VIGILS.find(x=>x.id===S.vigil).r}`);
@@ -110,7 +111,7 @@ function startLife(){
   if(spires()&&S.vowPref)S.skill=S.vowPref;
   if(!spires())for(const j of JOBS)if(grank(j.id)>=3&&avail(j)){const r=S.jobs[j.id]||(S.jobs[j.id]={l:0,x:0});r.l=Math.max(r.l,10)}
   {const h=S.hearthAt&&S.hearthAt[S.realm];if(h&&owns(h)&&lodgeOk()&&!vow('gutter')&&h>S.lodge)S.lodge=h}
-  S.vigilSnap=vigilSnapTake();
+  bump();S.vigilSnap=vigilSnapTake();
 }
 /* Vigils: the one exception to 'no ending a life early'. Abandoning restores the life exactly as it was born
    (everything earned since is lost), minus the vow. The book, stats and player settings stay as they are now. */

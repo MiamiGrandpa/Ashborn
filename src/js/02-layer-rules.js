@@ -1,5 +1,5 @@
 /* time bends to the soul: Star Trials, the rank of your Domain, the Lord of Hours and the Great Work speed every life */
-const godSpeed=()=>1.15**Object.keys(S.trials||{}).length*(isGod(S.domain)?1.25**Math.min(4,drank(S.domain)):1)*(S.voided?2+.5*stagesDone():1)*(age()<(S.lordTo||0)?5:1);
+const godSpeed=memo(()=>1.15**Object.keys(S.trials||{}).length*(isGod(S.domain)?1.25**Math.min(4,drank(S.domain)):1)*(S.voided?2+.5*stagesDone():1)*(age()<(S.lordTo||0)?5:1));
 const omenKinds=()=>OMENS.filter(o=>o.id!=='lantern'||trialDone('dusk'));
 const trialLay=t=>{S.trialLays=S.trialLays||{};let l=S.trialLays[t.id];if(!l||l.length!==9){l=Array(9).fill(null);S.trialLays[t.id]=l}for(const[i,k]of Object.entries(t.fix))l[i]=k;return l};
 const trialLeft=(t,k)=>(t.give[k]||0)-trialLay(t).filter((x,i)=>x===k&&!(i in t.fix)).length;
@@ -20,7 +20,7 @@ const litSetC=new WeakMap();
 const litSet=s=>{let v=litSetC.get(s);if(!v){v=new Set(OMENS.map(o=>o.id).filter(k=>litIn(s,k)));litSetC.set(s,v)}return v};
 const trialNow=()=>S.trialNow?TRIALS.find(t=>t.id===S.trialNow):null;
 let skyC={k:''};
-const sky=()=>{const t=trialNow(),o=t?trialLay(t):orr(),st=stepAt(age()),k=st+'|'+o.join();if(skyC.k!==k)skyC={k,v:skyOf(o,st)};return skyC.v};
+const sky=memo(()=>{const t=trialNow(),o=t?trialLay(t):orr(),st=stepAt(age()),k=st+'|'+o.join();if(skyC.k!==k)skyC={k,v:skyOf(o,st)};return skyC.v});
 /* which Conjunctions are lit at each turn of a life with this sky */
 const calendar=(home,upTo)=>{const L=[];for(let s=0;s<=stepAt(upTo);s++)L.push(litSet(skyOf(home,s)));return L};
 const DOMAINS=[
@@ -97,7 +97,7 @@ const mirOk=m=>!S.dead&&!mirLeft(m)&&(S.faith||0)>=mirCost(m)&&(m.id!=='saint'||
 function cast(id){const m=MIRACLES.find(x=>x.id===id);if(!m||!mirOk(m))return false;S.faith-=mirCost(m);S.mirCd=S.mirCd||{};S.mirCd[id]=(S.holyT||0)+m.cd*(lesser('thief')?.7:1);
   if(id==='harvest')S.blessTo=age()+10;if(id==='stay')S.stayLeft=5*365;if(id==='saint')S.saint=1;if(id==='kindle')S.kindled=1;if(id==='lord')S.lordTo=age()+10;stAdd('miracles');return true}
 const wsh=id=>1+worship(id);
-const omenN=k=>sky().filter(x=>x===k).length;
+const omenN=memoId(k=>sky().filter(x=>x===k).length);
 let conjC={s:null,m:{}};
 const conj=k=>{const s=sky();if(conjC.s!==s)conjC={s,m:{}};return conjC.m[k]??=litIn(s,k)};
 const cosmic=()=>!!S.augured;
