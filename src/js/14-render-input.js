@@ -17,8 +17,9 @@ function morphKids(a,b){const an=[...a.childNodes],bn=[...b.childNodes];
     if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType===1&&x.id!==y.id)){a.replaceChild(y,x);continue}
     if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}
     if(x===document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(x.nodeName))continue;
-    for(const at of [...x.attributes])if(!y.hasAttribute(at.name)&&!(at.name==='style'&&x.dataset.bar!==undefined))x.removeAttribute(at.name);
+    for(const at of [...x.attributes])if(!y.hasAttribute(at.name)&&at.name!=='open'&&!(at.name==='style'&&x.dataset.bar!==undefined))x.removeAttribute(at.name);
     for(const at of y.attributes)if(x.getAttribute(at.name)!==at.value&&!(at.name==='style'&&x.dataset.bar!==undefined))x.setAttribute(at.name,at.value);
+    if(x===glowEl&&!x.classList.contains('glow'))x.classList.add('glow');
     if(x.nodeName==='INPUT'&&x.value!==(y.getAttribute('value')||'')&&y.hasAttribute('value'))x.value=y.getAttribute('value');
     if(x.id==='tlines')continue;if(x.nodeName==='svg'||x.nodeName==='CANVAS'){if(x.outerHTML!==y.outerHTML)a.replaceChild(y,x);continue}
     morphKids(x,y)}

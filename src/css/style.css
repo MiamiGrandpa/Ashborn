@@ -106,6 +106,8 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .track h3{font-size:19px;margin:0 0 8px}
 .track p.note{margin:0 0 8px;color:var(--soft);font-size:14px}
+.track details.more{margin:0 0 10px}.track details.more summary{cursor:pointer;color:var(--ghost);font-size:14px;margin:0 0 8px}.track details.more[open] summary{margin-bottom:8px}
+.coinlost{margin:4px 0 12px;padding:8px 12px;border-left:3px solid var(--ember);color:var(--ink);font-size:15px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;color:var(--ink);font:15px Figtree,sans-serif;cursor:pointer;min-height:44px}
 @media(hover:hover){.item:hover{border-color:var(--ember)}}
 .item.on{border-color:var(--ember);box-shadow:inset 4px 0 0 var(--ember)}
