@@ -36,6 +36,7 @@ const sigilBusy=()=>!!(S.shatterPending||S.ascendPending||S.voidPending||S.endMo
 function render(){bump();
   const k=structKey();
   if(k!==built){const fresh=built==='';built=k;if(panel.dataset.t!==tab)panel.dataset.t=tab;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
+  if(tab==='beyond'&&$('toSigil'))setT('toSigil',toSigilText());
   for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);setW(b,(r.x/need(r.l)*100).toFixed(1)+'%')}
   setT('sAge',String(Math.floor(age())));setT('sLife',`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`);
   const net=wage(S.job)-rent(S.lodge);

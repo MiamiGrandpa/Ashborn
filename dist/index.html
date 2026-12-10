@@ -808,6 +808,11 @@ const upCost=u=>Math.ceil(u.b*u.g**up(u.id));
 const ashFor=()=>{const t=Object.values(S.jobs).concat(spires()?[]:Object.values(S.skills)).reduce((a,r)=>a+r.l,0)+(PATH_ASH-1)*JOBS.filter(j=>j.t==='Rite').reduce((a,j)=>a+lvl(j.id),0)+(spires()?lvl(S.vowed||S.skill)*6:0);return Math.floor((t/50)**((rite('thirdeye')?2.05:2)+(tm('calcined')?.2:0))*(1+offerBonus())*(bargain('credit')?1.5:1)*ordG('forget')*(gift('grave')?1.1:1)*(gift('twins')?1.75:1)*1.5**omenN('grave')*(conj('grave')?5:1)*(cov('return')&&S.dead&&S.beatBest?1.1:1)*wsh('grave')*(dr()==='pyre'?1.25:1)*(1+.08*lineT('ashen'))*(S.kindled?3:1)*(lesser('iron')?2:1))};
 const offerCost=()=>Math.ceil(250*1.45**(S.offer||0)*(rite('ferryman')?.8:1));
 const offerBonus=()=>(S.offer||0)*(vig('austere')?.045:.04);
+// ash still to earn this cycle (beyond this life's ash so far) before crossing would pay one more sigil
+const ashToSigil=()=>{const base=S.dead?0:ashFor(),n=threadsFor(base);let lo=base,hi=base*2+1000,k=0;
+  while(threadsFor(hi)<=n){if(++k>200)return Infinity;hi*=2}
+  for(let i=0;i<50;i++){const m=(lo+hi)/2;if(threadsFor(m)>n)hi=m;else lo=m}return Math.max(1,Math.ceil(hi-base))};
+const toSigilText=()=>{const a=ashToSigil();return a===Infinity?'—':fmt(a)};
 const threadsFor=(extra=0)=>Math.floor(((S.cycleAsh+extra)/1000)**(tm('sharpened')?.6:.5)*ordG('ashless')*realm().m*1.25**omenN('grim')*qx());
 const loomCost=()=>Math.ceil((cov("scribe")||conj('grim')?1.6:2)**LOOM.filter(l=>!l.a&&S.loom[l.id]).length);
 const weaveCost=l=>l.a?l.c:loomCost();
@@ -1516,7 +1521,7 @@ function panelHtml(){
     if(!S.beyond)return `<div class="track"><h3>Beyond the veil</h3><p class="note">Something waits past the last door of the Ossuary. In one life, be Keeper of Lives with the Ash Tree whole and every Vigil kept to see it.</p></div>`;
     return `<div class="grid"><div class="track"><h3>Crossing the Veil</h3>
     <p class="note">At a death, cross into another world for sigils. You lose ash, ash rites, echoes and untempered guild ranks. Sigils last forever, and each one ever earned gives +20% learning.</p>
-    <div class="stats"><div class="stat"><b>${S.threads}</b><span>sigils</span></div><div class="stat"><b>${threadsFor(S.dead?0:ashFor())}</b><span>sigils if you cross at this death</span></div><div class="stat"><b>${fmt(S.cycleAsh||0)}</b><span>ash earned this cycle</span></div></div>
+    <div class="stats"><div class="stat"><b>${S.threads}</b><span>sigils</span></div><div class="stat"><b>${threadsFor(S.dead?0:ashFor())}</b><span>sigils if you cross at this death</span></div>${ord('orphan')||ord('ashless')?`<div class="stat"><b>${fmt(S.cycleAsh||0)}</b><span>ash earned this cycle</span></div>`:`<div class="stat"><b id="toSigil">${toSigilText()}</b><span>more ash this cycle for the next sigil</span></div>`}</div>
     <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
     <button class="btn${S.transNext?'':' q'}" data-tnext="1">${S.transNext?'Will stop at next death to cross the veil':'Stop at next death to cross the veil'}</button></p>
     <h3 style="margin-top:18px">Planes</h3><p class="note">You walk <b>${realm().n.replace(/^The /,'the ')}</b>, cycle ${S.cycle}. Each world has three ranks; rank 1 (mastery) means crossing out with 2+ sigils. Each world's Relic grows with its rank. Carry ${CARRY}; changes apply at your next crossing.</p>
@@ -1724,6 +1729,7 @@ const sigilBusy=()=>!!(S.shatterPending||S.ascendPending||S.voidPending||S.endMo
 function render(){bump();
   const k=structKey();
   if(k!==built){const fresh=built==='';built=k;if(panel.dataset.t!==tab)panel.dataset.t=tab;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
+  if(tab==='beyond'&&$('toSigil'))setT('toSigil',toSigilText());
   for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);setW(b,(r.x/need(r.l)*100).toFixed(1)+'%')}
   setT('sAge',String(Math.floor(age())));setT('sLife',`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`);
   const net=wage(S.job)-rent(S.lodge);

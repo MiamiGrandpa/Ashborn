@@ -13,6 +13,11 @@ const upCost=u=>Math.ceil(u.b*u.g**up(u.id));
 const ashFor=()=>{const t=Object.values(S.jobs).concat(spires()?[]:Object.values(S.skills)).reduce((a,r)=>a+r.l,0)+(PATH_ASH-1)*JOBS.filter(j=>j.t==='Rite').reduce((a,j)=>a+lvl(j.id),0)+(spires()?lvl(S.vowed||S.skill)*6:0);return Math.floor((t/50)**((rite('thirdeye')?2.05:2)+(tm('calcined')?.2:0))*(1+offerBonus())*(bargain('credit')?1.5:1)*ordG('forget')*(gift('grave')?1.1:1)*(gift('twins')?1.75:1)*1.5**omenN('grave')*(conj('grave')?5:1)*(cov('return')&&S.dead&&S.beatBest?1.1:1)*wsh('grave')*(dr()==='pyre'?1.25:1)*(1+.08*lineT('ashen'))*(S.kindled?3:1)*(lesser('iron')?2:1))};
 const offerCost=()=>Math.ceil(250*1.45**(S.offer||0)*(rite('ferryman')?.8:1));
 const offerBonus=()=>(S.offer||0)*(vig('austere')?.045:.04);
+// ash still to earn this cycle (beyond this life's ash so far) before crossing would pay one more sigil
+const ashToSigil=()=>{const base=S.dead?0:ashFor(),n=threadsFor(base);let lo=base,hi=base*2+1000,k=0;
+  while(threadsFor(hi)<=n){if(++k>200)return Infinity;hi*=2}
+  for(let i=0;i<50;i++){const m=(lo+hi)/2;if(threadsFor(m)>n)hi=m;else lo=m}return Math.max(1,Math.ceil(hi-base))};
+const toSigilText=()=>{const a=ashToSigil();return a===Infinity?'—':fmt(a)};
 const threadsFor=(extra=0)=>Math.floor(((S.cycleAsh+extra)/1000)**(tm('sharpened')?.6:.5)*ordG('ashless')*realm().m*1.25**omenN('grim')*qx());
 const loomCost=()=>Math.ceil((cov("scribe")||conj('grim')?1.6:2)**LOOM.filter(l=>!l.a&&S.loom[l.id]).length);
 const weaveCost=l=>l.a?l.c:loomCost();
