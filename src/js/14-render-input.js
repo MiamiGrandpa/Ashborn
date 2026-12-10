@@ -159,7 +159,7 @@ document.addEventListener('click',e=>{holding=false;bump();
   else if(d.cradle){if(!S.cradle&&(S.blood||0)>=1){S.blood-=1;S.cradle=true;note('Bought the Ritual of the Cradle.')}}
   else if(d.fav)S.favTrait=S.favTrait===d.fav?null:d.fav;
   else if(d.curse){if(!S.curse&&bl()&&!broken(d.curse)&&!S.curseLine){S.curse=d.curse;S.curseGen=0;S.curseLine=true;note(`The House of ${S.house||'Vey'} takes on the curse of ${CURSES.find(x=>x.id===d.curse).n}.`)}}
-  else if(d.drite){S.deathRite=d.drite;if(S.dead){showDeath();save();return}}
+  else if(d.drite){S.deathRite=d.drite;S.bierRite=null;bump();if(S.dead){showDeath();save();return}}
   else if(d.vigilquit){const v=VIGILS.find(x=>x.id===S.vigil);if(v)ask('Abandon the vigil?',`${v.n} ends now, and this life starts again from birth without it. Everything earned since this life began is lost, so nothing carries over from this attempt.`,'','Abandon and restart','Keep the vow',()=>{abandonVigil();save();render()})}
   else if(d.vigilgo){const v=VIGILS.find(x=>x.id===d.vigilgo);ask(`Begin ${v.n}?`,`This life starts again from birth under the vow, and everything earned since it began is lost. ${v.r} Goal: ${v.g}`,S.vigil?'Your current Vigil ends without its gift.':'You can abandon it later from the life panel.','Begin from birth','Not now',()=>{beginVigil(v.id);save();render()})}
   else if(t.closest&&t.closest('#ashStat')){const L=curList();if(L.length>1){const i=Math.max(0,L.findIndex(c=>c.id===S.curPick));S.curPick=L[(i+1)%L.length].id;save()}}

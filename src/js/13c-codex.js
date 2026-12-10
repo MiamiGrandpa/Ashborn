@@ -9,7 +9,7 @@ const CODEX=[
  {id:'coin',g:'Life',n:'Coin',on:()=>true,t:'Copper, silver, gold, platinum. Each is worth 100 of the one before.'},
  {id:'ash',g:'Soul',n:'Ash',c:'#57e389',on:()=>S.lives>1||S.ash>0||S.dead,t:`Each life leaves ash. More levels, more ash. Offerings at the black altar add ${vig('austere')?'4.5':'4'}% each.`,k:()=>[['Ash held',fmt(S.ash)],['If you died now',fmt(ashFor())]]},
  {id:'echo',g:'Soul',n:'Echoes',c:'#57e389',on:()=>S.lives>1,t:'Every level reached in a past life makes that job or skill learn 8% faster.'},
- {id:'rites',g:'Soul',n:'Death rites',c:'#57e389',on:()=>S.lives>1,t:'Pick one at each death. Pyre: more ash. Burial: stronger echoes. Offering: a head start in coin.'},
+ {id:'rites',g:'Soul',n:'Death rites',c:'#57e389',on:()=>S.lives>1,t:'Pick one at each death. Pyre: more ash. Burial: stronger echoes. Offering: a head start in coin.',k:()=>[['Your rite',DEATH_RITES.find(r=>r.id===(S.deathRite||'pyre')).n],...(S.loom.bier?[['Ritual of the Bier',S.autoRite!==false?'Pyre at a crossing, a layer reset or an ash Vigil; Burial before a level Vigil':'Stilled']]:[])]},
  {id:'tree',g:'Soul',n:'Ash Tree',c:'#57e389',on:()=>S.lives>1,t:'Spend ash on roots and three branches. Bone for life, Witchfire for learning, Tithe for coin.'},
  {id:'vigil',g:'Soul',n:'Vigils',c:'#57e389',on:()=>vigilOpen(),t:'Live one life under a hard rule. Keep it and its gift lasts forever. Leaving restarts the life.'},
  {id:'guild',g:'Soul',n:'Guilds and Deeds',c:'#57e389',on:()=>S.lives>1,t:'Guild ranks raise a job’s wage and outlast death. A deed ends a home’s rent, and Works on it add learning.'},

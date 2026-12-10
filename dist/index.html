@@ -449,7 +449,7 @@ const DEATH_RITES=[
  {id:'burial',n:'Burial',d:'Laid in the grave soil. In your next life, every echo is 30% stronger.'},
  {id:'pyre',n:'Pyre',d:'Burned to the bone. This life gives 25% more ash.'},
  {id:'offering',n:'Offering',d:'Given to the altar. Your next life starts with coin equal to a tenth of this life’s wages.'}];
-const dr=()=>S.deathRite||'pyre';
+const dr=()=>S.bierRite||S.deathRite||'pyre';
 const VIGILS=[
  {id:'steadfast',n:'Vigil of the Single Trade',r:'The job you hold at 15 is the only one you may work this life.',g:'Reach level 60 in it.',e:'All job learning ×1.1 forever.'},
  {id:'quiet',n:'Vigil of the Closed Book',r:'No skill can grow after age 30.',g:'Gather 500 ash from this life.',e:'All skill learning ×1.1 forever.'},
@@ -519,6 +519,7 @@ const LOOM=[
  {id:'familiar',n:'Ritual of the Familiar',d:'Needs The Coven Within. A familiar works the best open job on a Mortal path neither of your jobs is on, at 25% pay and learning, so that path’s bonus counts too.',a:1,c:3,f:'autoFam'},
  {id:'home',n:'Ritual of the Hearth',d:'Moves you to the best home you can afford, buys deeds and Works when you have the coin, and sets the Hearthstone.',a:1,c:1,f:'autoHome'},
  {id:'auto',n:'Ritual of Return',d:'Return to the flesh automatically when a life ends.',a:1,c:1,f:'autoOn'},
+ {id:'bier',n:'Ritual of the Bier',d:'Chooses the death rite for you: Pyre when the death crosses the veil or resets a layer, or a Vigil needs ash; Burial before a Vigil that needs levels; otherwise the rite you chose.',a:1,c:1,f:'autoRite'},
  {id:'study',n:'Ritual of Study',d:'A familiar chooses your studies: it picks the skill your next unlock needs, or else your weakest skill.',a:1,c:2,f:'autoStudy'},
  {id:'offer',n:'Ritual of Offering',d:'Burns spare coin on the altar but keeps two months’ rent. In your last year it burns everything.',a:1,c:2,f:'autoOffer'},
  {id:'market',n:'Ritual of the Market',d:'Strikes your marked Bargains as each life begins; once the Bazaar is mastered, pays coin for one anywhere.',a:1,c:2,f:'autoBargain'},
@@ -910,6 +911,7 @@ function tick(k=1){
   bump();if(age()>=lifespan()){if(rite('second')&&!S.secondUsed){S.secondUsed=true;S.day-=365*5;note('Second Tracing: the sigil is drawn again. Five more years.')}else die()}
 }
 function die(){bump();
+  S.bierRite=null;if(S.loom.bier&&S.autoRite!==false&&rit()){S.bierRite=bierPick();bump();if(S.bierRite&&S.bierRite!==(S.deathRite||'pyre'))note(`The Ritual of the Bier lays the body on the ${S.bierRite==='pyre'?'pyre':'grave soil'} this time.`)}
   stAdd('years',age()-START_AGE);if((S.consAug||0)>0){S.gen=(S.gen||0)+1;S.genMax=Math.max(S.genMax||0,S.gen);S.heirs=rollHeirs();S.heirPick=autoHeir();if(S.curse){S.curseGen=(S.curseGen||0)+1;if(S.curseGen>=CURSE_GENS){const c=CURSES.find(x=>x.id===S.curse);S.broken=S.broken||{};S.broken[c.id]=1;S.curse=null;stAdd('cursesBroken');note(`The curse of ${c.n} is broken after ${CURSE_GENS} generations. ${c.b}`)}}}if(S.relic)S.relicLv=lvl(S.relic);stAdd('ashMade',ashFor());
   if(S.vigil){const v=VIGILS.find(x=>x.id===S.vigil),ok=vigilMet(),first=ok&&!vig(v.id);if(ok){S.vigils=S.vigils||{};S.vigils[v.id]=1;stAdd('vigils')}note(ok?`${v.n} kept.${first?' '+v.e:''}`:`${v.n} broken: the goal was not reached.`);S.vigilDone=S.vigil;S.vigil=null;S.vigilSnap=null}
   if(S.trialNow){const t=trialNow(),ok=t.test(calendar(trialLay(t),age()));if(ok&&!trialDone(t.id)){S.trials=S.trials||{};S.trials[t.id]=1;stAdd('trials')}note(ok?`${t.n} solved. ${t.r}`:`${t.n} failed: ${t.goal.replace(/\.$/,'').toLowerCase()} did not come to pass.`);S.trialNow=null}
@@ -917,20 +919,27 @@ function die(){bump();
   S.dead=true;S.beatBest=S.best>0&&age()>S.best;S.best=Math.max(S.best,age());S.lastLodge=S.lodge;
   note(`Died at ${Math.floor(age())} as ${/^[AEIOU]/.test(ALL[S.job].n)?'an':'a'} ${ALL[S.job].n}.`);
   if(!S.beyond&&beyondReady()){S.beyond=true;note('As Keeper of Lives, with the Ash Tree whole and every Vigil kept, you see the thin places between worlds. The Beyond tab is open.')}
-  // a reset the player asked for comes first, highest layer first; then the rituals, highest layer first
-  if(S.gwNext&&gwOpen())return greatWork();
-  if(S.apoNext&&apoOpen())return apotheosize();
-  if(S.augNext&&augOpen())return augur();
-  if(S.consNext&&consOpen()&&bloodFor()>=1)return consecrate();
-  if(S.unbindNext&&unbOpen())return unbind();
-  if(rit()&&S.apoRitual&&S.autoApo!==false&&apoOpen()&&ichorFor()>=Math.max(S.apoAt||3,S.stageNow?stageIchor():0))return apotheosize();
-  if(rit()&&S.augRitual&&S.autoAug!==false&&augOpen()&&omensFor()>=(S.augAt||3))return augur();
-  if(rit()&&S.consRitual&&S.autoCons!==false&&consOpen()&&bloodFor()>=(S.consAt||3))return consecrate();
-  if(rit()&&S.unbRitual&&S.autoUnb!==false&&unbOpen()&&!S.ordeal&&secretsFor(threadsFor(ashFor()))>=(S.unbAt||3))return unbind();
-  if(rit()&&!S.transNext&&S.veil&&S.autoVeil!==false&&(!S.ordeal||ord('lastname'))&&threadsFor(ashFor())>=(S.veilAt||3))return transmigrate();
+  {const r=resetDue();if(r)return r()}
   if(S.loom.auto&&S.autoOn!==false&&!S.transNext)return reborn();
   showDeath();
 }
+// the reset this death will run, or null: a reset the player asked for comes first, highest layer first; then the rituals, highest layer first
+function resetDue(){
+  if(S.gwNext&&gwOpen())return greatWork;
+  if(S.apoNext&&apoOpen())return apotheosize;
+  if(S.augNext&&augOpen())return augur;
+  if(S.consNext&&consOpen()&&bloodFor()>=1)return consecrate;
+  if(S.unbindNext&&unbOpen())return unbind;
+  if(rit()&&S.apoRitual&&S.autoApo!==false&&apoOpen()&&ichorFor()>=Math.max(S.apoAt||3,S.stageNow?stageIchor():0))return apotheosize;
+  if(rit()&&S.augRitual&&S.autoAug!==false&&augOpen()&&omensFor()>=(S.augAt||3))return augur;
+  if(rit()&&S.consRitual&&S.autoCons!==false&&consOpen()&&bloodFor()>=(S.consAt||3))return consecrate;
+  if(rit()&&S.unbRitual&&S.autoUnb!==false&&unbOpen()&&!S.ordeal&&secretsFor(threadsFor(ashFor()))>=(S.unbAt||3))return unbind;
+  if(rit()&&!S.transNext&&S.veil&&S.autoVeil!==false&&(!S.ordeal||ord('lastname'))&&threadsFor(ashFor())>=(S.veilAt||3))return transmigrate;
+  return null}
+// Ritual of the Bier: Pyre when ash is all that carries (a crossing or layer reset, or a Vigil with an ash goal), Burial before a Vigil with a level goal, else the player's rite
+function bierPick(){
+  S.bierRite='pyre';bump();if(['quiet','austere'].includes(S.vigil)||S.transNext||resetDue())return 'pyre';
+  S.bierRite=null;bump();return ['steadfast','gutter'].includes(S.vigilNext)?'burial':null}
 function reborn(){bump();
   const gained=ashFor(),peak=S.peak||0,rr=dr(),wages=S.lifeWages||0;stAdd('rite_'+rr);
   for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))S.past[k]=Math.max(S.past[k]||0,r.l);
@@ -945,7 +954,7 @@ function reborn(){bump();
   note(rr==='burial'?`Buried in the grave soil and called back into flesh, carrying ${gained} new ash. Echoes ring 30% stronger this life.`:rr==='offering'?`Given to the altar and called back into flesh with ${cashT(wages*.1)}, carrying ${gained} new ash.`:`Burned on the pyre and called back into flesh, carrying ${gained} new ash.`);
   closeDeath();
 }
-function startLife(){bump();
+function startLife(){bump();S.bierRite=null;
   applyHeir();
   {const n=relicR('masks');if(n){const want=[...new Set([...(S.marked||[]),'borrowed','glib','credit'])].filter(id=>BARGAINS.some(b=>b.id===id));let k=0;for(const id of want){if(k>=n)break;if(!bargain(id)){S.bargains[id]=1;k++}}}}
   S.vigil=S.vigilNext||null;S.vigilNext=null;S.vigilSnap=null;if(S.vigil)note(`${VIGILS.find(x=>x.id===S.vigil).n} begins: ${VIGILS.find(x=>x.id===S.vigil).r}`);
@@ -1101,7 +1110,7 @@ function showDeath(){
   document.getElementById('dBody').textContent=`This life ends at age ${Math.floor(age())}, as ${/^[AEIOU]/.test(ALL[S.job].n)?'an':'a'} ${ALL[S.job].n}. ${S.voided?'The ink closes over the well':divine()?'Your halo dims':cosmic()?'The orbit closes':'The sigil has burned out'}, but nothing you learned is lost.`;document.getElementById('dT').textContent=S.voided?'The deep takes you back':divine()?'The light dims':cosmic()?'The orbit closes':'The sigil burns out';
   document.getElementById('dAsh').textContent=`+${ashFor()} ash`;
   const heirHtml=S.heirs&&bl()?`<p class="sub" style="margin:10px 0 6px">Three children of the House of ${S.house||'Vey'} wait to carry the blood. Choose the heir; their traits pass down and grow stronger for each generation that keeps them.</p><div style="display:grid;gap:6px;margin:0 0 8px">${S.heirs.map((h,i)=>`<button class="btn${(S.heirPick||0)===i?'':' q'}" data-heir="${i}" aria-pressed="${(S.heirPick||0)===i}" style="text-align:left;font-weight:600;font-size:14px">${h.name}: ${h.traits.map(t=>`${TRAITS.find(x=>x.id===t).n} ${Math.min(5,lineT(t)+1)}`).join(', ')}</button>`).join('')}</div>`:'';
-  document.getElementById('dRite').innerHTML=heirHtml+`<p class="sub rsub" style="margin:0 0 6px">Choose a rite for the body; it stays chosen.</p><div class="autorow riterow">${DEATH_RITES.map(r=>`<button class="btn${dr()===r.id?'':' q'}" data-drite="${r.id}" aria-pressed="${dr()===r.id}">${r.n}</button>`).join('')}</div><p class="sub rsub" style="margin:0;font-size:14px">${DEATH_RITES.find(r=>r.id===dr()).d}${dr()==='pyre'||!S.beyond?'':' Burial and Offering only take hold when you return to the flesh, not when you cross or reset a layer.'}</p>`;
+  document.getElementById('dRite').innerHTML=heirHtml+`<p class="sub rsub" style="margin:0 0 6px">${S.bierRite?`The Ritual of the Bier chose ${DEATH_RITES.find(r=>r.id===S.bierRite).n} for this death. Tap a rite to choose yourself.`:'Choose a rite for the body; it stays chosen.'}</p><div class="autorow riterow">${DEATH_RITES.map(r=>`<button class="btn${dr()===r.id?'':' q'}" data-drite="${r.id}" aria-pressed="${dr()===r.id}">${r.n}</button>`).join('')}</div><p class="sub rsub" style="margin:0;font-size:14px">${DEATH_RITES.find(r=>r.id===dr()).d}${dr()==='pyre'||!S.beyond?'':' Burial and Offering only take hold when you return to the flesh, not when you cross or reset a layer.'}</p>`;
   document.getElementById('dOff').textContent=S.offer?`Your ${S.offer} offering${S.offer>1?'s':''} added ${Math.round(offerBonus()*100)}%.`:'';
   const tr=document.getElementById('dTrans');
   tr.innerHTML=S.beyond?`<p class="sub" style="margin-top:14px">Or slip through the veil into another world. This burns away your ash, ash rites, echoes and untempered guild ranks, and pays <b>${threadsFor(ashFor())} sigil${threadsFor(ashFor())===1?'':'s'}</b>.${(S.carryNext||[]).length?` You will carry ${S.carryNext.map(id=>PRELICS[id].n).join(', ')}.`:''}</p>
@@ -1454,6 +1463,7 @@ auto:'M19 12A7 7 0 1 1 16.95 7.05 M17.2 3.6L16.95 7.05L13.5 6.8',
 study:'M12 6.5C10 5 7 4.5 4 5V18C7 17.5 10 18 12 19.5C14 18 17 17.5 20 18V5C17 4.5 14 5 12 6.5Z M12 6.5V19.5',
 offer:'M12 4C15.5 8 17 10.5 17 13A5 5 0 0 1 7 13C7 10.5 8.5 8 12 4Z M12 10.5C13.5 12.3 14 13.3 14 14.3A2 2 0 0 1 10 14.3C10 13.3 10.5 12.3 12 10.5Z M5 20.5H19',
 market:'M12 4.5V19 M5.5 7.5H18.5 M5.5 7.5L3.5 13H7.5Z M18.5 7.5L16.5 13H20.5Z M8.5 19.5H15.5',
+bier:'M4 17.5H20 M6 17.5L8 20.5 M18 17.5L16 20.5 M8 14.5H16 M12 14.5C9.5 12 10 9 12 5.5C14 9 14.5 12 12 14.5Z',
 steward:'M11 12A3.5 3.5 0 1 0 4 12A3.5 3.5 0 1 0 11 12Z M11 12H20 M16.5 12V15 M19.5 12V15.5',
 inherit:'M19 12A7 7 0 1 0 5 12A7 7 0 1 0 19 12Z M15 12A3 3 0 1 0 9 12A3 3 0 1 0 15 12Z',
 child:'M5 12.5A7 7 0 0 0 19 12.5 M12 4L13 7L16 8L13 9L12 12L11 9L8 8L11 7Z',
@@ -1616,7 +1626,7 @@ function panelHtml(){
     <h3>The Ash Tree</h3><p class="note">Roots and rites last through every death.${S.beyond?' Crossing the veil clears them.':''} Tap a node.</p>
     ${treeHtml()}
     <div class="grid" style="margin-top:18px">
-    <div class="track"><h3>Death Rites</h3><p class="note">At each death the body is given one rite. The rite you choose is kept for every death after, so you only need to choose again to change it.</p>
+    <div class="track"><h3>Death Rites</h3><p class="note">At each death the body is given one rite. The rite you choose is kept for every death after, so you only need to choose again to change it.${S.loom.bier&&S.autoRite!==false?' The Ritual of the Bier may pick another when a death calls for it.':''}</p>
     ${DEATH_RITES.map(r=>`<button class="item${dr()===r.id?' on':''}" data-drite="${r.id}" aria-pressed="${dr()===r.id}"><span class="n">${r.n}</span><span class="r">${dr()===r.id?'Chosen':''}</span><span class="m">${r.d}</span></button>`).join('')}
     ${S.buried?'<p class="note">This life was buried: echoes ring 30% stronger.</p>':''}</div>
     ${vigilOpen()?`<div class="track"><h3>Vigils</h3><p class="note">A Vigil is one life under a vow, like a challenge run. Begin one and this life starts again from birth under it. Reach its goal to keep its gift forever. ${S.vigil?`This life: <b>${VIGILS.find(x=>x.id===S.vigil).n}</b>.`:''}</p>
@@ -1657,7 +1667,7 @@ const faithHtml=()=>{const held=[S.domain,throne('twin')?S.domain2:null].filter(
     <div class="track"><h3>Heresies</h3><p class="note">Face a rival god: its rule holds from your next apotheosis to the one after. If that one pays enough Ichor, it joins you as a lesser god with a lasting gift.${S.heresy?` <b>Now facing ${HERESIES.find(x=>x.id===S.heresy).n}.</b>`:''}</p>
     ${HERESIES.map(x=>`<div class="item${lesser(x.id)?' on':''}" style="cursor:default"><span class="n">${x.n}</span><span class="r">${S.heresy===x.id?'<b>Facing</b>':`<button class="btn${S.heresyNext===x.id?'':' q'}" data-heresy="${x.id}" aria-pressed="${S.heresyNext===x.id}">${S.heresyNext===x.id?'Rises next':'Face next'}</button>`}</span><span class="m">${x.r} Beat it by ascending under it with at least ${x.g} Ichor. As a lesser god: ${x.p}${lesser(x.id)?' <b>Kneels.</b>':''}</span></div>`).join('')}</div>`};
 const structKey=()=>tab==='codex'?['codex',codexSel,S.lives,S.beyond,JSON.stringify(S.codexSeen||{}),Math.floor(age())].join():tab==='gw'?['gw',S.quint,ichorWork(),S.ichorEver,S.gwNext,JSON.stringify(S.trans),S.apoAt,S.autoApo,S.completed,gwOpen(),S.ichor,S.omens,S.blood,Math.floor(S.faith||0),S.opusNext,S.stageNow,JSON.stringify(S.stages)].join('|'):tab==='apo'?['apo',guildKey(),S.ichor,S.ichorEver,ichorFor(),S.apoNext,S.domainNext,S.domain2Next,S.domain,S.domain2,JSON.stringify(S.thrones),JSON.stringify(S.dranks),JSON.stringify(S.thronePlan),S.augAt,S.autoAug,Math.floor(worship(S.domain)*100),Math.floor(worship(S.domain2)*100),apoOpen(),omensApo(),Math.floor(S.faith||0),Math.round(faithRate()),MIRACLES.map(m=>Math.ceil(mirLeft(m)/(mirLeft(m)>60?60:1))+(mirOk(m)?'y':'n')).join(),S.blessTo>age(),S.stayLeft>0,S.kindled,S.saint,S.litany,JSON.stringify(S.litOn),JSON.stringify(S.temples),S.heresy,S.heresyNext,JSON.stringify(S.lesser),S.dead].join('|'):tab==='augury'?['aug',S.omens,ON(),JSON.stringify(orr()),okind,stepAt(age()),S.dead,Math.floor(lifespan()),S.trialNow,S.trialNext,trialSel,tkind,JSON.stringify(S.trialLays),JSON.stringify(S.trials),S.orbitY,S.augNext,S.consAt,S.autoCons,S.bloodAug,S.genMax,augOpen()].join('|'):tab==='blood'?['blood',JSON.stringify(S.line),S.heirName,S.cradle,S.autoCradle,S.favTrait,S.curse,S.curseGen,JSON.stringify(S.broken),S.house,S.blood,S.secEarned,JSON.stringify(S.gifts),S.consNext,S.relic,S.unbAt,S.autoUnb,consOpen(),S.consecrations].join('|'):tab==='stats'?['stats',Math.floor((st().time||0)/2),S.lives,S.cycle].join():tab==='work'&&S.realm==='vale'?[guildKey(),pick2,S.vmode,S.autoJob,Math.ceil(S.still/365),S.job,S.job2,S.dead,S.lives,JOBS.map(o=>open(o)?1:0).join(''),JOBS.map(o=>lvl(o.id)).join(',')].join('|'):tab==='settings'?['settings',expText.length,setMsg,armed,S.completed,S.completions,bakStamp,cloudState].join('|'):[guildKey(),pick2,S.vowed,S.job2,famJob(),tab,S.job,S.skill,S.lodge,S.lives,S.dead,[...JOBS,...SKILLS].map(o=>open(o)?1:0).join(''),
-  tab==='soul'?[treeSel,S.ash,S.offer,S.coins>=offerCost(),fmt(ashFor()),S.lives,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,!!S.vigilSnap,S.dead,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried,S.beyond,open(ALL.archivist)].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end),bakStamp,cloudState].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),grimCh,S.autoJob,S.autoHome,S.autoFam,S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join('')+S.vigil+S.lodge:'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
+  tab==='soul'?[treeSel,S.ash,S.offer,S.coins>=offerCost(),fmt(ashFor()),S.lives,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,!!S.vigilSnap,S.dead,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried,S.beyond,open(ALL.archivist),!!S.loom.bier,S.autoRite].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end),bakStamp,cloudState].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),grimCh,S.autoJob,S.autoHome,S.autoFam,S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain,S.autoRite].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join('')+S.vigil+S.lodge:'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
   [...JOBS,...SKILLS].map(o=>lvl(o.id)).join(',')].join('|');
 
 const $=id=>document.getElementById(id);
@@ -1672,7 +1682,7 @@ const CODEX=[
  {id:'coin',g:'Life',n:'Coin',on:()=>true,t:'Copper, silver, gold, platinum. Each is worth 100 of the one before.'},
  {id:'ash',g:'Soul',n:'Ash',c:'#57e389',on:()=>S.lives>1||S.ash>0||S.dead,t:`Each life leaves ash. More levels, more ash. Offerings at the black altar add ${vig('austere')?'4.5':'4'}% each.`,k:()=>[['Ash held',fmt(S.ash)],['If you died now',fmt(ashFor())]]},
  {id:'echo',g:'Soul',n:'Echoes',c:'#57e389',on:()=>S.lives>1,t:'Every level reached in a past life makes that job or skill learn 8% faster.'},
- {id:'rites',g:'Soul',n:'Death rites',c:'#57e389',on:()=>S.lives>1,t:'Pick one at each death. Pyre: more ash. Burial: stronger echoes. Offering: a head start in coin.'},
+ {id:'rites',g:'Soul',n:'Death rites',c:'#57e389',on:()=>S.lives>1,t:'Pick one at each death. Pyre: more ash. Burial: stronger echoes. Offering: a head start in coin.',k:()=>[['Your rite',DEATH_RITES.find(r=>r.id===(S.deathRite||'pyre')).n],...(S.loom.bier?[['Ritual of the Bier',S.autoRite!==false?'Pyre at a crossing, a layer reset or an ash Vigil; Burial before a level Vigil':'Stilled']]:[])]},
  {id:'tree',g:'Soul',n:'Ash Tree',c:'#57e389',on:()=>S.lives>1,t:'Spend ash on roots and three branches. Bone for life, Witchfire for learning, Tithe for coin.'},
  {id:'vigil',g:'Soul',n:'Vigils',c:'#57e389',on:()=>vigilOpen(),t:'Live one life under a hard rule. Keep it and its gift lasts forever. Leaving restarts the life.'},
  {id:'guild',g:'Soul',n:'Guilds and Deeds',c:'#57e389',on:()=>S.lives>1,t:'Guild ranks raise a job’s wage and outlast death. A deed ends a home’s rent, and Works on it add learning.'},
@@ -1852,7 +1862,7 @@ document.addEventListener('click',e=>{holding=false;bump();
   else if(d.cradle){if(!S.cradle&&(S.blood||0)>=1){S.blood-=1;S.cradle=true;note('Bought the Ritual of the Cradle.')}}
   else if(d.fav)S.favTrait=S.favTrait===d.fav?null:d.fav;
   else if(d.curse){if(!S.curse&&bl()&&!broken(d.curse)&&!S.curseLine){S.curse=d.curse;S.curseGen=0;S.curseLine=true;note(`The House of ${S.house||'Vey'} takes on the curse of ${CURSES.find(x=>x.id===d.curse).n}.`)}}
-  else if(d.drite){S.deathRite=d.drite;if(S.dead){showDeath();save();return}}
+  else if(d.drite){S.deathRite=d.drite;S.bierRite=null;bump();if(S.dead){showDeath();save();return}}
   else if(d.vigilquit){const v=VIGILS.find(x=>x.id===S.vigil);if(v)ask('Abandon the vigil?',`${v.n} ends now, and this life starts again from birth without it. Everything earned since this life began is lost, so nothing carries over from this attempt.`,'','Abandon and restart','Keep the vow',()=>{abandonVigil();save();render()})}
   else if(d.vigilgo){const v=VIGILS.find(x=>x.id===d.vigilgo);ask(`Begin ${v.n}?`,`This life starts again from birth under the vow, and everything earned since it began is lost. ${v.r} Goal: ${v.g}`,S.vigil?'Your current Vigil ends without its gift.':'You can abandon it later from the life panel.','Begin from birth','Not now',()=>{beginVigil(v.id);save();render()})}
   else if(t.closest&&t.closest('#ashStat')){const L=curList();if(L.length>1){const i=Math.max(0,L.findIndex(c=>c.id===S.curPick));S.curPick=L[(i+1)%L.length].id;save()}}

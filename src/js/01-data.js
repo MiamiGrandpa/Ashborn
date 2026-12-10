@@ -60,7 +60,7 @@ const DEATH_RITES=[
  {id:'burial',n:'Burial',d:'Laid in the grave soil. In your next life, every echo is 30% stronger.'},
  {id:'pyre',n:'Pyre',d:'Burned to the bone. This life gives 25% more ash.'},
  {id:'offering',n:'Offering',d:'Given to the altar. Your next life starts with coin equal to a tenth of this life’s wages.'}];
-const dr=()=>S.deathRite||'pyre';
+const dr=()=>S.bierRite||S.deathRite||'pyre';
 const VIGILS=[
  {id:'steadfast',n:'Vigil of the Single Trade',r:'The job you hold at 15 is the only one you may work this life.',g:'Reach level 60 in it.',e:'All job learning ×1.1 forever.'},
  {id:'quiet',n:'Vigil of the Closed Book',r:'No skill can grow after age 30.',g:'Gather 500 ash from this life.',e:'All skill learning ×1.1 forever.'},
@@ -130,6 +130,7 @@ const LOOM=[
  {id:'familiar',n:'Ritual of the Familiar',d:'Needs The Coven Within. A familiar works the best open job on a Mortal path neither of your jobs is on, at 25% pay and learning, so that path’s bonus counts too.',a:1,c:3,f:'autoFam'},
  {id:'home',n:'Ritual of the Hearth',d:'Moves you to the best home you can afford, buys deeds and Works when you have the coin, and sets the Hearthstone.',a:1,c:1,f:'autoHome'},
  {id:'auto',n:'Ritual of Return',d:'Return to the flesh automatically when a life ends.',a:1,c:1,f:'autoOn'},
+ {id:'bier',n:'Ritual of the Bier',d:'Chooses the death rite for you: Pyre when the death crosses the veil or resets a layer, or a Vigil needs ash; Burial before a Vigil that needs levels; otherwise the rite you chose.',a:1,c:1,f:'autoRite'},
  {id:'study',n:'Ritual of Study',d:'A familiar chooses your studies: it picks the skill your next unlock needs, or else your weakest skill.',a:1,c:2,f:'autoStudy'},
  {id:'offer',n:'Ritual of Offering',d:'Burns spare coin on the altar but keeps two months’ rent. In your last year it burns everything.',a:1,c:2,f:'autoOffer'},
  {id:'market',n:'Ritual of the Market',d:'Strikes your marked Bargains as each life begins; once the Bazaar is mastered, pays coin for one anywhere.',a:1,c:2,f:'autoBargain'},

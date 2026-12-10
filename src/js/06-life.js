@@ -74,6 +74,7 @@ function tick(k=1){
   bump();if(age()>=lifespan()){if(rite('second')&&!S.secondUsed){S.secondUsed=true;S.day-=365*5;note('Second Tracing: the sigil is drawn again. Five more years.')}else die()}
 }
 function die(){bump();
+  S.bierRite=null;if(S.loom.bier&&S.autoRite!==false&&rit()){S.bierRite=bierPick();bump();if(S.bierRite&&S.bierRite!==(S.deathRite||'pyre'))note(`The Ritual of the Bier lays the body on the ${S.bierRite==='pyre'?'pyre':'grave soil'} this time.`)}
   stAdd('years',age()-START_AGE);if((S.consAug||0)>0){S.gen=(S.gen||0)+1;S.genMax=Math.max(S.genMax||0,S.gen);S.heirs=rollHeirs();S.heirPick=autoHeir();if(S.curse){S.curseGen=(S.curseGen||0)+1;if(S.curseGen>=CURSE_GENS){const c=CURSES.find(x=>x.id===S.curse);S.broken=S.broken||{};S.broken[c.id]=1;S.curse=null;stAdd('cursesBroken');note(`The curse of ${c.n} is broken after ${CURSE_GENS} generations. ${c.b}`)}}}if(S.relic)S.relicLv=lvl(S.relic);stAdd('ashMade',ashFor());
   if(S.vigil){const v=VIGILS.find(x=>x.id===S.vigil),ok=vigilMet(),first=ok&&!vig(v.id);if(ok){S.vigils=S.vigils||{};S.vigils[v.id]=1;stAdd('vigils')}note(ok?`${v.n} kept.${first?' '+v.e:''}`:`${v.n} broken: the goal was not reached.`);S.vigilDone=S.vigil;S.vigil=null;S.vigilSnap=null}
   if(S.trialNow){const t=trialNow(),ok=t.test(calendar(trialLay(t),age()));if(ok&&!trialDone(t.id)){S.trials=S.trials||{};S.trials[t.id]=1;stAdd('trials')}note(ok?`${t.n} solved. ${t.r}`:`${t.n} failed: ${t.goal.replace(/\.$/,'').toLowerCase()} did not come to pass.`);S.trialNow=null}
@@ -81,20 +82,27 @@ function die(){bump();
   S.dead=true;S.beatBest=S.best>0&&age()>S.best;S.best=Math.max(S.best,age());S.lastLodge=S.lodge;
   note(`Died at ${Math.floor(age())} as ${/^[AEIOU]/.test(ALL[S.job].n)?'an':'a'} ${ALL[S.job].n}.`);
   if(!S.beyond&&beyondReady()){S.beyond=true;note('As Keeper of Lives, with the Ash Tree whole and every Vigil kept, you see the thin places between worlds. The Beyond tab is open.')}
-  // a reset the player asked for comes first, highest layer first; then the rituals, highest layer first
-  if(S.gwNext&&gwOpen())return greatWork();
-  if(S.apoNext&&apoOpen())return apotheosize();
-  if(S.augNext&&augOpen())return augur();
-  if(S.consNext&&consOpen()&&bloodFor()>=1)return consecrate();
-  if(S.unbindNext&&unbOpen())return unbind();
-  if(rit()&&S.apoRitual&&S.autoApo!==false&&apoOpen()&&ichorFor()>=Math.max(S.apoAt||3,S.stageNow?stageIchor():0))return apotheosize();
-  if(rit()&&S.augRitual&&S.autoAug!==false&&augOpen()&&omensFor()>=(S.augAt||3))return augur();
-  if(rit()&&S.consRitual&&S.autoCons!==false&&consOpen()&&bloodFor()>=(S.consAt||3))return consecrate();
-  if(rit()&&S.unbRitual&&S.autoUnb!==false&&unbOpen()&&!S.ordeal&&secretsFor(threadsFor(ashFor()))>=(S.unbAt||3))return unbind();
-  if(rit()&&!S.transNext&&S.veil&&S.autoVeil!==false&&(!S.ordeal||ord('lastname'))&&threadsFor(ashFor())>=(S.veilAt||3))return transmigrate();
+  {const r=resetDue();if(r)return r()}
   if(S.loom.auto&&S.autoOn!==false&&!S.transNext)return reborn();
   showDeath();
 }
+// the reset this death will run, or null: a reset the player asked for comes first, highest layer first; then the rituals, highest layer first
+function resetDue(){
+  if(S.gwNext&&gwOpen())return greatWork;
+  if(S.apoNext&&apoOpen())return apotheosize;
+  if(S.augNext&&augOpen())return augur;
+  if(S.consNext&&consOpen()&&bloodFor()>=1)return consecrate;
+  if(S.unbindNext&&unbOpen())return unbind;
+  if(rit()&&S.apoRitual&&S.autoApo!==false&&apoOpen()&&ichorFor()>=Math.max(S.apoAt||3,S.stageNow?stageIchor():0))return apotheosize;
+  if(rit()&&S.augRitual&&S.autoAug!==false&&augOpen()&&omensFor()>=(S.augAt||3))return augur;
+  if(rit()&&S.consRitual&&S.autoCons!==false&&consOpen()&&bloodFor()>=(S.consAt||3))return consecrate;
+  if(rit()&&S.unbRitual&&S.autoUnb!==false&&unbOpen()&&!S.ordeal&&secretsFor(threadsFor(ashFor()))>=(S.unbAt||3))return unbind;
+  if(rit()&&!S.transNext&&S.veil&&S.autoVeil!==false&&(!S.ordeal||ord('lastname'))&&threadsFor(ashFor())>=(S.veilAt||3))return transmigrate;
+  return null}
+// Ritual of the Bier: Pyre when ash is all that carries (a crossing or layer reset, or a Vigil with an ash goal), Burial before a Vigil with a level goal, else the player's rite
+function bierPick(){
+  S.bierRite='pyre';bump();if(['quiet','austere'].includes(S.vigil)||S.transNext||resetDue())return 'pyre';
+  S.bierRite=null;bump();return ['steadfast','gutter'].includes(S.vigilNext)?'burial':null}
 function reborn(){bump();
   const gained=ashFor(),peak=S.peak||0,rr=dr(),wages=S.lifeWages||0;stAdd('rite_'+rr);
   for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))S.past[k]=Math.max(S.past[k]||0,r.l);
@@ -109,7 +117,7 @@ function reborn(){bump();
   note(rr==='burial'?`Buried in the grave soil and called back into flesh, carrying ${gained} new ash. Echoes ring 30% stronger this life.`:rr==='offering'?`Given to the altar and called back into flesh with ${cashT(wages*.1)}, carrying ${gained} new ash.`:`Burned on the pyre and called back into flesh, carrying ${gained} new ash.`);
   closeDeath();
 }
-function startLife(){bump();
+function startLife(){bump();S.bierRite=null;
   applyHeir();
   {const n=relicR('masks');if(n){const want=[...new Set([...(S.marked||[]),'borrowed','glib','credit'])].filter(id=>BARGAINS.some(b=>b.id===id));let k=0;for(const id of want){if(k>=n)break;if(!bargain(id)){S.bargains[id]=1;k++}}}}
   S.vigil=S.vigilNext||null;S.vigilNext=null;S.vigilSnap=null;if(S.vigil)note(`${VIGILS.find(x=>x.id===S.vigil).n} begins: ${VIGILS.find(x=>x.id===S.vigil).r}`);
