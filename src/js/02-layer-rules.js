@@ -84,6 +84,9 @@ const throne=id=>!!(S.thrones&&S.thrones[id]);
 const divine=()=>!!S.divine;
 const omensApo=()=>S.omensApo!=null?S.omensApo:(S.omensEver||0);
 const ichorFor=()=>Math.floor(2*Math.sqrt(omensApo()));
+// Ichor counted only from the Omens drawn since a Heresy or Opus Stage began (one begun mid-way starts from nothing)
+const ichorSince=b=>Math.floor(2*Math.sqrt(Math.max(0,omensApo()-(b||0))));
+const herIchor=()=>ichorSince(S.her0),stageIchorNow=()=>ichorSince(S.stg0);
 const apoOpen=()=>(S.omensEver||0)>=APO_OMENS&&ichorFor()>=1;
 const drank=id=>(S.dranks&&S.dranks[id])||0;
 const isGod=id=>!!id&&!(S.heresy==='iron'&&id==='grave')&&(S.domain===id||(throne('twin')&&S.domain2===id));
@@ -145,7 +148,13 @@ const UNB_SIGILS=16;
 const secretsFor=(extra=0)=>{const n=(S.unbSigils||0)+extra;return n>=2?Math.floor(2*Math.log(n)/Math.log(tm('deeper')?1.5:2)*qx()):0};
 function passOrdeal(id){if(!ord(id))return;const t=S.ordTierNow||ordTry(id),o=ORDEALS.find(x=>x.id===id),first=ordEverT(id)<t;S.ordPassed=S.ordPassed||{};S.ordPassed[id]=Math.max(ordTier(id),t);S.ordEver=S.ordEver||{};S.ordEver[id]=Math.max(ordEverT(id),t);if(first){S.secrets=(S.secrets||0)+t;S.secEarned=(S.secEarned||0)+t;stAdd('ordTiers')}S.ordeal=null;note(`${o.n}, tier ${t}, passed.${first?` ${t} Secret${t>1?'s':''} earned. ${ordGiftText(o,t)} for good${t===3?', and a step toward another Covenant slot':''}.`:''} The restriction lifts.`)}
 const ordGoal=(id,t)=>{if(!ord(id))return false;
-  if(id==='orphan')return (S.cycleAsh||0)>=[1e4,5e4,2.5e5][t-1];if(id==='ashless')return (S.cycleAsh||0)>=[5e3,2.5e4,1e5][t-1];
-  if(id==='silence')return TOPS.some(j=>open(ALL[j])&&lvl(j)>=[0,20,40][t-1]);if(id==='mayfly')return (S.cycleLives||0)>=[50,75,100][t-1];
+  if(id==='orphan')return ordAsh()>=[1e4,5e4,2.5e5][t-1];if(id==='ashless')return ordAsh()>=[5e3,2.5e4,1e5][t-1];
+  if(id==='silence')return TOPS.some(j=>open(ALL[j])&&lvl(j)>=[0,20,40][t-1]);if(id==='mayfly')return ordLives()>=[50,75,100][t-1];
   if(id==='stranger')return open(ALL.archivist)&&age()<[999,50,35][t-1];if(id==='inverted')return JOBS.some(j=>lvl(j.id)>=[50,65,80][t-1]);return false};
-function startOrdeal(){S.ordeal=S.ordealNext&&ordEverT(S.ordealNext)<3?S.ordealNext:null;S.ordealNext=null;S.ordTierNow=S.ordeal?ordTry(S.ordeal):0;if(S.ordeal)note(`${ORDEALS.find(o=>o.id===S.ordeal).n}, tier ${S.ordTierNow}, begins: ${ORDEALS.find(o=>o.id===S.ordeal).r}`)}
+/* An Ordeal counts only what is earned since it began (S.ord0: the cycle's ash, weighted ash and lives at that moment),
+   so one begun mid-cycle starts from nothing. */
+const ord0=()=>S.ord0||{a:0,w:0,l:0};
+const ordAsh=()=>Math.max(0,(S.cycleAsh||0)-ord0().a);
+const ordLives=()=>Math.max(0,(S.cycleLives||0)-ord0().l);
+const ordSigils=()=>sigFrom(ordAsh(),Math.max(0,cycleW()-ord0().w));
+function setOrdeal(id){S.ordeal=id&&ordEverT(id)<3?id:null;S.ordTierNow=S.ordeal?ordTry(S.ordeal):0;S.ord0={a:S.cycleAsh||0,w:cycleW(),l:S.cycleLives||0};if(S.ordeal)note(`${ORDEALS.find(o=>o.id===S.ordeal).n}, tier ${S.ordTierNow}, begins: ${ORDEALS.find(o=>o.id===S.ordeal).r}`)}

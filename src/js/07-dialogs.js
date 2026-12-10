@@ -4,7 +4,7 @@ function ask(t,b,sub,ok,no,fn){$('askNo').hidden=!no;$('askT').textContent=t;$('
 function closeAsk(){$('ask').classList.remove('show');askFn=null}
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const RESETS={
- cross:()=>({t:'Cross the veil?',b:`Your ash, ash rites, echoes and untempered guild ranks are lost, and a new cycle begins on ${(REALMS.find(r=>r.id===S.nextRealm)||REALMS[0]).n}. You gain ${plural(threadsFor(S.dead?ashFor():0),'sigil')}, which are never lost.`,first:!S.sigilsLife&&S.cycle<2}),
+ cross:()=>({t:'Cross the veil?',b:`Your ash, ash rites, echoes and untempered guild ranks are lost, and a new cycle begins on ${(REALMS.find(r=>r.id===(opusRule('white')?'hearth':S.nextRealm||S.realm))||REALMS[0]).n}. You gain ${plural(threadsFor(S.dead?ashFor():0),'sigil')}, which are never lost.`,first:!S.sigilsLife&&S.cycle<2}),
  unbind:()=>({t:'Unbind?',b:`Sigils, the Grimoire, the mastery of every plane, guild ranks outside a society${bl()?' or the family trade':' and deeds not yet Warded'} are lost, and everything starts over on the Mortal Plane. You draw out ${plural(secretsFor(S.dead?threadsFor(ashFor()):0),'Secret')}.`,first:!S.unbindings&&!S.veil}),
  cons:()=>({t:'Consecrate?',b:`Secrets, Covenants and everything beneath them are lost. The soul is bound to a bloodline and carries ${plural(bloodFor(),'Bloodmark')}.`,first:!S.consecrations&&!S.unbRitual}),
  aug:()=>({t:'Read the stars?',b:`The bloodline falls away, with its Bloodmarks, Blood Gifts, every guild rank and ${S.voided?'every deed but the Sunken House':'every deed'}, and everything beneath them. You draw ${plural(omensFor(),'Omen')} down from the heavens.`,first:!S.augured}),
@@ -24,7 +24,7 @@ function greatWork(){
   const q=quintFor(),first=!S.voided;
   S.quint=(S.quint||0)+q;S.quintEver=(S.quintEver||0)+q;S.gws=(S.gws||0)+1;S.gwNext=false;
   Object.assign(S,AUG_RESET(),{omens:0,omensApo:0,orrery:null,augNext:false,apoNext:false,ichor:0,ichorWork:0,thrones:{},dranks:{},domain:null,domain2:null,worT:0,faith:0,temples:{},heresy:null,heresyNext:null,mirCd:{}});
-  const stg=S.opusNext!==false&&stageOk(nextStage())?nextStage():null;S.stageNow=stg?stg.id:null;
+  const stg=S.opusNext!==false&&stageOk(nextStage())?nextStage():null;S.stageNow=stg?stg.id:null;S.stg0=0;
   S.voided=true;S.divine=true;S.augured=true;S.consRitual=true;S.augRitual=true;S.apoRitual=true;if(first){S.voidPending=true;S.ascendPending=false}S.lives++;
   Object.assign(S,fresh());S.dead=false;S.peak=0;startLife();
   note(first?`The Great Work begins. A darkness opens at the heart of the light and swallows the heavens whole, thrones and stars and all. The soul sinks into the deep, an abyss of ink below everything, with ${q} Quintessence, and the wheel turns again from the first life. The Empty Throne will ascend for you now.`:`The Great Work turns again: ${q} Quintessence distilled, and the wheel begins once more from the first life.`);
@@ -39,10 +39,14 @@ function showDeath(){
   document.getElementById('dRite').innerHTML=heirHtml+`<p class="sub rsub" style="margin:0 0 6px">${S.bierRite?`The Ritual of the Bier chose ${DEATH_RITES.find(r=>r.id===S.bierRite).n} for this death. Tap a rite to choose yourself.`:'Choose a rite for the body; it stays chosen.'}</p><div class="autorow riterow">${DEATH_RITES.map(r=>`<button class="btn${dr()===r.id?'':' q'}" data-drite="${r.id}" aria-pressed="${dr()===r.id}">${r.n}</button>`).join('')}</div><p class="sub rsub" style="margin:0;font-size:14px">${DEATH_RITES.find(r=>r.id===dr()).d}${dr()==='pyre'||!S.beyond?'':' Burial and Offering only take hold when you return to the flesh, not when you cross or reset a layer.'}</p>`;
   document.getElementById('dOff').textContent=S.offer?`Your ${S.offer} offering${S.offer>1?'s':''} added ${Math.round(offerBonus()*100)}%.`:'';
   const tr=document.getElementById('dTrans');
-  tr.innerHTML=S.beyond?`<p class="sub" style="margin-top:14px">Or slip through the veil into another world. This burns away your ash, ash rites, echoes and untempered guild ranks, and pays <b>${threadsFor(ashFor())} sigil${threadsFor(ashFor())===1?'':'s'}</b>.${(S.carryNext||[]).length?` You will carry ${S.carryNext.map(id=>PRELICS[id].n).join(', ')}.`:''}</p>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${REALMS.map(r=>`<button class="btn${S.nextRealm===r.id?'':' q'}" data-next="${r.id}">${r.n}</button>`).join('')}</div>
-   <p class="sub" style="font-size:14px;margin:0 0 10px">${(REALMS.find(r=>r.id===S.nextRealm)||REALMS[0]).r}</p>
-   <button class="btn q" id="trans" ${threadsFor(ashFor())<1?'disabled':''}>Cross the veil</button>`:'';
+  const nr=REALMS.find(r=>r.id===(S.nextRealm||S.realm))||REALMS[0],sg=threadsFor(ashFor());
+  /* when crossing would pay nothing, say why and how much more ash the first sigil needs (earned on the plane picked below) */
+  const need=sg<1?ashToSigil(ashFor(),nr.m):0;
+  tr.innerHTML=S.beyond?`<p class="sub" style="margin-top:14px">Or slip through the veil into another world. This burns away your ash, ash rites, echoes and untempered guild ranks, and pays <b>${sg} sigil${sg===1?'':'s'}</b>.${(S.carryNext||[]).length?` You will carry ${S.carryNext.map(id=>PRELICS[id].n).join(', ')}.`:''}</p>
+   ${opusRule('white')?'':`<p class="sub" style="font-size:14px;margin:8px 0 0">The next life is born on:</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px">${REALMS.map(r=>`<button class="btn${nr.id===r.id?'':' q'}" data-next="${r.id}" aria-pressed="${nr.id===r.id}">${r.n}</button>`).join('')}</div>
+   <p class="sub" style="font-size:14px;margin:0 0 10px">${nr.r} Sigils ×${nr.m} for ash earned there.</p>`}
+   ${sg<1?`<p class="sub" id="noSigil" style="font-size:14px;margin:0 0 8px">Crossing now would pay no sigils: they come from this cycle's ash (${fmt((S.cycleAsh||0)+ashFor())} so far, this life included). ${need===Infinity?'':`The first sigil needs about <b>${fmt(need)} more ash</b> this cycle${nr.m!==realm().m?` on ${nr.n.replace(/^The /,'the ')}`:''}.`}</p>`:''}
+   <button class="btn q" id="trans" ${sg<1?'disabled':''}>Cross the veil</button>`:'';
   if(gwOpen())tr.innerHTML+=`<p class="sub" style="margin-top:14px">Or begin the Great Work: let every layer fall away, Thrones and Domains too, and distil <b>${quintFor()} Quintessence</b>.</p><button class="btn q" id="gwNow">Begin the Great Work</button>`;
   if(apoOpen())tr.innerHTML+=`<p class="sub" style="margin-top:14px">Or ascend: let the heavens and everything beneath them fall away, become god of the ${DOMAINS.find(x=>x.id===(S.domainNext||'grave')).n}, and carry <b>${ichorFor()} Ichor</b>.</p><button class="btn q" id="apoNow">Ascend</button>`;
   if(augOpen())tr.innerHTML+=`<p class="sub" style="margin-top:14px">Or read the stars: let the bloodline and all beneath it fall away, and draw <b>${omensFor()} Omen${omensFor()===1?'':'s'}</b> down from the heavens.</p><button class="btn q" id="augNow">Read the stars</button>`;

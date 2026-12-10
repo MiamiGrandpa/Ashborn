@@ -15,12 +15,22 @@ const upOpen=u=>u.id==='echo'||(S.up.echo||0)>0;
 const ashFor=()=>{const t=Object.values(S.jobs).concat(spires()?[]:Object.values(S.skills)).reduce((a,r)=>a+r.l,0)+(PATH_ASH-1)*JOBS.filter(j=>j.t==='Rite').reduce((a,j)=>a+lvl(j.id),0)+(spires()?lvl(S.vowed||S.skill)*6:0);return Math.floor((t/50)**((rite('thirdeye')?2.05:2)+(tm('calcined')?.2:0))*(1+offerBonus())*(bargain('credit')?1.5:1)*ordG('forget')*(gift('grave')?1.1:1)*(gift('twins')?1.75:1)*1.5**omenN('grave')*(conj('grave')?5:1)*(cov('return')&&S.dead&&S.beatBest?1.1:1)*wsh('grave')*(dr()==='pyre'?1.25:1)*(1+.08*lineT('ashen'))*(S.kindled?3:1)*(lesser('iron')?2:1))};
 const offerCost=()=>Math.ceil(250*1.45**(S.offer||0)*(rite('ferryman')?.8:1));
 const offerBonus=()=>(S.offer||0)*(vig('austere')?.045:.04);
-// ash still to earn this cycle (beyond this life's ash so far) before crossing would pay one more sigil
-const ashToSigil=()=>{const base=S.dead?0:ashFor(),n=threadsFor(base);let lo=base,hi=base*2+1000,k=0;
-  while(threadsFor(hi)<=n){if(++k>200)return Infinity;hi*=2}
-  for(let i=0;i<50;i++){const m=(lo+hi)/2;if(threadsFor(m)>n)hi=m;else lo=m}return Math.max(1,Math.ceil(hi-base))};
+/* Sigils from a cycle's ash. Each plane's sigil bonus counts in proportion to the ash earned there this cycle
+   (S.cycleAshW = sum of ash x plane bonus), so a cycle spent on one plane pays exactly sqrt(ash/1000) x its bonus. */
+const sigilRest=()=>ordG('ashless')*1.25**omenN('grim')*qx();
+const sigFrom=(A,W)=>A<=0?0:Math.floor((A/1000)**(tm('sharpened')?.6:.5)*(W/A)*sigilRest());
+const cycleW=()=>S.cycleAshW!=null?S.cycleAshW:(S.cycleAsh||0)*realm().m;
+// sigils if the cycle ended now with `extra` more ash earned on plane bonus m (default: the plane you walk)
+const threadsFor=(extra=0,m=realm().m)=>sigFrom((S.cycleAsh||0)+extra,cycleW()+extra*m);
+// ash still to earn this cycle (beyond `base`, this life's ash) before crossing would pay one more sigil; m is the bonus of the plane it is earned on
+const ashToSigil=(base=ashFor(),m=realm().m)=>{const A=(S.cycleAsh||0)+base,W=cycleW()+base*realm().m,n=sigFrom(A,W);let lo=0,hi=1000,k=0;
+  while(sigFrom(A+hi,W+hi*m)<=n){if(++k>200)return Infinity;hi*=2}
+  for(let i=0;i<50;i++){const x=(lo+hi)/2;if(sigFrom(A+x,W+x*m)>n)hi=x;else lo=x}return Math.max(1,Math.ceil(hi))};
 const toSigilText=()=>{const a=ashToSigil();return a===Infinity?'—':fmt(a)};
-const threadsFor=(extra=0)=>Math.floor(((S.cycleAsh+extra)/1000)**(tm('sharpened')?.6:.5)*ordG('ashless')*realm().m*1.25**omenN('grim')*qx());
+// bank a life's ash into the cycle, on the plane it was earned on
+function bankAsh(a){S.cycleAshW=cycleW()+a*realm().m;S.cycleAsh=(S.cycleAsh||0)+a;S.planeAsh=S.planeAsh||{};S.planeAsh[S.realm]=(S.planeAsh[S.realm]||0)+a}
+// planes whose own ash this cycle pays 2+ sigils are mastered by a crossing (or unbinding)
+function masterPlanes(){for(const r of REALMS){if(r.id==='hearth')continue;const a=(S.planeAsh||{})[r.id]||0;if(sigFrom(a,a*r.m)>=2){if(!mastered(r.id)){S.mastered.push(r.id);note(`${r.n} mastered.`)}if(PRELICS[r.id])rankUp(r.id,1)}}}
 const loomCost=()=>Math.ceil((cov("scribe")||conj('grim')?1.6:2)**LOOM.filter(l=>!l.a&&S.loom[l.id]).length);
 const weaveCost=l=>l.a?l.c:loomCost();
 function strike(id,coin){const b=BARGAINS.find(x=>x.id===id);if(!b||S.dead||!bargainsOn()||bargain(id))return false;

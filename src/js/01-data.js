@@ -106,16 +106,16 @@ const PRELICS={
  vale:{n:'Stopped Watch',d:r=>`You age ${5*r}% slower.`},
  spires:{n:'Pilgrim’s Stone',d:r=>`Each floor your best skill has climbed adds ${2.5*r}% to all learning.`}};
 const RANKG={
- ashen:['Cross the veil from the Shore with 2 or more sigils.','Gather 2,000 ash in one life on the Shore.','Gather 8,000 ash in one life on the Shore.'],
- masks:['Cross the veil from the Bazaar with 2 or more sigils.','Strike all five Bargains in one life.','Strike all five Bargains and gather 3,000 ash in one life.'],
- vale:['Cross the veil from the Vale with 2 or more sigils.','Reach Hour-Thief in one life.','Reach level 40 as Hour-Thief in one life.'],
- spires:['Cross the veil from the Spires with 2 or more sigils.','Climb to floor 9 in one life.','Climb to floor 12 in one life.']};
+ ashen:['Cross with 2 sigils of ash earned on the Shore this cycle.','Gather 2,000 ash in one life on the Shore.','Gather 8,000 ash in one life on the Shore.'],
+ masks:['Cross with 2 sigils of ash earned in the Bazaar this cycle.','Strike all five Bargains in one life.','Strike all five Bargains and gather 3,000 ash in one life.'],
+ vale:['Cross with 2 sigils of ash earned in the Vale this cycle.','Reach Hour-Thief in one life.','Reach level 40 as Hour-Thief in one life.'],
+ spires:['Cross with 2 sigils of ash earned in the Spires this cycle.','Climb to floor 9 in one life.','Climb to floor 12 in one life.']};
 const prank=id=>Math.max((S.pranks&&S.pranks[id])||0,mastered(id)?1:0);
 const carried=id=>(S.carry||[]).includes(id)&&prank(id)>=1;
 const relicR=id=>carried(id)?prank(id):0;
-const CARRY=3;
+const CARRY=3,carryN=()=>CARRY+(cov('crossroads')?1:0);
 function rankUp(id,r){S.pranks=S.pranks||{};if((S.pranks[id]||0)>=r)return;S.pranks[id]=r;stAdd('ranks');
-  S.carry=S.carry||[];S.carryNext=S.carryNext||[...S.carry];if(!S.carry.includes(id)&&S.carry.length<CARRY){S.carry.push(id);if(!S.carryNext.includes(id))S.carryNext.push(id)}
+  S.carry=S.carry||[];S.carryNext=S.carryNext||[...S.carry];if(!S.carry.includes(id)&&S.carry.length<carryN()){S.carry.push(id);if(!S.carryNext.includes(id))S.carryNext.push(id)}
   note(`${REALMS.find(x=>x.id===id).n}: rank ${r}. ${r===1?`The ${PRELICS[id].n} is yours to carry.`:`The ${PRELICS[id].n} grows stronger.`}`)}
 const rankGoal=(id,r)=>{if(S.realm!==id)return false;
   if(id==='ashen')return ashFor()>=(r===2?2000:8000);
@@ -146,15 +146,15 @@ const COVS=[
  {id:'moon',n:'Covenant of the Blood Moon',c:3,d:'Every 4th life is a Blood Moon life: all learning and wages ×3.'},
  {id:'scribe',n:'Covenant of the Scribe',c:3,d:'Each Seal costs ×1.6 the last instead of ×2.'},
  {id:'reversal',n:'Covenant of Reversal',c:5,d:'Once per life, on reaching 80, your age runs back to 60.'},
- {id:'crossroads',n:'Covenant of the Crossroads',c:8,d:'Choose the plane at every rebirth, not only when you cross the veil.'}];
+ {id:'crossroads',n:'Covenant of the Crossroads',c:8,d:'Carry one more Planar Relic.'}];
 const ORDEALS=[
- {id:'orphan',n:'Ordeal of the Orphan',r:'No Seal of Inheritance and no Grave Goods: every life starts with nothing.',g:['Earn 10,000 ash in one cycle.','Earn 50,000 ash in one cycle.','Earn 250,000 ash in one cycle.'],e:'All wages'},
+ {id:'orphan',n:'Ordeal of the Orphan',r:'No Seal of Inheritance and no Grave Goods: every life starts with nothing.',g:['Earn 10,000 ash under the Ordeal.','Earn 50,000 ash under the Ordeal.','Earn 250,000 ash under the Ordeal.'],e:'All wages'},
  {id:'silence',n:'Ordeal of Silence',r:'Skills cannot grow. Jobs ignore skill requirements.',g:['Reach the last job of any path.','Reach level 20 in the last job of any path.','Reach level 40 in the last job of any path.'],e:'All job learning'},
- {id:'mayfly',n:'Ordeal of the Mayfly',r:'Every life ends at 20.',g:['Live 50 lives in one cycle.','Live 75 lives in one cycle.','Live 100 lives in one cycle.'],e:'Past-life echoes'},
- {id:'forget',n:'Ordeal of Forgetting',r:'Ash rites and their ranks do nothing.',g:['Cross the veil with at least 1 sigil.','Cross the veil with at least 3 sigils.','Cross the veil with at least 6 sigils.'],e:'Ash from every life'},
- {id:'ashless',n:'Ordeal of the Ashless',r:'No ash is kept between lives, so the Ash Tree cannot grow. Ash still counts toward sigils.',g:['Earn 5,000 ash in one cycle.','Earn 25,000 ash in one cycle.','Earn 100,000 ash in one cycle.'],e:'Sigils from every crossing'},
+ {id:'mayfly',n:'Ordeal of the Mayfly',r:'Every life ends at 20.',g:['Live 50 lives under the Ordeal.','Live 75 lives under the Ordeal.','Live 100 lives under the Ordeal.'],e:'Past-life echoes'},
+ {id:'forget',n:'Ordeal of Forgetting',r:'Ash rites and their ranks do nothing.',g:['Cross with 1 sigil of ash earned under it.','Cross with 3 sigils of ash earned under it.','Cross with 6 sigils of ash earned under it.'],e:'Ash from every life'},
+ {id:'ashless',n:'Ordeal of the Ashless',r:'No ash is kept between lives, so the Ash Tree cannot grow. Ash still counts toward sigils.',g:['Earn 5,000 ash under the Ordeal.','Earn 25,000 ash under the Ordeal.','Earn 100,000 ash under the Ordeal.'],e:'Sigils from every crossing'},
  {id:'stranger',n:'Ordeal of the Stranger',r:'Echoes do nothing: every life starts as a stranger to the last.',g:['Reach Keeper of Lives in one life.','Reach Keeper of Lives before age 50.','Reach Keeper of Lives before age 35.'],e:'All learning'},
- {id:'lastname',n:'Ordeal of the Last Name',r:'Each cycle is one life. Return to the flesh and the Ordeal fails; you must cross at your first death.',g:['Cross from the first life of a cycle with 1 sigil.','Cross from the first life of a cycle with 2 sigils.','Cross from the first life of a cycle with 3 sigils.'],e:'Years of life (+2 a tier)',yrs:1},
+ {id:'lastname',n:'Ordeal of the Last Name',r:'One life only. Return to the flesh and the Ordeal fails; you must cross at the death that ends it.',g:['Cross from that one life with 1 sigil of its ash.','Cross from that one life with 2 sigils of its ash.','Cross from that one life with 3 sigils of its ash.'],e:'Years of life (+2 a tier)',yrs:1},
  {id:'inverted',n:'Ordeal of Inverted Ages',r:'All learning is halved before age 40 and doubled after it.',g:['Reach level 50 in any job in one life.','Reach level 65 in any job in one life.','Reach level 80 in any job in one life.'],e:'All skill learning'}];
 const ordTier=id=>(S.ordPassed&&S.ordPassed[id])||0;
 const ordEverT=id=>(S.ordEver&&S.ordEver[id])||0;

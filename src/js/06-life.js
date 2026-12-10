@@ -97,7 +97,7 @@ function resetDue(){
   if(S.augNext&&augOpen())return augur;
   if(S.consNext&&consOpen()&&bloodFor()>=1)return consecrate;
   if(S.unbindNext&&unbOpen())return unbind;
-  if(rit()&&S.apoRitual&&S.autoApo!==false&&apoOpen()&&ichorFor()>=Math.max(S.apoAt||3,S.stageNow?stageIchor():0))return apotheosize;
+  if(rit()&&S.apoRitual&&S.autoApo!==false&&apoOpen()&&ichorFor()>=(S.apoAt||3)&&(!S.stageNow||stageIchorNow()>=stageIchor()))return apotheosize;
   if(rit()&&S.augRitual&&S.autoAug!==false&&augOpen()&&omensFor()>=(S.augAt||3))return augur;
   if(rit()&&S.consRitual&&S.autoCons!==false&&consOpen()&&bloodFor()>=(S.consAt||3))return consecrate;
   if(rit()&&S.unbRitual&&S.autoUnb!==false&&unbOpen()&&!S.ordeal&&secretsFor(threadsFor(ashFor()))>=(S.unbAt||3))return unbind;
@@ -110,10 +110,10 @@ function bierPick(){
 function reborn(){bump();
   const gained=ashFor(),peak=S.peak||0,rr=dr(),wages=S.lifeWages||0;stAdd('rite_'+rr);
   for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))S.past[k]=Math.max(S.past[k]||0,r.l);
-  if(!ord('ashless'))S.ash+=gained;S.cycleAsh=(S.cycleAsh||0)+gained;S.lives++;S.cycleLives=(S.cycleLives||0)+1;
+  if(!ord('ashless'))S.ash+=gained;bankAsh(gained);S.lives++;S.cycleLives=(S.cycleLives||0)+1;
   if(ord('lastname')){note('Ordeal of the Last Name failed: you returned to the flesh. It can be tried again.');S.ordeal=null}
   for(const id of ['orphan','ashless','mayfly'])if(ord(id)&&ordGoal(id,S.ordTierNow||1))passOrdeal(id);
-  if(cov('crossroads')&&S.nextRealm&&!opusRule('white'))S.realm=S.nextRealm;Object.assign(S,fresh());S.dead=false;S.peak=0;
+  bornRealm();Object.assign(S,fresh());S.dead=false;S.peak=0;
   if(S.loom.inherit&&!ord('orphan'))S.coins=peak*.05;
   if(S.loom.steward&&S.autoGifts!==false)for(let i=0;i<120;i++){const r=RITES.filter(r=>riteOpen(r)&&S.ash>=r.c).sort((a,b)=>a.c-b.c)[0];if(r){S.ash-=r.c;S.rites[r.id]=1;continue}const u=UPS.filter(u=>upOpen(u)&&S.ash>=upCost(u)).sort((a,b)=>upCost(a)-upCost(b))[0];if(!u)break;S.ash-=upCost(u);S.up[u.id]=up(u.id)+1}
   if(rr==='burial')S.buried=true;if(rr==='offering')S.coins+=wages*.1;
@@ -130,44 +130,67 @@ function startLife(){bump();S.bierRite=null;
   if(S.relic&&S.relicLv&&(S.consecrations||0)>0){const r=S.skills[S.relic]||(S.skills[S.relic]={l:0,x:0});r.l=Math.max(r.l,Math.floor(S.relicLv*.25))}
   S.blessTo=0;S.stayLeft=0;S.kindled=0;S.lordTo=0;S.grLit=0;
   S.trialNow=S.trialNext||null;S.trialNext=null;if(S.trialNow)note(`${trialNow().n} begins: your own Omens wait while its sky turns. Goal: ${trialNow().goal}`);
-  if(!vow('gutter')&&throne('hearth')&&S.lodge<2&&S.realm!=='masks'&&!spires())S.lodge=2;
+  /* the longer challenges chosen at a death begin with the next birth */
+  if(S.ordealNext){setOrdeal(S.ordealNext);S.ordealNext=null}
+  if(S.heresyNext){S.heresy=S.heresyNext;S.heresyNext=null;S.her0=omensApo();const hz=HERESIES.find(x=>x.id===S.heresy);note(`${hz.n} rises against you: ${hz.r}`)}
   S.secondUsed=false;S.climb=true;
+  planeBirth();
+  bump();S.vigilSnap=vigilSnapTake();
+}
+// the plane a new life is born on: the one picked at the death, else the one you walk (the Whitening keeps you on the Mortal Plane)
+function bornRealm(){if(S.nextRealm)S.realm=S.nextRealm;S.nextRealm=null;if(opusRule('white'))S.realm='hearth'}
+// the parts of a birth that depend on the plane
+function planeBirth(){
+  if(!vow('gutter')&&throne('hearth')&&S.lodge<2&&S.realm!=='masks'&&!spires())S.lodge=2;
   if(spires()&&S.vowPref)S.skill=S.vowPref;
   if(!spires())for(const j of JOBS)if(grank(j.id)>=3&&avail(j)){const r=S.jobs[j.id]||(S.jobs[j.id]={l:0,x:0});r.l=Math.max(r.l,10)}
   {const h=S.hearthAt&&S.hearthAt[S.realm];if(h&&owns(h)&&lodgeOk()&&!vow('gutter')&&h>S.lodge)S.lodge=h}
-  bump();S.vigilSnap=vigilSnapTake();
 }
-/* Vigils: the one exception to 'no ending a life early'. Abandoning restores the life exactly as it was born
-   (everything earned since is lost), minus the vow. The book, stats and player settings stay as they are now. */
+/* Challenge runs: the one exception to 'no ending a life early'. Vigils, Planes, Ordeals, Cursed Lines, Star Trials,
+   Heresies and Opus Stages all begin and end the same way: beginning one mid-life, or abandoning it, restores this life
+   exactly as it was born (S.vigilSnap, taken at every birth) and changes only that challenge. Everything earned since
+   birth is lost. The book, stats and player settings stay as they are now. */
 const SNAP_KEEP=['log','codexSeen','stats','vigilSnap','t','owed','speed','paused','seenTabs','vigilSeen','guide','guideOff','completed','completions'];
 function vigilSnapTake(){const o={};for(const[k,v]of Object.entries(S))if(!SNAP_KEEP.includes(k))o[k]=v;return JSON.stringify(o)}
 function restoreBirth(){const snap=JSON.parse(S.vigilSnap);
   for(const k of Object.keys(S))if(!SNAP_KEEP.includes(k)&&!(k in snap))delete S[k];
   Object.assign(S,snap);S.vigilNext=null;built=''}
-/* a Vigil can be begun mid-life: the life starts again from birth under the vow, nothing from this attempt kept */
-function beginVigil(id){if(!S.vigilSnap||S.dead)return;const snap=S.vigilSnap,v=VIGILS.find(x=>x.id===id);restoreBirth();S.vigil=id;S.vigilSnap=snap;
-  note(`${v.n} begins: the life starts again from birth. ${v.r}`)}
-function abandonVigil(){if(!S.vigil||!S.vigilSnap||S.dead)return;const v=VIGILS.find(x=>x.id===S.vigil),snap=S.vigilSnap;
-  restoreBirth();S.vigil=null;S.vigilSnap=snap;
-  note(`${v.n} abandoned. The life begins again from birth, with no vow.`);built=''}
+const canRestart=()=>!!S.vigilSnap&&!S.dead;
+function restartWith(fn){if(!canRestart())return false;restoreBirth();fn();bump();S.vigilSnap=vigilSnapTake();built='';return true}
+// move this (just restored) birth onto another plane
+function movePlane(id){S.realm=id;S.nextRealm=null;bump();S.job=startJob();S.job2=null;if(!S.known.includes(S.job))S.known.push(S.job);
+  if(S.realm==='masks'||spires())S.lodge=0;S.still=STILL;planeBirth();S.climb=true}
+/* one table for every kind of challenge: what is under way, its name, and how to start or clear it */
+const CHALS={
+ vigil:{w:'Vigil',on:()=>S.vigil,n:id=>VIGILS.find(x=>x.id===id).n,set:id=>{S.vigil=id},clear:()=>{S.vigil=null},done:()=>vigilMet()},
+ plane:{w:'Plane',on:()=>S.realm!=='hearth'?S.realm:null,n:id=>REALMS.find(x=>x.id===id).n,set:id=>movePlane(id),clear:()=>movePlane('hearth')},
+ ordeal:{w:'Ordeal',on:()=>S.ordeal,n:id=>ORDEALS.find(x=>x.id===id).n,set:id=>setOrdeal(id),clear:()=>{S.ordeal=null}},
+ curse:{w:'Curse',on:()=>S.curse,n:id=>CURSES.find(x=>x.id===id).n,set:id=>{S.curse=id;S.curseGen=0;S.curseLine=true},clear:()=>{S.curse=null;S.curseGen=0;S.curseLine=false}},
+ trial:{w:'Star Trial',on:()=>S.trialNow,n:id=>TRIALS.find(x=>x.id===id).n,set:id=>{S.trialNow=id},clear:()=>{S.trialNow=null}},
+ heresy:{w:'Heresy',on:()=>S.heresy,n:id=>HERESIES.find(x=>x.id===id).n,set:id=>{S.heresy=id;S.her0=omensApo()},clear:()=>{S.heresy=null}},
+ stage:{w:'Stage',on:()=>S.stageNow,n:id=>STAGES.find(x=>x.id===id).n,set:id=>{S.stageNow=id;S.stg0=omensApo();if(id==='white'||id==='red')movePlane('hearth')},clear:()=>{S.stageNow=null}}};
+function beginChal(kind,id){const c=CHALS[kind];if(!restartWith(()=>c.set(id)))return;
+  note(`${c.n(id)} begins: the life starts again from birth.`)}
+function abandonChal(kind){const c=CHALS[kind],id=c.on();if(!id)return;if(!restartWith(()=>c.clear()))return;
+  note(kind==='plane'?`You leave ${c.n(id).replace(/^The /,'the ')}. The life begins again from birth on the Mortal Plane.`:`${c.n(id)} abandoned. The life begins again from birth without it.`)}
+// kept for old callers
+const beginVigil=id=>beginChal('vigil',id),abandonVigil=()=>abandonChal('vigil');
 const echoesNow=()=>{const p={...S.past};for(const bag of [S.jobs,S.skills])for(const[k,r]of Object.entries(bag))p[k]=Math.max(p[k]||0,r.l);return p};
 function transmigrate(){
   const keepP=throne('remember')?echoesNow():null;
   const gained=ashFor(),t=threadsFor(gained),from=realm();
-  if(t>=2&&!mastered(from.id)&&from.id!=='hearth'){S.mastered.push(from.id);note(`${from.n} mastered.`)}
-  if(t>=2&&PRELICS[from.id])rankUp(from.id,1);
-  if(S.carryNext)S.carry=S.carryNext.filter(id=>prank(id)>=1).slice(0,CARRY);
-  S.cycleAsh=(S.cycleAsh||0)+gained;for(const id of ['orphan','ashless'])if(ord(id)&&ordGoal(id,S.ordTierNow||1))passOrdeal(id);
-  if(ord('forget')&&t>=[1,3,6][(S.ordTierNow||1)-1])passOrdeal('forget');if(ord('lastname')&&!(S.cycleLives||0)&&t>=(S.ordTierNow||1))passOrdeal('lastname');
+  if(S.carryNext)S.carry=S.carryNext.filter(id=>prank(id)>=1).slice(0,carryN());
+  bankAsh(gained);masterPlanes();for(const id of ['orphan','ashless'])if(ord(id)&&ordGoal(id,S.ordTierNow||1))passOrdeal(id);
+  if(ord('forget')&&ordSigils()>=[1,3,6][(S.ordTierNow||1)-1])passOrdeal('forget');if(ord('lastname')&&ordLives()===0&&ordSigils()>=(S.ordTierNow||1))passOrdeal('lastname');
   stAdd('crossings');S.threads+=t;S.threadsEarned=(S.threadsEarned||0)+t;S.sigilsLife=(S.sigilsLife||0)+t;S.unbSigils=(S.unbSigils||0)+t;S.cycle++;S.lives++;S.cycleLives=0;
-  if(S.ordeal)note(`${ORDEALS.find(o=>o.id===S.ordeal).n} failed. It can be tried again.`);startOrdeal();
+  if(S.ordeal)note(`${ORDEALS.find(o=>o.id===S.ordeal).n} failed. It can be tried again.`);S.ordeal=null;
   const keep=S.loom.anchor?Object.fromEntries(Object.entries(S.up).map(([k,v])=>[k,Math.floor(v/4)])):{};
-  S.up=keep;S.ash=0;S.cycleAsh=0;S.cycleOffers=0;
+  S.up=keep;S.ash=0;S.cycleAsh=0;S.cycleAshW=0;S.planeAsh={};S.cycleOffers=0;
   {const held=RITES.filter(r=>r.b!=='cap'&&rite(r.id)).sort((a,b)=>b.c-a.c);S.rites={};if(S.loom.anchor&&held[0])S.rites[held[0].id]=1}
   S.past=S.loom.oldsoul?Object.fromEntries(Object.entries(S.past).map(([k,v])=>[k,Math.floor(v/2)])):{};
   if(keepP)S.past=keepP;
   S.guild=keepRanks([...(S.temper||[]),...(S.society||[]),...(S.trade?[S.trade]:[])]);S.temper=[];
-  S.realm=opusRule('white')?'hearth':(S.nextRealm||'hearth');S.transNext=false;
+  bornRealm();S.transNext=false;
   Object.assign(S,fresh());S.dead=false;S.peak=0;startLife();
   note(`Crossed the veil with ${t} sigil${t===1?'':'s'}. Cycle ${S.cycle} begins on ${realm().n}.`);
   closeDeath();
@@ -175,8 +198,7 @@ function transmigrate(){
 function unbind(){
   const keepP=throne('remember')?echoesNow():null;
   const gained=ashFor(),t=threadsFor(gained),from=realm();
-  if(t>=2&&!mastered(from.id)&&from.id!=='hearth')S.mastered.push(from.id);
-  if(t>=2&&PRELICS[from.id])rankUp(from.id,1);
+  bankAsh(gained);masterPlanes();
   S.sigilsLife=(S.sigilsLife||0)+t;const sec=secretsFor(t);
   S.secrets=(S.secrets||0)+sec;S.secEarned=(S.secEarned||0)+sec;
   if(S.unbRitual)for(const o of ORDEALS){const e=ordEverT(o.id),h=ordTier(o.id);if(e>h){const g=(e*(e+1)-h*(h+1))/2;S.ordPassed=S.ordPassed||{};S.ordPassed[o.id]=e;S.secrets=(S.secrets||0)+g;S.secEarned=(S.secEarned||0)+g;note(`The Ritual of Unbinding replays the ${o.n} to tier ${e}. ${g} Secret${g>1?'s':''}.`)}}
@@ -184,7 +206,7 @@ function unbind(){
   S.deeds=bl()?(S.deeds||{}):Object.fromEntries(Object.entries(S.deeds||{}).filter(([k,w])=>w>=2));
   S.unbindings=(S.unbindings||0)+1;S.unbindNext=false;if(S.swornNext)S.sworn=S.swornNext.filter(learned).slice(0,covSlots());
   if(S.ordeal)note(`${ORDEALS.find(o=>o.id===S.ordeal).n} failed. It can be tried again.`);
-  Object.assign(S,{threads:0,threadsEarned:0,unbSigils:0,loom:{},mastered:[],cycle:1,cycleAsh:0,cycleOffers:0,cycleLives:0,up:{},rites:{},ash:0,past:{},realm:'hearth',nextRealm:'hearth',transNext:false,ordeal:null});startOrdeal();
+  Object.assign(S,{threads:0,threadsEarned:0,unbSigils:0,loom:{},mastered:[],cycle:1,cycleAsh:0,cycleAshW:0,planeAsh:{},cycleOffers:0,cycleLives:0,up:{},rites:{},ash:0,past:{},realm:'hearth',nextRealm:null,transNext:false,ordeal:null});
   if(keepP)S.past=keepP;
   const firstVeil=!S.veil;S.veil=true;S.lives++;
   Object.assign(S,fresh());S.dead=false;S.peak=0;startLife();
@@ -197,7 +219,7 @@ function consecrate(){
   S.guild=keepRanks(S.trade?[S.trade]:[]);S.temper=[];S.society=[];
   S.line={};S.heirs=null;S.curse=null;S.curseGen=0;S.curseLine=false;S.heirName=null;{let k=(S.consecrations||0)*3+7;S.house=HOUSES[k%HOUSES.length]}
   S.blood=(S.blood||0)+bm;S.bloodLife=(S.bloodLife||0)+bm;S.bloodEver=(S.bloodEver||0)+bm;S.bloodAug=(S.bloodAug||0)+bm;S.consAug=(S.consAug||0)+1;S.consecrations=(S.consecrations||0)+1;S.consNext=false;
-  Object.assign(S,{threads:0,threadsEarned:0,unbSigils:0,loom:{},mastered:[],cycle:1,cycleAsh:0,cycleOffers:0,cycleLives:0,up:{},rites:{},ash:0,past:{},realm:'hearth',nextRealm:'hearth',transNext:false,ordeal:null,ordealNext:null,unbindNext:false,
+  Object.assign(S,{threads:0,threadsEarned:0,unbSigils:0,loom:{},mastered:[],cycle:1,cycleAsh:0,cycleAshW:0,planeAsh:{},cycleOffers:0,cycleLives:0,up:{},rites:{},ash:0,past:{},realm:'hearth',nextRealm:null,transNext:false,ordeal:null,ordealNext:null,unbindNext:false,
     secrets:0,secEarned:0,covs:Object.fromEntries(kept.map(c=>[c.id,1])),ordPassed:{},unbindings:0,gen:0});
   if(S.consRitual&&S.giftPlan)for(const [id,n] of Object.entries(S.giftPlan)){const g=GIFTS.find(x=>x.id===id);while(gift(id)<n&&S.blood>=g.c&&giftsHeld()<slots()){S.blood-=g.c;S.gifts=S.gifts||{};S.gifts[id]=gift(id)+1}}
   if(keepP)S.past=keepP;
@@ -206,7 +228,7 @@ function consecrate(){
   note(`Consecrated. The soul is bound to a bloodline and carries ${bm} Bloodmark${bm===1?'':'s'}.${first?' The Ritual of Unbinding is yours, and from now on each life can leave a skill behind as an heirloom.':''} Everything else starts over.`);
   closeDeath();
 }
-const AUG_RESET=()=>({threads:0,threadsEarned:0,unbSigils:0,loom:{},mastered:[],cycle:1,cycleAsh:0,cycleOffers:0,cycleLives:0,up:{},rites:{},ash:0,past:{},realm:'hearth',nextRealm:'hearth',transNext:false,ordeal:null,ordealNext:null,unbindNext:false,consNext:false,
+const AUG_RESET=()=>({threads:0,threadsEarned:0,unbSigils:0,loom:{},mastered:[],cycle:1,cycleAsh:0,cycleAshW:0,planeAsh:{},cycleOffers:0,cycleLives:0,up:{},rites:{},ash:0,past:{},realm:'hearth',nextRealm:null,transNext:false,ordeal:null,ordealNext:null,unbindNext:false,consNext:false,
     secrets:0,secEarned:0,covs:{},ordPassed:{},unbindings:0,gen:0,genMax:0,blood:0,bloodLife:0,bloodAug:0,consAug:0,gifts:{},guild:{},temper:[],society:[],deeds:sunkenKeep()});
 function augur(){
   const om=omensFor(),first=!S.augured,keepP=throne('remember')?echoesNow():null;
@@ -222,8 +244,8 @@ function augur(){
 function apotheosize(){
   const ic=ichorFor(),first=!S.divine,keepP=throne('remember')?echoesNow():null,d=S.domainNext||'grave';
   S.ichorWork=ichorWork()+ic;S.ichor=(S.ichor||0)+ic;S.ichorEver=(S.ichorEver||0)+ic;S.apos=(S.apos||0)+1;S.apoNext=false;
-  let hnote='';if(S.heresy){const hz=HERESIES.find(x=>x.id===S.heresy);if(ic>=hz.g){if(!lesser(hz.id)){S.lesser=S.lesser||{};S.lesser[hz.id]=1;stAdd('heresies')}hnote=`${hz.n} kneels and joins your pantheon as a lesser god. ${hz.p}`}else hnote=`${hz.n} still stands: you needed ${hz.g} Ichor.`}
-  S.heresy=S.heresyNext||null;S.heresyNext=null;if(S.heresy)hnote+=` ${HERESIES.find(x=>x.id===S.heresy).n} rises against you: ${HERESIES.find(x=>x.id===S.heresy).r}`;
+  let hnote='';if(S.heresy){const hz=HERESIES.find(x=>x.id===S.heresy);if(herIchor()>=hz.g){if(!lesser(hz.id)){S.lesser=S.lesser||{};S.lesser[hz.id]=1;stAdd('heresies')}hnote=`${hz.n} kneels and joins your pantheon as a lesser god. ${hz.p}`}else hnote=`${hz.n} still stands: you needed ${hz.g} Ichor.`}
+  S.heresy=null;const stIc=stageIchorNow();
   S.dranks=S.dranks||{};S.domain=d;S.dranks[d]=drank(d)+1;
   const d2=throne('twin')&&S.domain2Next&&S.domain2Next!==d?S.domain2Next:null;S.domain2=d2;if(d2)S.dranks[d2]=drank(d2)+1;
   S.worT=0;
@@ -234,7 +256,7 @@ function apotheosize(){
   const dn=DOMAINS.find(x=>x.id===d).n+(d2?' and the '+DOMAINS.find(x=>x.id===d2).n:'');
   note(first?`Apotheosis. The stars go white and the soul rises through them into the light, ${ic} Ichor in its veins. Mortals below begin to pray: you are god of the ${dn}. Your oracle will read the stars for you now.`:`Apotheosis. ${ic} Ichor. You take the ${dn}, and the heavens and all beneath them begin again.`);
   if(hnote.trim())note(hnote.trim());
-  if(S.stageNow&&ic<stageIchor())note(`${STAGES.find(x=>x.id===S.stageNow).n} holds: only an apotheosis of at least ${stageIchor()} Ichor finishes it.`);
+  if(S.stageNow&&stIc<stageIchor())note(`${STAGES.find(x=>x.id===S.stageNow).n} holds: only an apotheosis of at least ${stageIchor()} Ichor finishes it.`);
   else if(S.stageNow){const s=STAGES.find(x=>x.id===S.stageNow);S.stages=S.stages||{};S.stages[s.id]=1;S.stageNow=null;stAdd('stages');
     if(s.id==='red'){S.endAt=Date.now();S.endModal=true;finishGame()}else note(`${s.n} is finished.${s.id==='yellow'?' Aurification: base metal turns to gold, and every wage is paid a hundred times over.':''} ${nextStage()?`Next in the Opus: ${nextStage().n}.`:''}`)}
   closeDeath();

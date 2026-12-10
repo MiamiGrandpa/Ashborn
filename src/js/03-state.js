@@ -9,14 +9,17 @@ const workMark=memo(()=>1+.1*(S.completions||0));
 function finishGame(){if(S.completed)return;S.completed=true;S.completions=(S.completions||0)+1;note('The Great Work is finished. Restart is open in Settings.')}
 
 const fresh=()=>({known:[startJob()],coins:0,day:0,job:startJob(),skill:'steady',lodge:0,jobs:{},skills:{},offer:0,bargains:{},sold:0,coinBargain:false,still:STILL,vowed:null,reversed:false,beatBest:false,lifeWages:0,buried:false,vowJob:null});
-const DEF=()=>({v:1,...fresh(),past:{},ash:0,up:{},lives:1,rites:{},cycleOffers:0,threads:0,loom:{},realm:'hearth',nextRealm:'hearth',mastered:[],cycle:1,cycleAsh:0,beyond:false,transNext:false,peak:0,best:0,log:[],speed:1,dead:false,t:Date.now()});
+const DEF=()=>({v:1,...fresh(),past:{},ash:0,up:{},lives:1,rites:{},cycleOffers:0,threads:0,loom:{},realm:'hearth',nextRealm:null,mastered:[],cycle:1,cycleAsh:0,beyond:false,transNext:false,peak:0,best:0,log:[],speed:1,dead:false,t:Date.now()});
 let S=DEF();
 function migrate(){bump();S.climb=true;if(!avail(ALL[S.job])){S.job=startJob();if(!S.known.includes(S.job))S.known.push(S.job)}
 if(S.loom&&S.loom.guide){delete S.loom.guide;S.loom.child=1}
-if(!S.pranks&&S.mastered&&S.mastered.length){S.pranks={};S.carry=[];for(const id of S.mastered)if(PRELICS[id]){S.pranks[id]=1;if(S.carry.length<CARRY)S.carry.push(id)}S.carryNext=[...S.carry]}
+if(!S.pranks&&S.mastered&&S.mastered.length){S.pranks={};S.carry=[];for(const id of S.mastered)if(PRELICS[id]){S.pranks[id]=1;if(S.carry.length<carryN())S.carry.push(id)}S.carryNext=[...S.carry]}
 if(!S.sworn&&S.covs){S.sworn=COVS.filter(c=>S.covs[c.id]).sort((a,b)=>b.c-a.c).slice(0,covSlots()).map(c=>c.id);S.swornNext=[...S.sworn]}
 if(S.realm==='masks'||S.realm==='spires')S.lodge=0;if(S.still==null)S.still=STILL;if(!S.bargains)S.bargains={};if(!S.sold)S.sold=0;
 if(S.guide===undefined)S.guide=S.lives>1||S.completions||S.beyond||S.day>365?false:{};
+/* 2026-12-10 planes are entered freely: the death-screen plane choice now only applies to the next birth, and the cycle's ash remembers its plane */
+if(!S.dead)S.nextRealm=null;if(S.cycleAshW==null){S.cycleAshW=(S.cycleAsh||0)*((REALMS.find(r=>r.id===S.realm)||REALMS[0]).m);S.planeAsh={[S.realm]:S.cycleAsh||0}}
+if(S.vigilSnap){try{const o=JSON.parse(S.vigilSnap);if(o.cycleAshW==null){o.cycleAshW=(o.cycleAsh||0)*((REALMS.find(r=>r.id===o.realm)||REALMS[0]).m);o.planeAsh={[o.realm||'hearth']:o.cycleAsh||0};o.nextRealm=null;S.vigilSnap=JSON.stringify(o)}}catch(e){}}
 if(!S.known)S.known=JOBS.filter(j=>(S.jobs[j.id]||{}).l>0||j.id==='kindler').map(j=>j.id);}
 try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
 migrate();
