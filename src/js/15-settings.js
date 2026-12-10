@@ -2,7 +2,7 @@ let expText='',setMsg='',armed='',armT=0;
 const encodeSave=()=>{save();return 'ASHBORN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
 function loadState(data,msg){bump();
   S={...DEF(),...data,t:Date.now(),owed:0};migrate();owed=0;owedDone=0;acc=0;
-  document.getElementById('veil').classList.remove('show');if(S.dead)showDeath();
+  document.getElementById('veil').classList.remove('show');if(S.dead)showDeath();startClose();
   setMsg=msg;expText='';armed='';tab='settings';save();built='';render();
 }
 /* Codes get mangled on the way: line wraps, spaces, invisible or non-breaking characters from notes apps,

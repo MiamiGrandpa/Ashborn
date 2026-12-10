@@ -14,7 +14,7 @@ function awayReport(){const b=awayBefore;awayBefore=null;if(!b||b.secs<120)retur
 let acc=0,last=performance.now();
 function loop(now){bump();
   const dt=now-last;last=now;
-  if(!S.paused){st().time=(st().time||0)+Math.min(1000,dt)/1000;acc+=Math.min(1000,dt)*TPS*S.speed/1000*quick();if(dt>1000)owed+=(dt-1000)*TPS/1000}
+  if(!S.paused&&!startOn){st().time=(st().time||0)+Math.min(1000,dt)/1000;acc+=Math.min(1000,dt)*TPS*S.speed/1000*quick();if(dt>1000)owed+=(dt-1000)*TPS/1000}
   {const k=stride();while(acc>=k&&!S.dead){tick(k);acc-=k}}
   if(owed>=1&&!awayBefore)awayBefore=awaySnap(owed);
   const t0=performance.now();

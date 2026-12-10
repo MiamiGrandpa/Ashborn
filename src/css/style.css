@@ -310,3 +310,29 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .tabs button[data-seal=augury]{--lc:#7fd3ff}.tabs button[data-seal=apo]{--lc:#ecc24f}.tabs button[data-seal=gw]{--lc:#c6b8ef}
 :root[data-divine] .tabs button[data-seal=gw]{--lc:#3a2d55;opacity:.6}
 .log li.whisper{font-style:italic;color:color-mix(in srgb,var(--soft) 75%,transparent)}
+/* first-time start screen (14d-start.js): whispers on black, then the sigil gate */
+#start{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 26px max(24px,env(safe-area-inset-bottom));background:#070b09;color:var(--ink);overflow-y:auto;transition:background-color 1.4s,opacity .9s}
+#start.g{background:color-mix(in srgb,#0d1611 90%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#start.out{opacity:0;pointer-events:none}
+#start .whis p{font:400 27px/1.3 "IM Fell English",Georgia,serif;margin:0 0 26px;opacity:0;transition:opacity 1.6s}
+#start .whis p.on{opacity:1}
+#start .gate{display:flex;flex-direction:column;align-items:center;width:100%;max-width:360px;opacity:0;transform:translateY(8px);transition:opacity 1.2s,transform 1.2s}
+#start.in .gate{opacity:1;transform:none}
+#start .gsig{width:min(250px,34vh);aspect-ratio:1}
+#start .gsig svg{width:100%;height:100%;overflow:visible}
+#start .gsig svg *{transition:stroke 1s,fill 1s,filter 1s,opacity 1s}
+#start .gsig.dim svg *:not(.merc){stroke:color-mix(in srgb,#57e389 26%,transparent)!important;fill:none!important;opacity:.9}
+#start .gsig.dim svg .merc{stroke:var(--ember)!important;filter:drop-shadow(0 0 6px var(--ember))}
+#start .gsig.dim svg circle.merc[stroke=none]{fill:var(--ember)!important}
+#start h1{font-size:52px;letter-spacing:.02em;margin-top:6px}
+#start .lore{color:var(--soft);font-size:16px;max-width:320px;margin:10px auto 0;line-height:1.5}
+#start .gmenu,#start .gload{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:26px}
+#start .go{width:100%;padding:15px 18px;border-radius:12px;border:1px solid var(--ember);background:var(--ember);color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer;box-shadow:0 0 26px color-mix(in srgb,var(--ember) 45%,transparent);margin-bottom:10px}
+#start .lk{background:none;border:none;color:var(--soft);font:600 14px Figtree,sans-serif;padding:9px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+#start textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:13px/1.4 ui-monospace,monospace;padding:10px;resize:vertical}
+#start .gerr{color:#ff9a9a;font-size:14px;min-height:1.4em;margin:6px 0}
+#start .grow{display:flex;gap:10px;align-items:stretch}#start .grow .go{flex:2;margin:0}
+#start .grow .q{flex:1;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font:600 15px Figtree,sans-serif;cursor:pointer}
+#start.lit .gsig{filter:drop-shadow(0 0 18px color-mix(in srgb,#57e389 40%,transparent))}
+@media (prefers-reduced-motion:reduce){#start,#start *{transition:none!important}}
+#start [hidden]{display:none!important}

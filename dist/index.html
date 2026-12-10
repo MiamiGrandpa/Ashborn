@@ -322,6 +322,32 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .tabs button[data-seal=augury]{--lc:#7fd3ff}.tabs button[data-seal=apo]{--lc:#ecc24f}.tabs button[data-seal=gw]{--lc:#c6b8ef}
 :root[data-divine] .tabs button[data-seal=gw]{--lc:#3a2d55;opacity:.6}
 .log li.whisper{font-style:italic;color:color-mix(in srgb,var(--soft) 75%,transparent)}
+/* first-time start screen (14d-start.js): whispers on black, then the sigil gate */
+#start{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 26px max(24px,env(safe-area-inset-bottom));background:#070b09;color:var(--ink);overflow-y:auto;transition:background-color 1.4s,opacity .9s}
+#start.g{background:color-mix(in srgb,#0d1611 90%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#start.out{opacity:0;pointer-events:none}
+#start .whis p{font:400 27px/1.3 "IM Fell English",Georgia,serif;margin:0 0 26px;opacity:0;transition:opacity 1.6s}
+#start .whis p.on{opacity:1}
+#start .gate{display:flex;flex-direction:column;align-items:center;width:100%;max-width:360px;opacity:0;transform:translateY(8px);transition:opacity 1.2s,transform 1.2s}
+#start.in .gate{opacity:1;transform:none}
+#start .gsig{width:min(250px,34vh);aspect-ratio:1}
+#start .gsig svg{width:100%;height:100%;overflow:visible}
+#start .gsig svg *{transition:stroke 1s,fill 1s,filter 1s,opacity 1s}
+#start .gsig.dim svg *:not(.merc){stroke:color-mix(in srgb,#57e389 26%,transparent)!important;fill:none!important;opacity:.9}
+#start .gsig.dim svg .merc{stroke:var(--ember)!important;filter:drop-shadow(0 0 6px var(--ember))}
+#start .gsig.dim svg circle.merc[stroke=none]{fill:var(--ember)!important}
+#start h1{font-size:52px;letter-spacing:.02em;margin-top:6px}
+#start .lore{color:var(--soft);font-size:16px;max-width:320px;margin:10px auto 0;line-height:1.5}
+#start .gmenu,#start .gload{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:26px}
+#start .go{width:100%;padding:15px 18px;border-radius:12px;border:1px solid var(--ember);background:var(--ember);color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer;box-shadow:0 0 26px color-mix(in srgb,var(--ember) 45%,transparent);margin-bottom:10px}
+#start .lk{background:none;border:none;color:var(--soft);font:600 14px Figtree,sans-serif;padding:9px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+#start textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:13px/1.4 ui-monospace,monospace;padding:10px;resize:vertical}
+#start .gerr{color:#ff9a9a;font-size:14px;min-height:1.4em;margin:6px 0}
+#start .grow{display:flex;gap:10px;align-items:stretch}#start .grow .go{flex:2;margin:0}
+#start .grow .q{flex:1;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font:600 15px Figtree,sans-serif;cursor:pointer}
+#start.lit .gsig{filter:drop-shadow(0 0 18px color-mix(in srgb,#57e389 40%,transparent))}
+@media (prefers-reduced-motion:reduce){#start,#start *{transition:none!important}}
+#start [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -773,7 +799,8 @@ if(S.guide===undefined)S.guide=S.lives>1||S.completions||S.beyond||S.day>365?fal
 if(!S.dead)S.nextRealm=null;if(S.cycleAshW==null){S.cycleAshW=(S.cycleAsh||0)*((REALMS.find(r=>r.id===S.realm)||REALMS[0]).m);S.planeAsh={[S.realm]:S.cycleAsh||0}}
 if(S.vigilSnap){try{const o=JSON.parse(S.vigilSnap);if(o.cycleAshW==null){o.cycleAshW=(o.cycleAsh||0)*((REALMS.find(r=>r.id===o.realm)||REALMS[0]).m);o.planeAsh={[o.realm||'hearth']:o.cycleAsh||0};o.nextRealm=null;S.vigilSnap=JSON.stringify(o)}}catch(e){}}
 if(!S.known)S.known=JOBS.filter(j=>(S.jobs[j.id]||{}).l>0||j.id==='kindler').map(j=>j.id);}
-try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
+let hadSave=false;try{const raw=localStorage.getItem(KEY);if(raw){S={...S,...JSON.parse(raw)};hadSave=true}}catch(e){}
+if(!hadSave)S.begun=false;  /* a first-time player sees the whispers and the gate before time starts (14d-start.js) */
 migrate();
 const save=()=>{S.t=Date.now();S.owed=Math.floor(owed);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -2057,11 +2084,74 @@ function sealAsk(id){const s=SEALS.find(x=>x.id===id);if(s)ask('Sealed',s.riddle
 let lastWhisper='';
 function whisper(){const n=sealNow();if(!n||Math.random()>=.1+(n.p-.5))return;
   const o=n.s.w.filter(x=>x!==lastWhisper),t=o[Math.floor(Math.random()*o.length)];lastWhisper=t;note(t);S.log[0].w=1}
+/* ---------- First-time start screen (Chris 2026-12-10): whispered lines, then the sigil gate as a menu.
+   Shown only while S.begun===false (a browser with no save). Time does not run until Begin. ---------- */
+let startOn=S.begun===false;
+const START_LINES=['You have been here before.','You will be here again.','Open your eyes.'];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let startT=[];
+function startOpen(){
+  const d=document.createElement('div');d.id='start';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Ashborn');
+  d.innerHTML=`<div class="whis" aria-live="polite">${START_LINES.map(w=>`<p>${w}</p>`).join('')}</div>
+  <div class="gate" hidden><div class="gsig dim"><svg viewBox="-10 -10 240 240" aria-hidden="true"></svg></div>
+   <h1>Ashborn</h1><p class="lore">You have lived before. You do not remember it yet.</p>
+   <div class="gmenu"><button class="go" data-start="begin">Begin your first life</button>
+    <button class="lk" data-start="load">Load a saved soul</button><button class="lk" data-start="skip">I have played before (skip the guide)</button></div>
+   <div class="gload" hidden><textarea id="startBox" rows="4" placeholder="Paste a save code (ASHBORN1:…)" aria-label="Save code"></textarea>
+    <p class="gerr" role="status"></p>
+    <div class="grow"><button class="go" data-start="loadgo">Load</button><button class="q" data-start="back">Back</button></div>
+    <label class="lk">Or choose a save file<input type="file" id="startFile" accept=".txt,text/plain" hidden></label></div>
+  </div>`;
+  document.body.appendChild(d);
+  if(calm)return startGate();
+  const ps=d.querySelectorAll('.whis p');
+  ps.forEach((p,i)=>startT.push(setTimeout(()=>{p.classList.add('on');ps.forEach((q,j)=>{if(j<i)q.style.opacity=j<i-1?.35:.7})},700+i*1700)));
+  startT.push(setTimeout(startGate,700+START_LINES.length*1700+1400));
+}
+function startGate(){
+  const d=$('start');if(!d||d.classList.contains('g'))return;
+  startT.forEach(clearTimeout);startT=[];d.classList.add('g');
+  const svg=d.querySelector('.gsig svg');svg.innerHTML=drawCandle(true);
+  /* the Mercury glyph alone glows: small shapes in the middle of the sigil */
+  svg.querySelectorAll('circle,path').forEach(e=>{try{const b=e.getBBox();if(b.width<26&&b.height<34&&Math.abs(b.x+b.width/2-110)<14&&Math.abs(b.y+b.height/2-110)<34)e.classList.add('merc')}catch(x){}});
+  d.querySelector('.whis').hidden=true;d.querySelector('.gate').hidden=false;
+  requestAnimationFrame(()=>d.classList.add('in'));
+  d.querySelector('[data-start=begin]').focus({preventScroll:true});
+}
+function startBegin(skipGuide){
+  const d=$('start');if(!d||d.classList.contains('out'))return;
+  if(skipGuide)S.guideOff=true;
+  d.querySelector('.gsig').classList.remove('dim');d.classList.add('lit');
+  setTimeout(()=>{d.classList.add('out');S.begun=true;startOn=false;last=performance.now();bump();built='';render();save()},calm?0:1100);
+  setTimeout(()=>d.remove(),calm?0:2000);
+}
+function startClose(){const d=$('start');startOn=false;if(d)d.remove()}
+function startLoad(raw){
+  const err=$('start').querySelector('.gerr');
+  if(!String(raw||'').trim()){err.textContent='Paste a save code first.';return}
+  try{const data=readCode(raw);if(!data||typeof data!=='object'||typeof data.lives!=='number'||!data.jobs)throw 0;
+    startClose();loadState(data,'Save loaded.');tab='work';built='';render()}
+  catch(e){err.textContent='That code could not be read. Check that it was copied whole, from ASHBORN1: to the last letter.'}
+}
+document.addEventListener('click',e=>{
+  const d=$('start');if(!d)return;
+  if(!d.classList.contains('g'))return startGate();  /* a tap during the whispers goes straight to the gate */
+  const a=e.target.closest('[data-start]');if(!a)return;const k=a.dataset.start;
+  const menu=d.querySelector('.gmenu'),ld=d.querySelector('.gload');
+  if(k==='begin')startBegin(false);
+  else if(k==='skip')startBegin(true);
+  else if(k==='load'){menu.hidden=true;ld.hidden=false;$('startBox').focus()}
+  else if(k==='back'){menu.hidden=false;ld.hidden=true}
+  else if(k==='loadgo')startLoad($('startBox').value);
+},true);
+document.addEventListener('change',e=>{if(e.target.id==='startFile'&&e.target.files[0])e.target.files[0].text().then(startLoad)});
+addEventListener('keydown',e=>{if(startOn&&$('start')&&!$('start').classList.contains('g')){e.stopImmediatePropagation();startGate()}},true);
+if(startOn)startOpen();
 let expText='',setMsg='',armed='',armT=0;
 const encodeSave=()=>{save();return 'ASHBORN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
 function loadState(data,msg){bump();
   S={...DEF(),...data,t:Date.now(),owed:0};migrate();owed=0;owedDone=0;acc=0;
-  document.getElementById('veil').classList.remove('show');if(S.dead)showDeath();
+  document.getElementById('veil').classList.remove('show');if(S.dead)showDeath();startClose();
   setMsg=msg;expText='';armed='';tab='settings';save();built='';render();
 }
 /* Codes get mangled on the way: line wraps, spaces, invisible or non-breaking characters from notes apps,
@@ -2213,7 +2303,7 @@ function awayReport(){const b=awayBefore;awayBefore=null;if(!b||b.secs<120)retur
 let acc=0,last=performance.now();
 function loop(now){bump();
   const dt=now-last;last=now;
-  if(!S.paused){st().time=(st().time||0)+Math.min(1000,dt)/1000;acc+=Math.min(1000,dt)*TPS*S.speed/1000*quick();if(dt>1000)owed+=(dt-1000)*TPS/1000}
+  if(!S.paused&&!startOn){st().time=(st().time||0)+Math.min(1000,dt)/1000;acc+=Math.min(1000,dt)*TPS*S.speed/1000*quick();if(dt>1000)owed+=(dt-1000)*TPS/1000}
   {const k=stride();while(acc>=k&&!S.dead){tick(k);acc-=k}}
   if(owed>=1&&!awayBefore)awayBefore=awaySnap(owed);
   const t0=performance.now();

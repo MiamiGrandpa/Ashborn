@@ -21,7 +21,8 @@ if(S.guide===undefined)S.guide=S.lives>1||S.completions||S.beyond||S.day>365?fal
 if(!S.dead)S.nextRealm=null;if(S.cycleAshW==null){S.cycleAshW=(S.cycleAsh||0)*((REALMS.find(r=>r.id===S.realm)||REALMS[0]).m);S.planeAsh={[S.realm]:S.cycleAsh||0}}
 if(S.vigilSnap){try{const o=JSON.parse(S.vigilSnap);if(o.cycleAshW==null){o.cycleAshW=(o.cycleAsh||0)*((REALMS.find(r=>r.id===o.realm)||REALMS[0]).m);o.planeAsh={[o.realm||'hearth']:o.cycleAsh||0};o.nextRealm=null;S.vigilSnap=JSON.stringify(o)}}catch(e){}}
 if(!S.known)S.known=JOBS.filter(j=>(S.jobs[j.id]||{}).l>0||j.id==='kindler').map(j=>j.id);}
-try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
+let hadSave=false;try{const raw=localStorage.getItem(KEY);if(raw){S={...S,...JSON.parse(raw)};hadSave=true}}catch(e){}
+if(!hadSave)S.begun=false;  /* a first-time player sees the whispers and the gate before time starts (14d-start.js) */
 migrate();
 const save=()=>{S.t=Date.now();S.owed=Math.floor(owed);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
