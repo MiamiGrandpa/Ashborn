@@ -35,7 +35,7 @@ const setD=(o,k,v)=>{if(v==null){if(k in o)delete o[k]}else if(o[k]!==v)o[k]=v};
 const sigilBusy=()=>!!(S.shatterPending||S.ascendPending||S.voidPending||S.endModal||ascP()!=null||voidP()!=null||endP()!=null||(S.shatterAt&&Date.now()-S.shatterAt<6500));
 function render(){bump();
   const k=structKey();
-  if(k!==built){const fresh=built==='';built=k;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
+  if(k!==built){const fresh=built==='';built=k;if(panel.dataset.t!==tab)panel.dataset.t=tab;if(fresh||!panel.firstChild)panel.innerHTML=panelHtml();else morph(panel,panelHtml());if(tab==='soul'){const tr=document.getElementById('tree');if(tr){treeRO.disconnect();treeRO.observe(tr);drawTreeLines()}}}
   for(const b of panel.querySelectorAll('[data-bar]')){const r=rec(b.dataset.bar);setW(b,(r.x/need(r.l)*100).toFixed(1)+'%')}
   setT('sAge',String(Math.floor(age())));setT('sLife',`of ${lifespan()<1000?lifespan().toFixed(1):Math.round(lifespan()).toLocaleString()} years${quick()>1.05?`, time ×${quick()<10?quick().toFixed(1):Math.round(quick()).toLocaleString()}`:''}`);
   const net=wage(S.job)-rent(S.lodge);

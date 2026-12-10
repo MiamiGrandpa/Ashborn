@@ -190,3 +190,75 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 .cxpage{margin-top:18px;border:1px solid color-mix(in srgb,var(--lc) 40%,var(--line));border-left:3px solid var(--lc);border-radius:12px;background:var(--panel);padding:16px 18px}
 .cxpage h3{font-size:24px;color:var(--lc);margin-bottom:8px}.cxpage p{margin:0;line-height:1.5}
 .cxpage dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}.cxpage dt{color:var(--soft)}.cxpage dd{margin:0;font-weight:600}
+/* LAYER PAGES: each prestige layer's page has its own colour, shapes and layout (#panel[data-t] is the open tab).
+   Soul ash pills; Beyond doorway arches; Unbinding cut bone plates in a grid; Bloodline wax seals on a family line;
+   Cosmos star-chart hairlines; Pantheon gilded pillars; Great Work an ink recipe path. */
+#panel[data-t=soul]{--tc:#57e389;--g:'🜃'}#panel[data-t=beyond]{--tc:#b48cff;--g:'☾'}#panel[data-t=unbind]{--tc:#d3cce4;--g:'⛓'}
+#panel[data-t=blood]{--tc:#e5574d;--g:'🜍'}#panel[data-t=augury]{--tc:#7fd3ff;--g:'✦'}#panel[data-t=apo]{--tc:#ecc24f;--g:'☉'}#panel[data-t=gw]{--tc:#c6b8ef;--g:'🜔'}
+:root[data-divine] #panel[data-t=soul]{--tc:#17804a}:root[data-divine] #panel[data-t=beyond]{--tc:#6a3cc8}:root[data-divine] #panel[data-t=unbind]{--tc:#5f5577}
+:root[data-divine] #panel[data-t=blood]{--tc:#a8271f}:root[data-divine] #panel[data-t=augury]{--tc:#1b6c98}:root[data-divine] #panel[data-t=apo]{--tc:#8a6408}:root[data-divine] #panel[data-t=gw]{--tc:#4b3a74}
+#panel{--tf:#10120f}:root[data-divine] #panel{--tf:#fff}
+#panel:is([data-t=soul],[data-t=beyond],[data-t=unbind],[data-t=blood],[data-t=augury],[data-t=apo],[data-t=gw]) h3{color:var(--tc)}
+#panel:is([data-t=soul],[data-t=beyond],[data-t=unbind],[data-t=blood],[data-t=augury],[data-t=apo],[data-t=gw]) .track>h3::before{content:var(--g);margin-right:8px;font-size:.85em;opacity:.9}
+#panel:is([data-t=soul],[data-t=beyond],[data-t=unbind],[data-t=blood],[data-t=augury],[data-t=apo],[data-t=gw]) .stat{border-color:color-mix(in srgb,var(--tc) 30%,var(--line));background:color-mix(in srgb,var(--tc) 6%,var(--panel))}
+#panel:is([data-t=soul],[data-t=beyond],[data-t=unbind],[data-t=blood],[data-t=augury],[data-t=apo],[data-t=gw]) .stat b{color:var(--tc)}
+#panel:is([data-t=soul],[data-t=beyond],[data-t=unbind],[data-t=blood],[data-t=augury],[data-t=apo],[data-t=gw]) .btn:not(.q){background:var(--tc);color:var(--tf)}
+#panel:is([data-t=soul],[data-t=beyond],[data-t=unbind],[data-t=blood],[data-t=augury],[data-t=apo],[data-t=gw]) .btn.q{border-color:color-mix(in srgb,var(--tc) 55%,var(--line));color:var(--tc)}
+#panel:is([data-t=soul],[data-t=beyond],[data-t=unbind],[data-t=blood],[data-t=augury],[data-t=apo],[data-t=gw]) .item{border-color:color-mix(in srgb,var(--tc) 18%,var(--line))}
+#panel:is([data-t=soul],[data-t=beyond],[data-t=unbind],[data-t=blood],[data-t=augury],[data-t=apo],[data-t=gw]) .item.on{border-color:var(--tc);box-shadow:inset 4px 0 0 var(--tc)}
+/* Soul: soft ash pills, rounded cards */
+#panel[data-t=soul] .btn{border-radius:999px;padding-left:22px;padding-right:22px}
+#panel[data-t=soul] :is(.stat,.item){border-radius:20px}
+/* Beyond: doorway arches, planes stand two to a row */
+#panel[data-t=beyond] .btn{border-radius:22px 22px 4px 4px}
+#panel[data-t=beyond] .stat{border-radius:60px 60px 6px 6px;text-align:center;padding-top:16px}
+#panel[data-t=beyond] .track{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+#panel[data-t=beyond] .track>:not(.item){grid-column:1/-1}
+#panel[data-t=beyond] .item{margin:0;grid-template-columns:1fr;text-align:center;border-radius:90px 90px 6px 6px;padding:34px 12px 12px;min-height:150px;align-content:start}
+#panel[data-t=beyond] .item .r{text-align:center;white-space:normal;font-size:13px;color:var(--tc)}
+#panel[data-t=beyond] .item .m{font-size:12px}
+/* Unbinding: cut-corner bone plates in a two-column grid, dashed stitching, small caps */
+#panel[data-t=unbind] .btn{border-radius:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);text-transform:uppercase;letter-spacing:.12em;font-size:13px}
+#panel[data-t=unbind] .btn.q{border:none;background:color-mix(in srgb,var(--tc) 14%,var(--panel))}
+#panel[data-t=unbind] :is(.stat,.item){border-radius:0;border-style:dashed}
+#panel[data-t=unbind] :is(.stat span,.item .n){text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+#panel[data-t=unbind] .track{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+#panel[data-t=unbind] .track>:not(.item){grid-column:1/-1}
+#panel[data-t=unbind] .item{grid-template-columns:1fr;margin:0;text-align:center;align-content:start;justify-items:center}
+#panel[data-t=unbind] .item .r{text-align:center;white-space:normal}
+#panel[data-t=unbind] .item .m{font-size:12px}
+/* Bloodline: wax seals; every card hangs off one family line */
+#panel[data-t=blood] .btn{border-radius:6px;box-shadow:inset 0 -3px 0 #0005,0 2px 0 #4a0f0b}
+#panel[data-t=blood] .btn.q{box-shadow:none}
+#panel[data-t=blood] :is(.stat,.item){border-radius:4px;border-left:5px solid #8f2a22}
+#panel[data-t=blood] .stat b{font-family:"IM Fell English",Georgia,serif;font-size:30px;font-weight:400}
+#panel[data-t=blood] .item{margin-left:22px;width:calc(100% - 22px);position:relative;overflow:visible}
+#panel[data-t=blood] .item::before{content:'';position:absolute;left:-28px;top:50%;width:12px;height:12px;border-radius:50%;background:var(--tc);transform:translateY(-50%);z-index:1}
+#panel[data-t=blood] .item::after{content:'';position:absolute;left:-23px;top:-10px;bottom:-10px;width:2px;background:#8f2a22}
+/* Cosmos: star-chart hairlines with corner ticks, round starred buttons */
+#panel[data-t=augury] .btn{border-radius:999px;background:transparent;border:1px solid var(--tc);color:var(--tc)}
+#panel[data-t=augury] .btn:not(.q){box-shadow:0 0 12px color-mix(in srgb,var(--tc) 50%,transparent);background:color-mix(in srgb,var(--tc) 18%,transparent);color:var(--ink)}
+#panel[data-t=augury] .btn:not([aria-label])::before{content:'✦ '}
+#panel[data-t=augury] :is(.stat,.item){border-radius:0;background-color:transparent;border:1px solid color-mix(in srgb,var(--tc) 22%,transparent);
+ background-image:linear-gradient(var(--tc),var(--tc)),linear-gradient(var(--tc),var(--tc)),linear-gradient(var(--tc),var(--tc)),linear-gradient(var(--tc),var(--tc));
+ background-size:10px 1px,1px 10px,10px 1px,1px 10px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+#panel[data-t=augury] .stat b{font-weight:300;letter-spacing:.06em}
+/* Pantheon: gilded double frames; cards stand as arched pillars, three to a row */
+#panel[data-t=apo] .btn{border-radius:2px;border:3px double #3b2a05;background:linear-gradient(#f5d77a,#c99a2b);color:#2a1d02;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+#panel[data-t=apo] .btn.q{background:transparent;border:3px double var(--tc);color:var(--tc)}
+#panel[data-t=apo] :is(.stat,.item){border:3px double color-mix(in srgb,var(--tc) 55%,transparent);border-radius:2px}
+#panel[data-t=apo] .stat b{font-weight:300;font-size:28px;letter-spacing:.04em}
+#panel[data-t=apo] .track{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+#panel[data-t=apo] .track>:not(.item){flex-basis:100%}
+#panel[data-t=apo] .item{flex:1 1 30%;min-width:100px;grid-template-columns:1fr;text-align:center;margin:0;min-height:150px;align-content:space-between;justify-items:center;border-radius:60px 60px 2px 2px;padding-top:22px}
+#panel[data-t=apo] .item .r{text-align:center;white-space:normal}
+#panel[data-t=apo] .item .m{font-size:12px}
+#panel[data-t=apo] .item .btn{max-width:100%;padding:6px 8px;font-size:12px;letter-spacing:.06em;white-space:normal}
+/* Great Work: borderless ink; each card is a numbered step on one recipe path */
+#panel[data-t=gw] .btn{border-radius:40% 60% 45% 55%/60% 40% 60% 40%;background:#000;color:var(--tc);box-shadow:0 0 0 1px #5d4a7e66,0 0 16px 4px #000}
+#panel[data-t=gw] :is(.stat,.item){border:none;border-radius:16px;background:#000;color:#dcd8e2;box-shadow:0 0 18px 6px #000,inset 0 0 22px #5d4a7e55}
+#panel[data-t=gw] :is(.stat,.item) :is(span,.m){color:#a29cad}
+#panel[data-t=gw] .track{counter-reset:st}
+#panel[data-t=gw] .item{counter-increment:st;margin-left:40px;width:calc(100% - 40px);position:relative;overflow:visible}
+#panel[data-t=gw] .item::before{content:counter(st,upper-roman);position:absolute;left:-40px;top:12px;width:28px;height:28px;border-radius:50%;border:1px solid var(--tc);display:grid;place-items:center;font:12px "IM Fell English",serif;color:var(--tc);background:#000}
+#panel[data-t=gw] .item::after{content:'';position:absolute;left:-26px;top:40px;bottom:-20px;width:1px;background:linear-gradient(var(--tc),transparent)}
