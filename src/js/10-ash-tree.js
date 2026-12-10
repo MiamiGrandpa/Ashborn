@@ -1,5 +1,5 @@
 /* ---------- the Ash Tree ---------- */
-let treeSel='roots',pick2=false,okind='grave',trialSel='dusk',tkind=null;
+let grimCh='rit',treeSel='roots',pick2=false,okind='grave',trialSel='dusk',tkind=null;
 const GLYPH={roots:'<path d="M6 6l12 12M18 6L6 18"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>',
  hands:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M12 11c2 2.5 2.5 4 2.5 5a2.5 2.5 0 0 1-5 0c0-1 .5-2.5 2.5-5z"/>',
  purse:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',

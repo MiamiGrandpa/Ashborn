@@ -281,6 +281,36 @@ button:focus-visible{outline:3px solid var(--ghost);outline-offset:2px}
 /* the five Planes carry long descriptions, so their doorways stand one to a row */
 #panel[data-t=beyond] .track:first-child{grid-template-columns:1fr}
 #panel[data-t=beyond] .track:first-child>.item{border-radius:120px 120px 6px 6px;padding:30px 28px 14px}
+/* Grimoire (Beyond tab): a book with two ribbon bookmarks, Rituals and Seals */
+#panel[data-t=beyond] .track.grim{display:block}
+#panel .grim .book{position:relative;margin-top:30px;padding:18px 16px 14px;border:1px solid color-mix(in srgb,var(--tc) 35%,var(--line));border-radius:6px;background:linear-gradient(color-mix(in srgb,var(--tc) 9%,var(--panel)),var(--panel) 120px)}
+#panel .grim h3{margin:4px 0 2px;padding-right:186px;min-height:44px;display:flex;align-items:center}
+#panel .grim .ribbons{position:absolute;right:14px;top:-30px;display:flex;gap:8px}
+#panel .grim .rib{font:inherit;cursor:pointer;width:84px;height:62px;padding:6px 0 18px;border:none;border-radius:6px 6px 0 0;color:var(--soft);background:color-mix(in srgb,var(--tc) 18%,var(--panel));clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.1;transition:height .2s}
+#panel .grim .rib small{font-size:11px;opacity:.8;margin-top:2px}
+#panel .grim .rib.sel{background:var(--tc);color:var(--tf);height:74px;font-weight:600}
+#panel .grim .rib:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#panel .grim .page{border-top:1px solid color-mix(in srgb,var(--tc) 30%,var(--line));margin-top:8px}
+#panel .gent{display:grid;grid-template-columns:40px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed color-mix(in srgb,var(--tc) 22%,var(--line))}
+#panel .gent:first-child{border-top:none}
+#panel .gm{display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border-radius:50%;border:1px solid color-mix(in srgb,var(--tc) 25%,var(--line));color:color-mix(in srgb,var(--tc) 45%,var(--soft))}
+#panel .gm .gly{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#panel .gent.on .gm{color:var(--tc);border-color:var(--tc);box-shadow:0 0 10px color-mix(in srgb,var(--tc) 35%,transparent)}
+#panel .gent.still .gm{opacity:.5;box-shadow:none}
+#panel .gent.seal .gm{border-width:2px;border-style:dotted}
+#panel .gent.seal.on .gm{border-style:solid;background:color-mix(in srgb,var(--tc) 22%,transparent)}
+#panel .gt{min-width:0;overflow-wrap:break-word}
+#panel .gt b{display:block;font-size:15px}#panel .gt span{display:block;font-size:12px;line-height:1.35;color:var(--soft)}
+#panel .gb .btn{width:100%;margin:0;padding:8px 6px;min-height:38px;font-size:12.5px;line-height:1.15;border-radius:6px;white-space:normal}
+#panel .grim .stamp{display:block;padding:9px 0;border:1px solid var(--tc);border-radius:6px;color:var(--tc);font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+#panel .grim .chain{display:flex;justify-content:center;align-items:center;margin:12px 0 4px}
+#panel .grim .chain span{position:relative;width:34px;height:34px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--soft);border:1px dotted color-mix(in srgb,var(--tc) 40%,var(--line))}
+#panel .grim .chain span+span{margin-left:14px}
+#panel .grim .chain span+span::before{content:'';position:absolute;right:100%;top:50%;width:14px;border-top:1px solid color-mix(in srgb,var(--tc) 30%,var(--line))}
+#panel .grim .chain .lit{background:var(--tc);color:var(--tf);border-color:var(--tc)}
+#panel .grim .chain .next{border:1.5px solid var(--tc);color:var(--tc)}
+#panel .grim h3{white-space:nowrap}
+@media (max-width:400px){#panel .grim .rib{width:72px}#panel .grim h3{padding-right:156px}}
 </style>
 </head>
 <body>
@@ -1316,7 +1346,7 @@ function sigilHTML(f,hue,glow,shapes,outer,runeG,ticks,mCross,C,P){
 }
 
 /* ---------- the Ash Tree ---------- */
-let treeSel='roots',pick2=false,okind='grave',trialSel='dusk',tkind=null;
+let grimCh='rit',treeSel='roots',pick2=false,okind='grave',trialSel='dusk',tkind=null;
 const GLYPH={roots:'<path d="M6 6l12 12M18 6L6 18"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>',
  hands:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M12 11c2 2.5 2.5 4 2.5 5a2.5 2.5 0 0 1-5 0c0-1 .5-2.5 2.5-5z"/>',
  purse:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
@@ -1409,6 +1439,35 @@ function deedHtml(){
       <span class="autorow" style="grid-column:1/-1;margin:6px 0 0">${!o||w<3?`<button class="btn" data-deed="${i}" ${S.coins>=c&&!S.dead?'':'disabled'}>${o?WORKS[w]:'Buy the deed'} · ${cash(c)}</button>`:''}${o?`<button class="btn${here===i?'':' q'}" data-hstone="${i}" aria-pressed="${here===i}" ${here===i||(S.coins>=HEARTHSTONE&&!S.dead)?'':'disabled'}>${here===i?'Hearthstone set':`Set the Hearthstone · ${cash(HEARTHSTONE)}`}</button>`:''}</span></div>`}).join(''):`<p class="note">There is nothing to own on this plane.</p>`}</div>`;
 }
 const visible=list=>{const out=[];let lockedShown=false;for(const o of list){if(!avail(o))continue;if(open(o))out.push(o);else if(!lockedShown){out.push(o);lockedShown=true}}return out};
+/* The Grimoire (Beyond tab): a book with two ribbon bookmarks, Rituals and Seals; one chapter shows at a time (grimCh).
+   Each ritual and seal has a line glyph from GLY, drawn on a 24x24 grid centred on 12,12. */
+const GLY={
+promote:'M12 4.5L20 18.5H4Z M12 16V10.5 M9.8 12.7L12 10.5L14.2 12.7',
+familiar:'M15.1 5A7.5 7.5 0 1 0 19.1 15.5A6 6 0 0 1 15.1 5Z',
+home:'M5 19.5V10.5L12 4.5L19 10.5V19.5Z M10 19.5V14.5H14V19.5',
+auto:'M19 12A7 7 0 1 1 16.95 7.05 M17.2 3.6L16.95 7.05L13.5 6.8',
+study:'M12 6.5C10 5 7 4.5 4 5V18C7 17.5 10 18 12 19.5C14 18 17 17.5 20 18V5C17 4.5 14 5 12 6.5Z M12 6.5V19.5',
+offer:'M12 4C15.5 8 17 10.5 17 13A5 5 0 0 1 7 13C7 10.5 8.5 8 12 4Z M12 10.5C13.5 12.3 14 13.3 14 14.3A2 2 0 0 1 10 14.3C10 13.3 10.5 12.3 12 10.5Z M5 20.5H19',
+market:'M12 4.5V19 M5.5 7.5H18.5 M5.5 7.5L3.5 13H7.5Z M18.5 7.5L16.5 13H20.5Z M8.5 19.5H15.5',
+steward:'M11 12A3.5 3.5 0 1 0 4 12A3.5 3.5 0 1 0 11 12Z M11 12H20 M16.5 12V15 M19.5 12V15.5',
+inherit:'M19 12A7 7 0 1 0 5 12A7 7 0 1 0 19 12Z M15 12A3 3 0 1 0 9 12A3 3 0 1 0 15 12Z',
+child:'M5 12.5A7 7 0 0 0 19 12.5 M12 4L13 7L16 8L13 9L12 12L11 9L8 8L11 7Z',
+anchor:'M14 12A4.5 4.5 0 1 0 5 12A4.5 4.5 0 1 0 14 12Z M19 12A4.5 4.5 0 1 0 10 12A4.5 4.5 0 1 0 19 12Z',
+oldsoul:'M12.00 11.45A1.10 1.10 0 0 1 14.20 11.45A2.20 2.20 0 0 1 9.80 11.45A3.30 3.30 0 0 1 16.40 11.45A4.40 4.40 0 0 1 7.60 11.45A5.50 5.50 0 0 1 18.60 11.45A6.60 6.60 0 0 1 5.40 11.45',
+long:'M7 4H17 M7 20H17 M8 4C8 9 11 10 12 12C13 14 16 15 16 20 M16 4C16 9 13 10 12 12C11 14 8 15 8 20'};
+const gsvg=id=>`<svg class="gly" viewBox="0 0 24 24" aria-hidden="true"><path d="${GLY[id]}"/></svg>`;
+const grimName=l=>l.n.replace(/^(Ritual|Seal) of (the )?/,'');
+function grimHtml(){const rit=LOOM.filter(l=>l.a),sea=LOOM.filter(l=>!l.a),has=l=>!!S.loom[l.id],n=a=>a.filter(has).length,ch=grimCh==='seal'?'seal':'rit',m=cov('scribe')||conj('grim')?1.6:2;
+  const tab=(id,t,a)=>`<button role="tab" class="rib${ch===id?' sel':''}" data-grimch="${id}" aria-selected="${ch===id}">${t}<small>${n(a)}/${a.length}</small></button>`;
+  const chain=`<div class="chain" aria-label="Seal costs">${sea.map((l,i)=>`<span class="${i<n(sea)?'lit':i===n(sea)?'next':''}">${Math.ceil(m**i)}</span>`).join('')}</div>`;
+  const row=l=>{const on=has(l),still=l.a&&on&&S[l.f]===false;
+    const b=l.a?(on?`<button class="btn${still?' q':''}" data-flag="${l.f}" aria-pressed="${!still}">${still?'Stilled':'At work'}</button>`:`<button class="btn" data-loom="${l.id}" ${S.threads<l.c?'disabled':''}>Inscribe · ${l.c}</button>`)
+      :(on?'<span class="stamp">Set</span>':`<button class="btn" data-loom="${l.id}" ${S.threads<loomCost()?'disabled':''}>Inscribe · ${loomCost()}</button>`);
+    return `<div class="gent${l.a?'':' seal'}${on?' on':''}${still?' still':''}"><span class="gm">${gsvg(l.id)}</span><div class="gt"><b>${grimName(l)}</b><span>${l.d}</span></div><span class="gb">${b}</span></div>`};
+  return `<div class="track grim"><div class="book"><div class="ribbons" role="tablist" aria-label="Grimoire chapters">${tab('rit','Rituals',rit)}${tab('seal','Seals',sea)}</div>
+    <h3>The Grimoire</h3>
+    <p class="note">${ch==='rit'?'Rituals are workings that run for you each life. Each has a fixed price and can be stilled.':`Seals are set on the soul for good. Each costs ${m===2?'twice':'×1.6'} the last.`}</p>
+    ${ch==='seal'?chain:''}<div class="page">${(ch==='rit'?rit:sea).map(row).join('')}</div></div></div>`}
 function panelHtml(){
   if(tab==='codex')return codexHtml();
   if(tab==='work')return `${S.realm==='vale'?`<p class="autorow"><span class="note">The clock:</span><button class="btn${S.vmode!=='work'?'':' q'}" data-vmode="study" aria-pressed="${S.vmode!=='work'}">Study: clock stopped</button><button class="btn${S.vmode==='work'?'':' q'}" data-vmode="work" aria-pressed="${S.vmode==='work'}">Work: clock runs</button><span class="note">${S.still>0?`${Math.ceil(S.still/365)} years of stillness left this life. Study earns skills only; work earns coin and job levels only.`:'The stillness is spent for this life. The clock runs, and you work and study at once, as on other planes.'}</span></p>`:''}${rite('coven')?`<p class="autorow"><span class="note">Choosing:</span><button class="btn${pick2?' q':''}" data-pick="1" aria-pressed="${!pick2}">Main job</button><button class="btn two${pick2?'':' q'}" data-pick="2" aria-pressed="${pick2}">Second job</button><span class="note">${S.job2&&S.job2!==S.job&&open(ALL[S.job2])?`Second job: ${ALL[S.job2].n}. Each pays 60%.`:'Pick a second job to work two at once, each at 60% pay.'}${pick2&&S.job2?' Choose it again to drop it.':''}${famJob()?` Familiar: ${ALL[famJob()].n}, 25% pay.`:''}</span></p>`:''}${S.loom.promote?`<p class="autorow"><button class="btn${S.autoJob!==false?'':' q'}" data-autojob="1" aria-pressed="${S.autoJob!==false}">Auto job: ${S.autoJob!==false?'on':'off'}</button><span class="note">Moves you up to the best open job on your current path, whenever a job opens and at the start of each life.${rite('coven')?' Your second job climbs its own path too.':''} Switching paths stays your choice.</span></p>`:''}<div class="grid">${(S.realm==='ashen'?['Pyre']:S.realm==='masks'?['Mask']:S.realm==='vale'?['Clock']:spires()?['Anchor']:['Hearth','Road','Rite',...(mastered('spires')?['Anchor']:[]),...(throne('sanctum')?['Halo']:[])]).map(t=>{
@@ -1464,11 +1523,7 @@ function panelHtml(){
     ${mastered('ashen')?`<p class="autorow"><span class="note">First tide of every life:</span><button class="btn${(S.firstTide||'low')==='low'?'':' q'}" data-firsttide="low">Low: skills ×3</button><button class="btn${S.firstTide==='high'?'':' q'}" data-firsttide="high">High: wages ×3</button></p>`:''}
     ${REALMS.map(r=>{const pr=PRELICS[r.id],k=prank(r.id),nx=(S.carryNext||S.carry||[]).includes(r.id);
       return `<div class="item${mastered(r.id)?' on':''}" style="cursor:default"><span class="n">${r.n}</span><span class="r">${pr?`Rank ${k} of 3`:'Home'} · sigils ×${r.m}</span><span class="m">${r.r} ${r.mast==='None'?'':'Mastery: '+r.mast[0].toLowerCase()+r.mast.slice(1)+'.'}${pr?`<br>${k<3?`Next rank: ${RANKG[r.id][k]}`:'All three ranks won.'}${k>=1?`<br><b>${pr.n}</b> (rank ${k}): ${pr.d(k)}${carried(r.id)?' Carried.':''}`:` Relic at rank 1: ${pr.n}.`}`:''}</span>${pr&&k>=1?`<span class="echo" style="grid-column:1/-1;text-align:left"><button class="btn${nx?'':' q'}" data-carry="${r.id}" aria-pressed="${nx}" ${!nx&&(S.carryNext||S.carry||[]).length>=CARRY?'disabled':''}>${nx?'Carried':'Carry'}</button></span>`:''}</div>`}).join('')}</div>
-    <div class="track"><h3>The Grimoire</h3>
-    <h3 style="font-size:17px;margin-top:6px">Rituals</h3><p class="note">Automation. Each has a fixed price and can be switched off.</p>
-    ${LOOM.filter(l=>l.a).map(l=>`<div class="item${S.loom[l.id]?' on':''}" style="cursor:default"><span class="n">${l.n}</span><span class="r">${S.loom[l.id]?`<button class="btn${S[l.f]!==false?'':' q'}" data-flag="${l.f}" aria-pressed="${S[l.f]!==false}">${S[l.f]!==false?'On':'Off'}</button>`:`<button class="btn" data-loom="${l.id}" ${S.threads<l.c?'disabled':''}>Inscribe · ${l.c}</button>`}</span><span class="m">${l.d}</span></div>`).join('')}
-    <h3 style="font-size:17px;margin-top:14px">Seals</h3><p class="note">Each costs ${cov('scribe')||conj('grim')?'×1.6':'twice'} the last. Next seal: <b>${loomCost()}</b> sigil${loomCost()>1?'s':''}.</p>
-    ${LOOM.filter(l=>!l.a).map(l=>`<div class="item${S.loom[l.id]?' on':''}" style="cursor:default"><span class="n">${l.n}</span><span class="r">${S.loom[l.id]?'Inscribed':`<button class="btn" data-loom="${l.id}" ${S.threads<loomCost()?'disabled':''}>Inscribe</button>`}</span><span class="m">${l.d}</span></div>`).join('')}</div></div>`;
+    ${grimHtml()}</div>`;
   }
   if(tab==='augury'){const placed=orr().filter(Boolean).length;
     return `<div class="grid"><div class="track"><h3>Reading the Stars</h3>
@@ -1597,7 +1652,7 @@ const faithHtml=()=>{const held=[S.domain,throne('twin')?S.domain2:null].filter(
     <div class="track"><h3>Heresies</h3><p class="note">Face a rival god: its rule holds from your next apotheosis to the one after. If that one pays enough Ichor, it joins you as a lesser god with a lasting gift.${S.heresy?` <b>Now facing ${HERESIES.find(x=>x.id===S.heresy).n}.</b>`:''}</p>
     ${HERESIES.map(x=>`<div class="item${lesser(x.id)?' on':''}" style="cursor:default"><span class="n">${x.n}</span><span class="r">${S.heresy===x.id?'<b>Facing</b>':`<button class="btn${S.heresyNext===x.id?'':' q'}" data-heresy="${x.id}" aria-pressed="${S.heresyNext===x.id}">${S.heresyNext===x.id?'Rises next':'Face next'}</button>`}</span><span class="m">${x.r} Beat it by ascending under it with at least ${x.g} Ichor. As a lesser god: ${x.p}${lesser(x.id)?' <b>Kneels.</b>':''}</span></div>`).join('')}</div>`};
 const structKey=()=>tab==='codex'?['codex',codexSel,S.lives,S.beyond,JSON.stringify(S.codexSeen||{}),Math.floor(age())].join():tab==='gw'?['gw',S.quint,ichorWork(),S.ichorEver,S.gwNext,JSON.stringify(S.trans),S.apoAt,S.autoApo,S.completed,gwOpen(),S.ichor,S.omens,S.blood,Math.floor(S.faith||0),S.opusNext,S.stageNow,JSON.stringify(S.stages)].join('|'):tab==='apo'?['apo',guildKey(),S.ichor,S.ichorEver,ichorFor(),S.apoNext,S.domainNext,S.domain2Next,S.domain,S.domain2,JSON.stringify(S.thrones),JSON.stringify(S.dranks),JSON.stringify(S.thronePlan),S.augAt,S.autoAug,Math.floor(worship(S.domain)*100),Math.floor(worship(S.domain2)*100),apoOpen(),omensApo(),Math.floor(S.faith||0),Math.round(faithRate()),MIRACLES.map(m=>Math.ceil(mirLeft(m)/(mirLeft(m)>60?60:1))+(mirOk(m)?'y':'n')).join(),S.blessTo>age(),S.stayLeft>0,S.kindled,S.saint,S.litany,JSON.stringify(S.litOn),JSON.stringify(S.temples),S.heresy,S.heresyNext,JSON.stringify(S.lesser),S.dead].join('|'):tab==='augury'?['aug',S.omens,ON(),JSON.stringify(orr()),okind,stepAt(age()),S.dead,Math.floor(lifespan()),S.trialNow,S.trialNext,trialSel,tkind,JSON.stringify(S.trialLays),JSON.stringify(S.trials),S.orbitY,S.augNext,S.consAt,S.autoCons,S.bloodAug,S.genMax,augOpen()].join('|'):tab==='blood'?['blood',JSON.stringify(S.line),S.heirName,S.cradle,S.autoCradle,S.favTrait,S.curse,S.curseGen,JSON.stringify(S.broken),S.house,S.blood,S.secEarned,JSON.stringify(S.gifts),S.consNext,S.relic,S.unbAt,S.autoUnb,consOpen(),S.consecrations].join('|'):tab==='stats'?['stats',Math.floor((st().time||0)/2),S.lives,S.cycle].join():tab==='work'&&S.realm==='vale'?[guildKey(),pick2,S.vmode,S.autoJob,Math.ceil(S.still/365),S.job,S.job2,S.dead,S.lives,JOBS.map(o=>open(o)?1:0).join(''),JOBS.map(o=>lvl(o.id)).join(',')].join('|'):tab==='settings'?['settings',expText.length,setMsg,armed,S.completed,S.completions,bakStamp,cloudState].join('|'):[guildKey(),pick2,S.vowed,S.job2,famJob(),tab,S.job,S.skill,S.lodge,S.lives,S.dead,[...JOBS,...SKILLS].map(o=>open(o)?1:0).join(''),
-  tab==='soul'?[treeSel,S.ash,S.offer,S.coins>=offerCost(),fmt(ashFor()),S.lives,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,!!S.vigilSnap,S.dead,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried,S.beyond,open(ALL.archivist)].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end),bakStamp,cloudState].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join('')+S.vigil+S.lodge:'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
+  tab==='soul'?[treeSel,S.ash,S.offer,S.coins>=offerCost(),fmt(ashFor()),S.lives,JSON.stringify(S.up),JSON.stringify(S.rites),dr(),S.vigil,S.vigilNext,!!S.vigilSnap,S.dead,JSON.stringify(S.vigils),vigilOpen(),S.vigil?vigilMet():0,S.buried,S.beyond,open(ALL.archivist)].join():'',tab==='settings'?[expText.length,setMsg,armed,S.guideOff,!!(S.guide&&S.guide.end),bakStamp,cloudState].join():'',tab==='beyond'?[JSON.stringify(S.pranks),JSON.stringify(S.carry),JSON.stringify(S.carryNext),S.threads,S.beyond,S.autoOn,S.transNext,threadsFor(ashFor()),JSON.stringify(S.loom),grimCh,S.autoJob,S.autoHome,S.autoFam,S.firstTide,S.autoStudy,S.autoOffer,S.autoGifts,S.autoBargain].join():'',tab==='unbind'?[JSON.stringify(S.sworn),JSON.stringify(S.swornNext),JSON.stringify(S.ordEver),S.ordTierNow,S.secrets,S.unbSigils,JSON.stringify(S.covs),JSON.stringify(S.ordPassed),S.ordeal,S.ordealNext,S.unbindNext,S.veilAt,S.autoVeil,S.cycleLives,Math.floor((S.cycleAsh||0)/100),secretsFor(threadsFor(ashFor()))].join():'',tab==='bargain'?[JSON.stringify(S.marked),S.loom.market,JSON.stringify(S.bargains),S.coinBargain,S.sold,Math.floor(lifespan()-age()),BARGAINS.map(b=>S.coins>=bargainCoin(b)?1:0).join('')].join():'',tab==='home'?LODGE.map((l,i)=>S.coins>=rent(i)*30?1:0).join('')+S.vigil+S.lodge:'',tab==='log'?S.log.length+(S.log[0]?.txt||''):'',
   [...JOBS,...SKILLS].map(o=>lvl(o.id)).join(',')].join('|');
 
 const $=id=>document.getElementById(id);
@@ -1763,6 +1818,7 @@ document.addEventListener('click',e=>{holding=false;bump();
   else if(d.autoaug)S.autoAug=S.autoAug===false;
   else if(d.augnext){if(S.augNext)S.augNext=false;else return confirmReset('aug',false,()=>{S.augNext=true})}
   else if(d.okind)okind=d.okind;
+  else if(d.grimch)grimCh=d.grimch;
   else if(d.trialsel){trialSel=d.trialsel;tkind=null}
   else if(d.tkind)tkind=d.tkind;
   else if(d.tcell!=null&&d.tcell!==undefined&&d.tcell!==''){const t=TRIALS.find(x=>x.id===trialSel),l=trialLay(t),i=+d.tcell;if(!(i in t.fix)&&i!==4){if(l[i])l[i]=null;else if(tkind&&trialLeft(t,tkind)>0)l[i]=tkind}}

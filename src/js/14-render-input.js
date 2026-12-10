@@ -130,6 +130,7 @@ document.addEventListener('click',e=>{holding=false;bump();
   else if(d.autoaug)S.autoAug=S.autoAug===false;
   else if(d.augnext){if(S.augNext)S.augNext=false;else return confirmReset('aug',false,()=>{S.augNext=true})}
   else if(d.okind)okind=d.okind;
+  else if(d.grimch)grimCh=d.grimch;
   else if(d.trialsel){trialSel=d.trialsel;tkind=null}
   else if(d.tkind)tkind=d.tkind;
   else if(d.tcell!=null&&d.tcell!==undefined&&d.tcell!==''){const t=TRIALS.find(x=>x.id===trialSel),l=trialLay(t),i=+d.tcell;if(!(i in t.fix)&&i!==4){if(l[i])l[i]=null;else if(tkind&&trialLeft(t,tkind)>0)l[i]=tkind}}
